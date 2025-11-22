@@ -14,7 +14,7 @@ const app = express();
 dotenv.config();
 
 // import the models
-const Event = require("../models/Event");
+const Event = require("../models/Events");
 const Message = require("../models/Message");
 const Pubs = require("../models/Pubs");
 const DatasetRequest = require("../models/Request");
@@ -52,6 +52,66 @@ connectDB();
 // dss-website/about -> about us page 
 
 // api routes (OUTLINE)
+
+// signup
+app.post('/signup', async (req, res) => {
+    try {
+        // get email and pw
+        const { email, password } = req.body;
+
+        // validation
+        if (!email || !password) {
+            return res.status(400).json({ message: 'Email and password are required' });
+        }
+        // >=1 chars non whitespace + '@' + >1 chars non whitespace + '.' + >=1 chars non whitespace
+            // ***unsure if this should be stricter
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!(emailRegex.test(email))) {
+            return res.status(400).json({ message: 'Invalid email' });
+        }
+
+        // check for dupes
+        const existingUser = await User.findOne({ email });
+        if (existingUser) {
+            return res.status(400).json({message:'User already exist'});
+        }
+
+        // hash pw
+        let saltRounds = 10;
+        const hashedPassword = await bcrypt.hash(password, saltRounds);
+
+        // save to db
+        const newUser = new User({
+            email,
+            password: hashedPassword,
+        });
+        await newUser.save();
+
+        // create token
+        const token = jwt.sign(
+            // payload
+            { id: newUser._id, email: newUser.email },
+            // secret
+            process.env.JWT_SECRET,
+            // expiry
+            { expiresIn: '1h' }
+        );
+
+        // send response
+        res.status(201).json({
+            message: 'User created successfully',
+            email,
+            token
+        });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            message: 'User creation unsuccessful'
+        });
+    }
+});
+
 
 // export serverless (deploy app as serverless), comment this out when running locally
 module.exports.handler = serverless(app);

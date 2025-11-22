@@ -22,4 +22,4 @@ const messageSchema = new mongoose.Schema({
     }
 });
 
-module.exports = mongoose.model("Message", contactSchema);
+module.exports = mongoose.model("Message", messageSchema);
