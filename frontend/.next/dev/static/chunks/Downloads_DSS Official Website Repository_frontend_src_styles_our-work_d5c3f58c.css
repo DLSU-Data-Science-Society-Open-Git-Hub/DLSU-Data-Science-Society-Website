@@ -1,0 +1,15 @@
+/* [project]/Downloads/DSS Official Website Repository/frontend/src/styles/our-work.css [app-client] (css) */
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.container-our-work {
+  flex-direction: column;
+  justify-content: center;
+  margin-top: 125px;
+  font-family: Montserrat, sans-serif;
+  display: flex;
+}
+
+/*# sourceMappingURL=Downloads_DSS%20Official%20Website%20Repository_frontend_src_styles_our-work_d5c3f58c.css.map*/

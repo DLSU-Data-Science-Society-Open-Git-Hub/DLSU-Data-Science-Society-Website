@@ -1,0 +1,122 @@
+* {
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.navbar {
+    display: none !important;
+}
+
+.signup-outer {
+    display: flex;
+    align-items: stretch;   
+    justify-content: center;
+    height: 80vh;
+    min-width: 900px;
+    margin: auto;
+    box-shadow: 0px 10px 12px rgba(0,0,0,0.5);
+    border-radius: 10px;
+    overflow: hidden;
+    font-family: 'Montserrat', sans-serif;
+    margin-top: 80px;
+}
+
+.signup-image-section {
+    flex: 1;
+    position: relative; 
+}
+
+.signup-image-section img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.signup-container {
+    flex: 0.7;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 50px;
+    background-color: white;
+}
+
+.signup-title {
+    text-align: center;
+    color: #2C4434;
+    margin-bottom: 20px;
+}
+
+.signup-label {
+    font-size: 0.9rem;
+    font-weight: bold;
+    margin-bottom: 6px;
+    display: block;
+    color: #133020;
+}
+
+.signup-input {
+    width: 350px;
+    height: 40px;
+    padding: 0.5em;
+    border-radius: 10px;
+    font-size: 1rem;
+    border: 1px solid #555;
+    margin-bottom: 15px;
+    color: black;
+    font-weight: 100;
+}
+
+.signup-login {
+    display: block;
+    margin: auto;
+    margin-top: 50px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    width: 280px;
+    height: 50px;
+    border-radius: 10px;
+    color: whitesmoke;
+    background-color: #133020;
+    border: none;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.signup-login:hover {
+    background-color: #F2C34E;
+    color: #133020;
+    cursor: pointer;
+}
+
+.signup-warning {
+    color: red;
+    text-align: center;
+    font-size: 1rem;
+    margin-top: 10px;
+}
+
+.signup-backBtn-link {
+    text-decoration: none;
+}
+
+.signup-backBtn {
+    display: block;
+    margin: auto;
+    font-size: 1.3rem;
+    font-weight: bold;
+    width: 280px;
+    height: 50px;
+    border-radius: 10px;
+    background-color: white;
+    border: 1px solid #333;
+    color: #333;
+    text-decoration: none;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.signup-backBtn:hover {
+    background-color: black;
+    color: white;
+    cursor: pointer;
+}
+

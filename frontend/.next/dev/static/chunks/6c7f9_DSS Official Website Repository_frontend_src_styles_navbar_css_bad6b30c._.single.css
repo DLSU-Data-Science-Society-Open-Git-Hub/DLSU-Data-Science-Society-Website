@@ -1,0 +1,80 @@
+/* [project]/Downloads/DSS Official Website Repository/frontend/src/styles/navbar.css [app-client] (css) */
+.navbar {
+  z-index: 99;
+  background: #fff;
+  justify-content: space-between;
+  align-items: center;
+  width: 100vw;
+  padding: 12px 40px;
+  font-family: Montserrat, sans-serif;
+  display: flex;
+  position: fixed;
+}
+
+.navbar img {
+  cursor: pointer;
+  height: 45px;
+}
+
+.navbar-link {
+  text-decoration: none;
+}
+
+.navbar-buttons {
+  flex: 1;
+  gap: 35px;
+  margin-left: 50px;
+  display: flex;
+}
+
+.navbar-buttons button {
+  cursor: pointer;
+  color: #333;
+  background: none;
+  border: none;
+  padding-bottom: 6px;
+  font-family: Montserrat, sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  position: relative;
+}
+
+.navbar-buttons button a {
+  color: #333;
+  text-decoration: none;
+}
+
+.navbar-buttons button:hover:after {
+  content: "";
+  background: #f2c34e;
+  border-radius: 2px;
+  width: 100%;
+  height: 3px;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+.officer-login {
+  color: #fff;
+  cursor: pointer;
+  background: #133020;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 24px;
+  font-family: Montserrat, sans-serif;
+  font-size: 17px;
+  transition: background-color .2s ease-in-out;
+}
+
+.officer-login a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.officer-login:hover {
+  cursor: pointer;
+  background-color: #f2c34e;
+}
+
+/*# sourceMappingURL=6c7f9_DSS%20Official%20Website%20Repository_frontend_src_styles_navbar_css_bad6b30c._.single.css.map*/

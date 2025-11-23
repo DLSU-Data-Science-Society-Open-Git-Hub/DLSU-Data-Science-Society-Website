@@ -1,0 +1,77 @@
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 40px;
+    background: white;
+    font-family: 'Montserrat', sans-serif;
+    position: fixed;
+    z-index: 99;
+    width: 100vw;
+}
+
+.navbar img {
+    height: 45px;
+    cursor: pointer;
+}
+
+.navbar-link {
+    text-decoration: none;
+}
+
+.navbar-buttons {
+    display: flex;
+    gap: 35px;
+    flex: 1;
+    margin-left: 50px;
+}
+
+.navbar-buttons button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 17px;
+    color: #333;
+    padding-bottom: 6px;
+    position: relative;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+}
+
+.navbar-buttons button a{
+    text-decoration: none;
+    color: #333;
+}
+
+.navbar-buttons button:hover::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    background: #F2C34E;
+    border-radius: 2px;
+}
+
+.officer-login {
+    background: #133020;
+    color: white;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 17px;
+    font-family: 'Montserrat', sans-serif;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.officer-login a{
+    text-decoration: none;
+    color: white;
+}
+
+.officer-login:hover {
+    background-color: #F2C34E;
+    cursor: pointer;
+}

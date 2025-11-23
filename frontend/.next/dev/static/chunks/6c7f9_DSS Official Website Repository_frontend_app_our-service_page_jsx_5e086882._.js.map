@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/allan/Downloads/DSS%20Official%20Website%20Repository/frontend/app/our-service/page.jsx"],"sourcesContent":["\"use client\";\r\n\r\nimport React, {useState, useEffect} from \"react\";\r\nimport \"../../src/styles/services.css\"\r\n\r\nfunction Services(){\r\n    return (\r\n        <>\r\n            <p>Put HTML code here</p>\r\n        </>\r\n    );\r\n}\r\n\r\nexport default Services;"],"names":[],"mappings":";;;;;AAEA;AAFA;;;;AAKA,SAAS;IACL,qBACI;kBACI,cAAA,4PAAC;sBAAE;;;;;;;AAGf;KANS;uCAQM"}}]
+}

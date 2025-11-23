@@ -12,6 +12,11 @@ const datasetRequestSchema = new mongoose.Schema({
         lowercase: true,
         trim: true
     },
+    title: {
+        type: String,
+        required: true,
+        trim: true
+    },
     message: {
         type: String,
         required: true,

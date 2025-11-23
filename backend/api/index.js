@@ -1,4 +1,4 @@
-// import libraries
+/* IMPORT LIBRARIES */
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const cors = require("cors");
@@ -10,23 +10,33 @@ const mongoose = require("mongoose");
 const nodemailer = require("nodemailer");
 const serverless = require("serverless-http");
 
+const react = require('react');
+const {renderToString} = require('react-dom/server');
+
 const app = express();
 dotenv.config();
 
-// import the models
+/* IMPORT MODELS */
 const Event = require("../models/Events");
 const Message = require("../models/Message");
 const Pubs = require("../models/Pubs");
 const DatasetRequest = require("../models/Request");
 const User = require("../models/User");
 
-// NOTE: Use this command in your folder's cmd to install the libraries once you clone this git repo: 
-// npm install
 
-// middleware
+/* MIDDLEWARE */
+
+// converts JSX (which node JS does not understand), to normal Javascript only for this file.
+require('@babel/register')({
+  presets: ['@babel/preset-react']
+});
+
 app.use(express.json());
 app.use(cors());
 app.use(cookieParser());
+
+app.use('/public', express.static(path.join(__dirname, '../frontend/public')));
+app.use('/styles', express.static(path.join(__dirname, '../frontend/src/styles')));
 
 // connection to db
 async function connectDB(){
@@ -44,16 +54,9 @@ async function connectDB(){
 
 connectDB();
 
-// declaring cookies and session (login and signup ng officer) (FOCUSSSSSSSSS)
-// My MongoDB will be Used
 
-// server-side routes (FOCUSSSSSS)
-// dss-website/ -> home
-// dss-website/about -> about us page 
+/* USER AUTHENTICATION AND AUTHORIZATION */
 
-// api routes (OUTLINE)
-
-// signup
 app.post('/signup', async (req, res) => {
     try {
         // get email and pw
@@ -112,9 +115,10 @@ app.post('/signup', async (req, res) => {
     }
 });
 
+// api routes (OUTLINE)
 
 // export serverless (deploy app as serverless), comment this out when running locally
-module.exports.handler = serverless(app);
+//module.exports.handler = serverless(app);
 
 // Uncomment to run locally (for testing)
-// app.listen(3000, () => console.log("Server running on port 3000"));
+app.listen(5173, () => console.log("Server running on port 5173"));

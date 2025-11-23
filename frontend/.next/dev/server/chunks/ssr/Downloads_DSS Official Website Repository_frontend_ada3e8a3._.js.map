@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/allan/Downloads/DSS%20Official%20Website%20Repository/frontend/app/signup/layout.jsx"],"sourcesContent":["export default function signupLayout({children}) {\r\n    return (\r\n        <div className=\"signup-outer\">\r\n            {children}\r\n        </div>\r\n    );\r\n}"],"names":[],"mappings":";;;;;;AAAe,SAAS,aAAa,EAAC,QAAQ,EAAC;IAC3C,qBACI,6SAAC;QAAI,WAAU;kBACV;;;;;;AAGb"}},
+    {"offset": {"line": 24, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/allan/Downloads/DSS%20Official%20Website%20Repository/frontend/node_modules/next/src/server/route-modules/app-page/vendored/rsc/react-jsx-dev-runtime.ts"],"sourcesContent":["module.exports = (\n  require('../../module.compiled') as typeof import('../../module.compiled')\n).vendored['react-rsc']!.ReactJsxDevRuntime\n"],"names":["module","exports","require","vendored","ReactJsxDevRuntime"],"mappings":"AAAAA,OAAOC,OAAO,GACZC,QAAQ,+KACRC,QAAQ,CAAC,YAAY,CAAEC,kBAAkB","ignoreList":[0]}}]
+}

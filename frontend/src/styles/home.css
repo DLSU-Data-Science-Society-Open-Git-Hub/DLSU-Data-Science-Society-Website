@@ -1,0 +1,479 @@
+* {
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.home-link {
+    text-decoration: none;
+}
+
+.page {
+    margin-top: 70px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    flex-direction: column;
+}
+
+/* INTRODUCTION SECTION */
+
+.introduction {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: flex-start;   
+    color: white;
+    text-align: left;
+    padding-left: 80px;
+    padding-top: 75px;
+}
+
+.introduction-photo img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 95vh;
+    object-fit: cover;
+    z-index: 1;
+}
+
+.introduction-text {
+    position: relative;
+    z-index: 2;
+    max-width: 800px;
+    padding: 20px;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.introduction-slogan {
+    font-size: 3.5rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.introduction-description {
+    font-size: 1.15rem;
+    margin-bottom: 30px;
+    line-height: 1.6;
+    font-weight: 550;
+    opacity: 0.8;
+}
+
+.button-aboutus {
+    background-color: rgba(255, 255, 255, 0.4);
+    color: white;
+    border: none;
+    padding: 12px 32px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    z-index: 2;
+    font-family: 'Montserrat', sans-serif;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.button-aboutus:hover {
+    background-color: rgba(255, 255, 255, 1);
+    color: #333;
+}
+
+/* COMMUNITY */
+
+.community {
+    width: 100%;
+    padding: 200px 0 150px 0;
+    text-align: center;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.community-label {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #133020;
+    margin-bottom: 10px;
+}
+
+.community-description {
+    max-width: 650px;
+    margin: 0 auto;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #444;
+}
+
+.button-community {
+    margin-top: 50px;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    font-weight: bold;
+}
+
+.button-join-as-member {
+    background-color: #F0BE49;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    color: #133020;
+    font-weight: bold;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.button-join-as-officer {
+    background-color: #133020;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    color: white;
+    font-weight: bold;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.community-count-container {
+    margin-top: 40px;
+    width: 90%;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.total-members,
+.active-members,
+.followers {
+    background: white;
+    border-radius: 6px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    font-family: 'Montserrat', sans-serif;
+    min-height: 90px;
+}
+
+.group-icon,
+.person-icon,
+.cellphone-icon {
+    width: 40px;
+    height: auto;
+    margin-right: 20px;
+}
+
+.total-member-count,
+.active-member-count,
+.follower-count {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #222;
+}
+
+.polygon-green,
+.polygon-orange,
+.polygon-yellow {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 180px;
+    height: 100%;
+    clip-path: polygon(
+        25% 0%,
+        100% 0%,
+        100% 100%,
+        25% 100%,
+        40% 50%
+    );
+}
+
+.polygon-green  { background: #327039; }
+.polygon-orange { background: #DD5C36; }
+.polygon-yellow { background: #F0BE49; }
+
+/* ====== SERVICES AND EVENTS ====== */
+
+/* SERVICES */
+
+.services-and-events {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.services {
+    width: 100%;
+    color: white;
+    text-align: center;
+    padding: 80px 40px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    font-family: 'Montserrat', sans-serif;
+    height: 500px;
+}
+
+.polygon1 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 180px;
+    background-color: #133020;
+    clip-path: polygon(0 60%, 30% 0, 100% 60%, 100% 60%);
+    z-index: -1;
+}
+
+.polygon2 {
+    position: absolute;
+    top: 107px;
+    left: 0;
+    width: 100%;
+    height: 275px;
+    background-color: #133020;
+    z-index: -1;
+}
+
+.polygon3 {
+    position: absolute;
+    top: 309px;
+    left: 0;
+    width: 100%;
+    height: 180px;
+    background-color: #133020;
+    clip-path: polygon(100% 40%, 70% 100%, 0 40%, 0 40%);
+    z-index: -1;
+}
+
+.services-label {
+    font-size: 2.8rem;
+    font-weight: 800;
+    margin-bottom: 20px;
+    color: #F0BE49;
+    font-family: 'Montserrat', sans-serif;
+    margin-top: -50px;
+}
+
+.services-description {
+    max-width: 1100px;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    margin-bottom: 35px;
+    opacity: 0.9;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.button-services {
+    background-color: #F0BE49;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    font-size: 1.1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.3s ease;
+    font-family: 'Montserrat', sans-serif;
+    margin-top: 25px;
+}
+
+.button-services:hover {
+    background-color: #DD5C36;
+}
+
+.filler {
+    height: 120px;
+    background-color: transparent;
+}
+
+.polygon1-filler {
+    position: relative;
+    top: -200px;
+    left: 0;
+    width: 100vw;
+    height: 600px;
+    background-image: url('/Color_Background.PNG');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    background-color: transparent;
+    clip-path: polygon(0 0, 100% 0, 100% 100%,0 100%);
+    z-index: -2;
+}
+
+/* EVENTS */
+
+.events {
+    width: 100%;
+    padding: 80px 40px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: transparent;
+    overflow: hidden;
+    font-family: 'Montserrat', sans-serif;
+    height: 900px;
+}
+
+.events-label {
+    font-size: 2.6rem;
+    font-weight: 800;
+    margin-bottom: 20px;
+    color: #F0BE49;
+    text-align: center;
+    margin-top: 40px;
+}
+
+.events-place {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+}
+
+.example-event1,
+.example-event2,
+.example-event3 {
+    width: 310px;
+    background: transparent;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.example-event1:hover,
+.example-event2:hover,
+.example-event3:hover {
+    transform: translateY(-5px);
+}
+
+.example-event1-photo,
+.example-event2-photo,
+.example-event3-photo {
+    width: 100%;
+    height: 250px;
+    background-color: #f0f0f0;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    font-size: 0.9rem;
+}
+
+.example-event1-date,
+.example-event2-date,
+.example-event3-date {
+    font-weight: 600;
+    color: white;
+    margin-bottom: 10px;
+    font-size: 1rem;
+}
+
+.example-event1-title,
+.example-event2-title,
+.example-event3-title {
+    color: #F0BE49;
+    font-size: 1.1rem;
+    line-height: 1.4;
+    font-weight: bold;
+}
+
+/* EVENTS BUTTON */
+.button-events {
+    background-color: #F0BE49;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    font-size: 1.1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.3s ease;
+    font-family: 'Montserrat', sans-serif;
+    z-index: 2;
+    position: relative;
+}
+
+.button-events:hover {
+    background-color: #DD5C36;
+}
+
+.polygon4 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 180px;
+    background-color: #133020;
+    clip-path: polygon(100% 60%, 70% 0, 0 60%, 0 60%);
+    z-index: -1;
+}
+
+.polygon5 {
+    position: absolute;
+    top: 107px;
+    left: 0;
+    width: 100%;
+    height: 625px;
+    background-color: #133020;
+    z-index: -1;
+}
+
+.polygon6 {
+    position: absolute;
+    top: 659px;
+    left: 0;
+    width: 100%;
+    height: 180px;
+    background-color: #133020;
+    clip-path: polygon(0 40%, 30% 100%, 100% 40%, 100% 40%);
+    z-index: -1;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .services-and-events {
+        padding: 40px 20px;
+    }
+    
+    .events-place {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .example-event1,
+    .example-event2,
+    .example-event3 {
+        width: 100%;
+        max-width: 320px;
+    }
+    
+    .services-label,
+    .events-label {
+        font-size: 2rem;
+    }
+}
+
+

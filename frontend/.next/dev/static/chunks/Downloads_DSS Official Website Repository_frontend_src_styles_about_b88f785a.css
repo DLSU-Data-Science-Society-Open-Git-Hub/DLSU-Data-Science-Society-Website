@@ -1,0 +1,35 @@
+/* [project]/Downloads/DSS Official Website Repository/frontend/src/styles/about.css [app-client] (css) */
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.container-about {
+  flex-direction: column;
+  justify-content: center;
+  margin-top: 125px;
+  font-family: Montserrat, sans-serif;
+  display: flex;
+}
+
+.about-title {
+  text-align: center;
+  margin-bottom: 50px;
+  font-family: Montserrat, sans-serif;
+  font-size: 3rem;
+  font-weight: bold;
+}
+
+.about-title1 {
+  color: #133020;
+}
+
+.about-title2 {
+  color: #f0be49;
+}
+
+.about-description {
+  text-align: center;
+}
+
+/*# sourceMappingURL=Downloads_DSS%20Official%20Website%20Repository_frontend_src_styles_about_b88f785a.css.map*/

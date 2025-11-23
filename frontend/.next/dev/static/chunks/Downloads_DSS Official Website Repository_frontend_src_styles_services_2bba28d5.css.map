@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 1, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/allan/Downloads/DSS%20Official%20Website%20Repository/frontend/src/styles/services.css"],"sourcesContent":["* {\r\n    margin: 0;\r\n    box-sizing: border-box;\r\n}\r\n\r\n.container-services {\r\n    margin-top: 125px;\r\n    display: flex;\r\n    justify-content: center;\r\n    flex-direction: column;\r\n    font-family: 'Montserrat', sans-serif;\r\n}"],"names":[],"mappings":"AAAA;;;;;AAKA"}}]
+}

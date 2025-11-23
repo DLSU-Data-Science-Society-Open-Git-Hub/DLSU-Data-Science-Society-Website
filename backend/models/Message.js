@@ -1,6 +1,10 @@
 const mongoose = require("mongoose");
 
 const messageSchema = new mongoose.Schema({
+    messageNumber: {
+        type: Date,
+        default: Date.now
+    },
     email: {
         type: String,
         required: true,
@@ -10,6 +14,11 @@ const messageSchema = new mongoose.Schema({
     isDSSOfficerOrMember: {
         type: Boolean,
         required: true
+    },
+    title: {
+        type: String,
+        required: true,
+        trim: true
     },
     message: {
         type: String,
