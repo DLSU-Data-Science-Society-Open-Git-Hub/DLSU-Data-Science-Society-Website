@@ -46,7 +46,7 @@ async function connectDB(){
             useUnifiedTopology: true
         });
         console.log("MongoDB connected");
-    } 
+    }
     catch (err){
         console.error("Database connection error:", err);
     }
@@ -111,6 +111,56 @@ app.post('/signup', async (req, res) => {
         console.error(error);
         res.status(500).json({
             message: 'User creation unsuccessful'
+        });
+    }
+});
+
+app.post('/login', async (req, res) => {
+    try {
+        // get credentials from request body
+        const { email, password } = req.body;
+
+        // basic validation
+        if (!email || !password) {
+            return res.status(400).json({ message: 'Email and password are required' });
+        }
+
+        // find user by email
+        const user = await User.findOne({ email });
+
+        /* will not return specific error message for security reasons */
+
+        // if user doesn't exist, return error
+        if (!user) {
+            return res.status(400).json({ message: 'Invalid email or password' });
+        }
+
+        // compare provided password with stored hashed password
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            return res.status(400).json({ message: 'Invalid email or password' });
+        }
+
+        const token = jwt.sign(
+            // payload
+            { id: user._id, email: user.email },
+            // secret
+            process.env.JWT_SECRET,
+            // expiry
+            { expiresIn: '1h' }
+        );
+
+        // send response
+        res.status(200).json({
+            message: 'Login successful',
+            email: user.email,
+            token
+        });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            message: 'Login unsuccessful'
         });
     }
 });
