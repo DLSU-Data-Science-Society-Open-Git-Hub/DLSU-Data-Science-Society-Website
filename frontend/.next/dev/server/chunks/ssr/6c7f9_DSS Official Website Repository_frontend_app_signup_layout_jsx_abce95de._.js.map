@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/allan/Downloads/DSS%20Official%20Website%20Repository/frontend/app/signup/layout.jsx"],"sourcesContent":["export default function SignupLayout({ children }) {\r\n    return (\r\n        <html lang=\"en\">\r\n            <body>\r\n                <div className=\"app\">\r\n                    {children}  {/* No Navbar here! */}\r\n                </div>\r\n            </body>\r\n        </html>\r\n    );\r\n}"],"names":[],"mappings":";;;;;;AAAe,SAAS,aAAa,EAAE,QAAQ,EAAE;IAC7C,qBACI,6SAAC;QAAK,MAAK;kBACP,cAAA,6SAAC;sBACG,cAAA,6SAAC;gBAAI,WAAU;;oBACV;oBAAS;;;;;;;;;;;;;;;;;AAK9B"}}]
-}

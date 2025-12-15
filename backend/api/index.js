@@ -9,12 +9,14 @@ const cookieParser = require("cookie-parser");
 const mongoose = require("mongoose");
 const nodemailer = require("nodemailer");
 const serverless = require("serverless-http");
+const { OAuth2Client } = require('google-auth-library');
 
 const react = require('react');
 const {renderToString} = require('react-dom/server');
 
 const app = express();
 dotenv.config();
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 /* IMPORT MODELS */
 const Event = require("../models/Events");
@@ -161,6 +163,64 @@ app.post('/login', async (req, res) => {
         console.error(error);
         res.status(500).json({
             message: 'Login unsuccessful'
+        });
+    }
+});
+
+app.post('/google-login', async (req, res) => {
+    try {
+        const { token } = req.body;
+
+        const ticket = await client.verifyIdToken({
+            idToken: token,
+            audience: process.env.GOOGLE_CLIENT_ID,
+        });
+        const { email, email_verified } = ticket.getPayload();
+
+        if (!email_verified) {
+            return res.status(400).json({ message: 'Email not verified' });
+        }
+
+        // check if email is whitelisted
+        const isWhitelisted = await User.findOne({ email });
+
+        // if email is not whitelisted, return error
+        if (!isWhitelisted) {
+            console.log(`Login blocked for non-whitelisted email: ${email}`)
+            return res.status(403).json({ message: 'User not authorized' });
+        }
+
+        let user = await User.findOne({ email });
+
+        if (!user) {
+            // TODO: remove this in the future since there will be no passwords for users
+            const randomPassword = Math.random().toString(36).slice(-8) + Math.random().toString(36).slice(-8);
+            const saltRounds = 10;
+            const hashedPassword = await bcrypt.hash(randomPassword, saltRounds);
+
+            user = new User({
+                email,
+                password: hashedPassword,
+            });
+            await user.save();
+        }
+
+        const jwtToken = jwt.sign(
+            { id: user._id, email: user.email },
+            process.env.JWT_SECRET,
+            { expiresIn: '1h' }
+        );
+
+        res.status(200).json({
+            message: 'Login successful',
+            email: user.email,
+            token: jwtToken
+        });
+
+    } catch (error) {
+        console.error("Google login error:", error);
+        res.status(500).json({
+            message: 'Google login unsuccessful'
         });
     }
 });

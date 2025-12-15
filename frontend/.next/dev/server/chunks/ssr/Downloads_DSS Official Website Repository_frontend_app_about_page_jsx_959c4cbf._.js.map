@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/allan/Downloads/DSS%20Official%20Website%20Repository/frontend/app/about/page.jsx"],"sourcesContent":["\"use client\";\r\n\r\nimport React, {useState, useEffect} from \"react\";\r\nimport \"../../src/styles/about.css\"\r\n\r\nfunction About(){\r\n    return (\r\n        <>\r\n            <div className=\"container-about\">\r\n                <div className=\"about-title\">\r\n                    <span className=\"about-title1\">ABOUT </span>\r\n                    <span className=\"about-title2\">US </span>\r\n                </div>\r\n\r\n                <p className=\"about-description\">Continue the rest of the elements in here</p>\r\n            </div>\r\n        </>\r\n    );\r\n}\r\n\r\nexport default About;"],"names":[],"mappings":";;;;;AAEA;AAFA;;;;AAKA,SAAS;IACL,qBACI;kBACI,cAAA,6SAAC;YAAI,WAAU;;8BACX,6SAAC;oBAAI,WAAU;;sCACX,6SAAC;4BAAK,WAAU;sCAAe;;;;;;sCAC/B,6SAAC;4BAAK,WAAU;sCAAe;;;;;;;;;;;;8BAGnC,6SAAC;oBAAE,WAAU;8BAAoB;;;;;;;;;;;;;AAIjD;uCAEe"}}]
-}
