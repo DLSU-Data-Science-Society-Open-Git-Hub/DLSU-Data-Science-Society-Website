@@ -1,0 +1,161 @@
+* {
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.container-manage-events {
+    margin-top: 125px;
+}
+
+.header {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 58.5%;
+    margin-bottom: 75px;
+}
+
+.manage-events-title {
+    color: #133020;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.back-button,
+.add-events-button,
+.delete-events-button,
+.update-events-button {
+    width: 140px;
+    height: 40px;
+    font-size: 1rem;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: bold;
+    color: #133020;
+    background-color: #F0BE49;
+    border: none;
+    border-radius: 30px;
+    transition: 0.3s ease;
+}
+
+.back-button:hover,
+.add-events-button:hover,
+.delete-events-button:hover,
+.update-events-button:hover {
+    background-color: #dd5c36;
+    color: white;
+    cursor: pointer;
+}
+
+.add-events-button {
+    position: relative;
+    left: 84.8%;
+    margin-bottom: 30px;
+}
+
+.events-table-container {
+    display: flex;
+    justify-content: center;
+}
+
+.events-table {
+    text-align: center;
+    width: 98%;
+    margin-bottom: 50px;
+    border: #133020 solid 2px;
+    border-collapse: collapse;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.events-table th {
+    background-color: #133020;
+    color: white;
+    padding: 12px;
+    font-weight: 600;
+}
+
+.events-table td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+}
+
+tr {
+    height: 50px;
+    background-color: whitesmoke;
+}
+
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+tr:hover {
+    background-color: #f0f0f0;
+}
+
+.events-table button {
+    margin-left: 10px;
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: #133020;
+    font-size: 18px;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.error-message {
+    text-align: center;
+    padding: 20px;
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    margin: 20px 0;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.no-events {
+    text-align: center;
+    padding: 40px;
+    color: #6c757d;
+    font-size: 18px;
+    font-family: 'Montserrat', sans-serif;
+}
+
+/* Responsive design for tables */
+@media (max-width: 768px) {
+    .container-manage-events {
+        padding: 15px;
+    }
+    
+    .header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .manage-events-title {
+        font-size: 24px;
+    }
+    
+    .add-events-button {
+        position: static;
+        width: 100%;
+        margin-bottom: 20px;
+    }
+    
+    .events-table {
+        font-size: 14px;
+    }
+    
+    .events-table th,
+    .events-table td {
+        padding: 8px;
+    }
+    
+    .update-events-button,
+    .delete-events-button {
+        width: 80px;
+        font-size: 14px;
+        margin: 2px;
+    }
+}

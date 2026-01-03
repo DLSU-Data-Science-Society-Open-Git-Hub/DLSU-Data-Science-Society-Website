@@ -28,5 +28,246 @@
 }
 
 .about-description {
+    text-align: justify;
+    width: 65%;
+    margin: auto;
+    line-height: 1.5;
+    color: #333;
+    font-size: 1.2rem;
+}
+
+.about-image-background {
+    background-image: url('/Color_Background.PNG');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    margin-top: 75px;
+    margin-bottom: 75px;
+    height: 500px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+.aboutus-image {
+    padding: 50px 100px 50px 100px;
+    width: 100%;
+    height: 100%;
+    opacity: 0.8;
+}
+
+.mission-and-vision-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 100px;
+    height: 520px;
+    margin-bottom: 100px;
+}
+
+.mission,
+.vision {
+    height: 95%;
+    width: 30%;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    transition: 0.5s;
+}
+
+.mission-title,
+.vision-title {
     text-align: center;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 2.75rem;
+    font-weight: bold;
+    margin-top: 30px;
+    margin-bottom: 40px;
+    color: #133020;
+}
+
+.mission-body,
+.vision-body {
+    color: #333444;
+    font-weight: 500;
+    font-family: 'Montserrat', sans-serif;
+    text-align: justify;
+    width: 80%;
+    margin: auto;
+    line-break: 1.5;
+    font-size: 1.1rem;
+}
+
+.mission:hover,
+.vision:hover {
+    transform: translateY(-5px);
+}
+
+.affiliations {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.CCS {
+    width: 100%;
+    color: white;
+    text-align: center;
+    padding: 80px 40px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    font-family: 'Montserrat', sans-serif;
+    height: 550px;
+}
+
+.polygon1 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 180px;
+    background-color: #133020;
+    clip-path: polygon(0 60%, 30% 0, 100% 60%, 100% 60%);
+    z-index: -1;
+}
+
+.polygon2 {
+    position: absolute;
+    top: 107px;
+    left: 0;
+    width: 100%;
+    height: 335px;
+    background-color: #133020;
+    z-index: -1;
+}
+
+.polygon3 {
+    position: absolute;
+    top: 370px;
+    left: 0;
+    width: 100%;
+    height: 180px;
+    background-color: #133020;
+    clip-path: polygon(100% 40%, 70% 100%, 0 40%, 0 40%);
+    z-index: -1;
+}
+
+.affiliations-title {
+    font-size: 2.8rem;
+    font-weight: 800;
+    color: #F0BE49;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.CCS-image-description-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 100px;
+    flex-wrap: nowrap;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.CCS-description {
+    width: 750px;
+    line-height: 1.6;
+    opacity: 0.9;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 1.2rem;
+    text-align: justify;
+    margin: 0;
+    font-weight: 200;
+}
+
+.CCS-logo {
+    width: 250px;
+    height: 250px;
+    display: block;
+}
+
+.filler {
+    height: 120px;
+    background-color: transparent;
+}
+
+.polygon1-filler {
+    position: relative;
+    top: -200px;
+    left: 0;
+    width: 100vw;
+    height: 600px;
+    background-image: url('/Color_Background.PNG');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    background-color: transparent;
+    clip-path: polygon(0 0, 100% 0, 100% 100%,0 100%);
+    z-index: -2;
+}
+
+.ALTDSI {
+    width: 100%;
+    padding: 80px 40px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: transparent;
+    overflow: hidden;
+    font-family: 'Montserrat', sans-serif;
+    height: 570px;
+}
+
+.ALTDSI-image-description-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 50px;
+    flex-wrap: nowrap;
+    padding: 20px;
+    margin-top: 50px;
+}
+
+.ALTDSI-description {
+    width: 750px;
+    line-height: 1.6;
+    opacity: 0.9;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 1.2rem;
+    text-align: justify;
+    margin: 0;
+    font-weight: 200;
+}
+
+.ALTDSI-logo {
+    width: 350px;
+    height: 250px;
+    display: block;
+}
+
+.polygon4 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 180px;
+    background-color: #F0BE49;
+    clip-path: polygon(100% 60%, 70% 0, 0 60%, 0 60%);
+    z-index: -1;
+}
+
+.polygon5 {
+    position: absolute;
+    top: 107px;
+    left: 0;
+    width: 100%;
+    height: 554px;
+    background-color: #F0BE49;
+    z-index: -1;
 }

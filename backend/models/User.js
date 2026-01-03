@@ -8,11 +8,24 @@ const userSchema = new mongoose.Schema({
         lowercase: true,
         trim: true
     },
-    password: {
+    role: {
         type: String,
-        required: true
+        required: [true, "Role is required"],
+        lowercase: true,
+        trim: true,
+        enum: {
+            values: [
+                'data and research head',
+                'data and research officer', 
+                'vice president',
+                'president',
+                'secretary'
+            ],
+            message: '{VALUE} is not a valid role'
+        }
     }
 }, {timestamps: true});
+
 
 
 module.exports = mongoose.model("User", userSchema);

@@ -1,0 +1,77 @@
+
+.container-manage-users {
+    margin-top: 125px;
+}
+
+.header {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 60%;
+    margin-bottom: 75px;
+}
+
+.manage-users-title {
+    color: #133020;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.back-button,
+.add-users-button,
+.delete-users-button,
+.update-users-button {
+    width: 140px;
+    height: 40px;
+    font-size: 1rem;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: bold;
+    color: #133020;
+    background-color: #F0BE49;
+    border: none;
+    border-radius: 30px;
+    transition: 0.3s ease;
+}
+
+.back-button:hover,
+.add-users-button:hover,
+.delete-users-button:hover,
+.update-users-button:hover {
+    background-color: #dd5c36;
+    color: white;
+    cursor: pointer;
+}
+
+.add-users-button {
+    position: relative;
+    left: 84.8%;
+    margin-bottom: 30px;
+}
+
+.users-table-container {
+    display: flex;
+    justify-content: center;
+}
+
+.users-table {
+    text-align: center;
+    width: 98%;
+    margin-bottom: 50px;
+    border-collapse: collapse;
+    border: #133020 solid 2px;
+}
+
+.users-table th {
+    background-color: #133020;
+    color: white;
+    padding: 12px;
+    font-weight: 600;
+}
+
+tr {
+    height: 50px;
+    background-color: whitesmoke;
+}
+
+.users-table button {
+    margin-left: 10px;
+}
