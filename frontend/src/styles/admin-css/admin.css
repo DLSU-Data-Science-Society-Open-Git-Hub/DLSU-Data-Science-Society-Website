@@ -1,0 +1,117 @@
+* {
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.container-admin {
+    margin-top: 125px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.admin-title {
+    text-align: center;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 3rem;
+    font-weight: bold;
+    margin-bottom: 50px;
+}
+
+.admin-title1 {
+    color: #133020;
+}
+
+.admin-title2 {
+    color: #F0BE49;
+}
+
+.management-section-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 50px;
+}
+
+.management-section-label {
+    color: #133020;
+}
+
+.management-section-container button {
+    width: 300px;
+    height: 50px;
+    background-color: #F0BE49;
+    border: none;
+    border-radius: 30px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #133020;
+    transition: 0.3s ease;
+}
+
+.management-section-container button:hover {
+    background-color: #dd5c36;
+    color: whitesmoke;
+    cursor: pointer;
+}
+
+.monitoring-section-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 50px;
+}
+
+.monitoring-section-container button {
+    width: 300px;
+    height: 50px;
+    background-color: #F0BE49;
+    border: none;
+    border-radius: 30px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #133020;
+    transition: 0.3s ease;
+}
+
+.monitoring-section-container button:hover {
+    background-color: #dd5c36;
+    color: whitesmoke;
+    cursor: pointer;
+}
+
+.dashboard-section-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 90px;
+}
+
+.dashboard-section-container button {
+    width: 350px;
+    height: 50px;
+    background-color: #133020;
+    border: none;
+    border-radius: 30px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #F0BE49;
+    transition: 0.3s ease;
+}
+
+.dashboard-section-container button:hover {
+    background-color: #dd5c36;
+    color: whitesmoke;
+    cursor: pointer;
+}

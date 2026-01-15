@@ -1,0 +1,143 @@
+* {
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.container-view-messages {
+    margin-top: 125px;
+}
+
+.header {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 60%;
+    margin-bottom: 75px;
+}
+
+.view-messages-title {
+    color: #133020;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.back-button,
+.view-message-button {
+    width: 140px;
+    height: 40px;
+    font-size: 1rem;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: bold;
+    color: #133020;
+    background-color: #F0BE49;
+    border: none;
+    border-radius: 30px;
+    transition: 0.3s ease;
+}
+
+.back-button:hover,
+.view-message-button:hover {
+    background-color: #dd5c36;
+    color: white;
+    cursor: pointer;
+}
+
+.messages-table-container {
+    display: flex;
+    justify-content: center;
+}
+
+.messages-table {
+    text-align: center;
+    width: 98%;
+    margin-bottom: 50px;
+    border: #133020 solid 2px;
+    border-collapse: collapse;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.messages-table th {
+    background-color: #133020;
+    color: white;
+    padding: 12px;
+    font-weight: 600;
+}
+
+.messages-table td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+}
+
+tr {
+    height: 50px;
+    background-color: whitesmoke;
+}
+
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+tr:hover {
+    background-color: #f0f0f0;
+}
+
+.messages-table button {
+    margin-left: 10px;
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: #133020;
+    font-size: 18px;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.error-message {
+    text-align: center;
+    padding: 20px;
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    margin: 20px 0;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.no-messages {
+    text-align: center;
+    padding: 40px;
+    color: #6c757d;
+    font-size: 18px;
+    font-family: 'Montserrat', sans-serif;
+}
+
+/* Responsive design for tables */
+@media (max-width: 768px) {
+    .container-view-messages {
+        padding: 15px;
+    }
+    
+    .header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .view-messages-title {
+        font-size: 24px;
+    }
+    
+    .messages-table {
+        font-size: 14px;
+    }
+    
+    .messages-table th,
+    .messages-table td {
+        padding: 8px;
+    }
+    
+    .view-message-button {
+        width: 80px;
+        font-size: 14px;
+    }
+}

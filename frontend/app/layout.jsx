@@ -1,7 +1,7 @@
 import Navbar from "../src/components/navbar.jsx";
+import Footer from "../src/components/footer.jsx";
 import "../src/styles/app.css";
-
-// import Monserat font, since it is the main font of DSS.
+import GoogleProvider from "../src/providers/google-provider";
 import {Montserrat} from "next/font/google";
 
 const montserrat = Montserrat({
@@ -10,17 +10,20 @@ const montserrat = Montserrat({
 });
 
 export const metadata = {
-    title: "DSS Website"
+    title: "Data Science Society - DLSU",
 };
 
-export default function RootLayout({children}) {
+export default function RootLayout({ children }) {
     return (
         <html lang="en">
             <body className={montserrat.className}>
-                <div className="app">
-                <Navbar />
-                {children}
-                </div>
+                <GoogleProvider>
+                    <div className="app">
+                        <Navbar />
+                        {children}
+                        <Footer />
+                    </div>
+                </GoogleProvider>
             </body>
         </html>
     );

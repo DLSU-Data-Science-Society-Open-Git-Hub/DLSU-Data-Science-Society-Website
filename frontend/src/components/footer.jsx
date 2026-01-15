@@ -1,0 +1,52 @@
+import "../styles/footer.css";
+
+export default function Footer() {
+    return (
+        <footer className="footer">
+            <div className="footer-top">
+                <div className="footer-brand">
+                    <img
+                        src="/DSS_Logo_Footer.PNG"
+                        alt="DLSU Data Science Society Logo"
+                        className="footer-logo"
+                    />
+                </div>
+
+                <div className="footer-links">
+                    <div>
+                        <a href="/">Home</a>
+                        <a href="/about">About</a>
+                    </div>
+                    <div>
+                        <a href="/services">Services</a>
+                        <a href="/our-work">Our Work</a>
+                    </div>
+                    <div>
+                        <a href="/officers">Officers</a>
+                        <a href="/contact-us">Contact Us</a>
+                    </div>
+                </div>
+            </div>
+
+            <hr className="footer-divider" />
+
+            <div className="footer-bottom">
+                <div className="footer-socials">
+                    <a href="https://www.instagram.com/dlsudss/" target="_blank" rel="noopener noreferrer">
+                        <img src="/instagram.PNG" alt="Instagram" />
+                    </a>
+                    <a href="https://www.facebook.com/dlsudss" target="_blank" rel="noopener noreferrer">
+                        <img src="/facebook.PNG" alt="Facebook" />
+                    </a>
+                    <a href="https://ph.linkedin.com/company/dlsu-data-science-society" target="_blank" rel="noopener noreferrer">
+                        <img src="/linkedin.PNG" alt="LinkedIn" />
+                    </a>
+                </div>
+
+                <p className="footer-copy">
+                    © DLSU Data Science Society 2026. All rights reserved.
+                </p>
+            </div>
+        </footer>
+    );
+}

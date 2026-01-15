@@ -1,4 +1,30 @@
-- INSTRUCTIONS
+- INSTRUCTIONS TO RUN THE CODE (Step by Step)
+
+1. # Clone the repository
+git clone https://github.com/Notebook24/DSS-Official-Website-Repository
+cd DSS-Official-Website-Repository
+
+# Install frontend dependencies
+cd frontend
+npm install
+
+# Install backend dependencies
+cd ../backend
+npm install
+
+2. # Run the frontend on your localhost:3000
+cd ../frontend
+npm run dev
+
+3. # Go to index.js in backend folder and run it in VS Code
+   # If you are only using cmd:
+   cd ../backend
+   npm start
+
+4. # Go to /localhost:3000 on your browser to visit the website
+
+
+- NOTES
 
 1. We are using Next JS alongside React JS for routing between subpages
 
