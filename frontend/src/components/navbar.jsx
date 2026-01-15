@@ -81,7 +81,7 @@ function Navbar(){
                             <button className="logout-button" onClick={confirmLogout}>Logout</button>
                         </>
                     ) : (
-                        <button className="officer-login" onClick={() => officerLogin()}>Officer Login</button>
+                        <button className="officer-login" onClick={() => officerLogin()}>Admin Login</button>
                     )}
                 </div>
             </div>

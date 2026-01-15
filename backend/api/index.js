@@ -428,8 +428,6 @@ app.get('/api/pubs', async (req, res) => {
     }
 });
 
-/* PUBLICATIONS APIs - CRUD Operations */
-
 // Get single publication by ID
 app.get('/api/pubs/:id', async (req, res) => {
     try {
