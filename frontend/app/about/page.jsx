@@ -17,7 +17,7 @@ function About(){
                 </p>
 
                 <div className="about-image-background">
-                    <img src="/aboutus-image.PNG" className="aboutus-image" alt="About us image"></img>
+                    <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769155299/aboutus-image_xbeepu.png" className="aboutus-image" alt="About us image"></img>
                 </div>
 
                 <div className="mission-and-vision-container">
@@ -26,11 +26,11 @@ function About(){
                         <p className="mission-body">
                             DLSU DSS is committed to:
                             <br/><br/>
-                            <li>Building a Powerful and Strong Data Community: Establishing a network of students, faculty, and industry leaders.</li>
-                            <br/>
-                            <li>Empowering Skill Development: Equipping members with essential data science knowledge and tools</li>
-                            <br/>
-                            <li>Driving Social Impact: Applying valid data-driven methodologies to tackle real-world challenges.</li>
+                            <strong>&bull;</strong> Building a Powerful and Strong Data Community: Establishing a network of students, faculty, and industry leaders.
+                            <br/><br/>
+                            <strong>&bull;</strong> Empowering Skill Development: Equipping members with essential data science knowledge and tools.
+                            <br/><br/>
+                            <strong>&bull;</strong> Driving Social Impact: Applying valid data-driven methodologies to tackle real-world challenges.
                         </p>
                     </div>
                     <div className="vision">
@@ -38,11 +38,11 @@ function About(){
                         <p className="vision-body">
                             DLSU Data Science Society aims to make significant contribution to the growth of data science beyond the university. The organization aims to:
                             <br/><br/>
-                            <li>Advocate for the importance of data science in modern society.</li>
-                            <br/>
-                            <li>Empower members with diverse skills across different disciplines.</li>
-                            <br/>
-                            <li>Strengthen its network of students, professionals, and other academic institutions.</li>
+                            <strong>&bull;</strong> Advocate for the importance of data science in modern society.
+                            <br/><br/>
+                            <strong>&bull;</strong> Empower members with diverse skills across different disciplines.
+                            <br/><br/>
+                            <strong>&bull;</strong> Strengthen its core network of students, professionals, and other academic institutions.
                         </p>
                     </div>
                 </div>
@@ -51,7 +51,7 @@ function About(){
                     <div className="CCS">
                         <h1 className="affiliations-title">AFFILIATIONS</h1>
                         <div className="CCS-image-description-container">
-                            <img src="/CCS-Logo.PNG" className="CCS-logo" alt="CCS logo"></img>
+                            <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769155688/CCS-Logo_djndxz.png" className="CCS-logo" alt="CCS logo"></img>
                             <p className="CCS-description">
                                 The College of Computer Studies (CCS) is an educational institution committed to its three-pronged vision of continually sharing knowledge and expertise through teaching, engaging in Computer Science research and Information Technology product development, and rendering service to communities in need.
                             </p>
@@ -69,7 +69,7 @@ function About(){
                             <p className="ALTDSI-description">
                                 The Dr. Andrew L. Tan Data Science Institute (ALTDSI) is an interdisciplinary research center that leverages data and technology to create positive societal impact. It provides data curation and data-driven solutions that support decision-making in industry, government, and non-government sectors. With expertise across data science, computer science, social sciences, and engineering, ALTDSI develops innovative solutions to address challenges in healthcare, urban planning, transportation, public health, and social justice.
                             </p>
-                            <img src="/ALTDSI-Logo.PNG" className="ALTDSI-logo" alt="ALTDSI logo"></img>
+                            <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769155542/ALTDSI-Logo_ovrvtt.png" className="ALTDSI-logo" alt="ALTDSI logo"></img>
                         </div>
                         <div className="polygon4"></div>
                         <div className="polygon5"></div>

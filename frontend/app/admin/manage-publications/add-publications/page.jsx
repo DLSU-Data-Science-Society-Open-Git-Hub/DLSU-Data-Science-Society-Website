@@ -7,15 +7,16 @@ import "../../../../src/styles/admin-css/add-publications.css";
 function AddPubs() {
     const router = useRouter();
     const [formData, setFormData] = useState({
-        image: "",
         postedBy: "",
         title: "",
         postedAt: "",
         description: "",
         link: ""
     });
+    const [imageFile, setImageFile] = useState(null);
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState({ type: "", text: "" });
+    const [preview, setPreview] = useState(null);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -25,12 +26,26 @@ function AddPubs() {
         });
     };
 
+    const handleImageChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setImageFile(file);
+            
+            // Create preview URL
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setPreview(reader.result);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         
         // Validation
-        if (!formData.image.trim()) {
-            setMessage({ type: "error", text: "Image URL is required" });
+        if (!imageFile) {
+            setMessage({ type: "error", text: "Please select an image file" });
             return;
         }
         
@@ -62,23 +77,35 @@ function AddPubs() {
             return;
         }
 
+        // Check file type
+        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+        if (!allowedTypes.includes(imageFile.type)) {
+            setMessage({ type: "error", text: "Only JPEG, PNG, and GIF images are allowed" });
+            return;
+        }
+
+        // Check file size (5MB limit)
+        if (imageFile.size > 5 * 1024 * 1024) {
+            setMessage({ type: "error", text: "Image size should be less than 5MB" });
+            return;
+        }
+
         try {
             setLoading(true);
             setMessage({ type: "", text: "" });
 
+            // Create FormData for file upload
+            const formDataToSend = new FormData();
+            formDataToSend.append('postedBy', formData.postedBy.trim());
+            formDataToSend.append('title', formData.title.trim());
+            formDataToSend.append('postedAt', formData.postedAt || new Date().toISOString().split('T')[0]);
+            formDataToSend.append('description', formData.description.trim());
+            formDataToSend.append('link', formData.link.trim());
+            formDataToSend.append('image', imageFile);
+
             const response = await fetch('http://localhost:5000/api/pubs', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    image: formData.image.trim(),
-                    postedBy: formData.postedBy.trim(),
-                    title: formData.title.trim(),
-                    postedAt: formData.postedAt || new Date().toISOString().split('T')[0],
-                    description: formData.description.trim(),
-                    link: formData.link.trim()
-                }),
+                body: formDataToSend,
             });
 
             const data = await response.json();
@@ -90,13 +117,16 @@ function AddPubs() {
                 });
                 // Reset form
                 setFormData({
-                    image: "",
                     postedBy: "",
                     title: "",
                     postedAt: "",
                     description: "",
                     link: ""
                 });
+                setImageFile(null);
+                setPreview(null);
+                // Clear file input
+                document.getElementById('image').value = '';
             } else {
                 setMessage({ 
                     type: "error", 
@@ -125,7 +155,7 @@ function AddPubs() {
                 </div>
 
                 <div className="body">
-                    <form onSubmit={handleSubmit} className="add-pub-form">
+                    <form onSubmit={handleSubmit} className="add-pub-form" encType="multipart/form-data">
                         {message.text && (
                             <div className={`message ${message.type}`}>
                                 {message.text}
@@ -133,19 +163,34 @@ function AddPubs() {
                         )}
                         
                         <div className="form-group">
-                            <label htmlFor="image" className="form-label">Image URL</label>
+                            <label htmlFor="image" className="form-label">Publication Image</label>
                             <input
-                                type="text"
+                                type="file"
                                 id="image"
                                 name="image"
-                                value={formData.image}
-                                onChange={handleChange}
+                                onChange={handleImageChange}
                                 className="form-input"
-                                placeholder="Enter image URL or file path"
+                                accept="image/*"
                                 required
                                 disabled={loading}
                             />
-                            <small className="form-help">Enter the path or URL to the publication image</small>
+                            <small className="form-help">
+                                Accepted formats: JPG, PNG, GIF (Max 5MB)
+                            </small>
+                            {preview && (
+                                <div className="image-preview">
+                                    <img 
+                                        src={preview} 
+                                        alt="Preview" 
+                                        style={{ 
+                                            maxWidth: '200px', 
+                                            maxHeight: '200px',
+                                            marginTop: '10px',
+                                            borderRadius: '5px'
+                                        }} 
+                                    />
+                                </div>
+                            )}
                         </div>
                         
                         <div className="form-group">

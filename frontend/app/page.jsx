@@ -193,7 +193,7 @@ function Home(){
             <div className="page">
                 <div className="introduction">
                     <div className="introduction-photo">
-                        <img src="/DSS_Introduction_Photo.PNG" alt="DSS Introduction Photo"></img>
+                        <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769156375/DSS_Introduction_Photo_ari1qz.png" alt="DSS Introduction Photo"></img>
                     </div>
                     <div className="introduction-text">
                         <h1 className="introduction-slogan">Building a diverse community to transform data into action.</h1>
@@ -203,24 +203,23 @@ function Home(){
                 </div>
                 <div className="spacer"></div>
                 <div className="community">
-                    <div class="container-fluid">
-                        <div class="background">
-                            <div class="cube"></div>
-                            <div class="cube"></div>
-                            <div class="cube"></div>
-                            <div class="cube"></div>
-                            <div class="cube"></div>
-                            <div class="cube"></div>
-                            <div class="cube"></div>
-                            <div class="cube"></div>
-                            <div class="cube"></div>
-                            <div class="cube"></div>
-                            <div class="cube"></div>
-                            <div class="cube"></div>
-                            <div class="cube"></div>
-                            <div class="cube"></div>
-                            <div class="cube"></div>
-                            </div>
+                    <div className="container-fluid">
+                        <div className="background">
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                        </div>
                     </div>
 
                     <div className="community-text">
@@ -233,19 +232,19 @@ function Home(){
                     </div>
                     <div className="community-count-container">
                         <div className="total-members">
-                            <img src="/Group_Icon.PNG" alt="Group Icon" className="group-icon"></img>
+                            <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158070/Group_Icon_knsaqi.png" alt="Group Icon" className="group-icon"></img>
                             <p className="total-member-count">321 Total Members</p>
                             <div className="polygon-green"></div>
                             <div className="polygon-pointy-green"></div>
                         </div>
                         <div className="active-members">
-                            <img src="/Person_Icon.PNG" alt="Person Icon" className="person-icon"></img>
+                            <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158231/Person_Icon_itanil.png" alt="Person Icon" className="person-icon"></img>
                             <p className="active-member-count">321 Active Members</p>
                             <div className="polygon-orange"></div>
                             <div className="polygon-pointy-orange"></div>
                         </div>
                         <div className="followers">
-                            <img src="/Cellphone_Icon.PNG" alt="Cellphone Icon" className="cellphone-icon"></img>
+                            <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769155794/Cellphone_Icon_a15okw.png" alt="Cellphone Icon" className="cellphone-icon"></img>
                             <p className="follower-count">884 Followers</p>
                             <div className="polygon-yellow"></div>
                             <div className="polygon-pointy-yellow"></div>
@@ -498,21 +497,21 @@ function Home(){
                     <div className="officer-photos">
                         <div className="officer-card1">
                             <div className="officer1-photo">
-                                <img src="/BulletFernandez.jpg" alt="Officer 1 Photo" />
+                                <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769155622/BulletFernandez_ytry4p.jpg" alt="Officer 1 Photo" />
                             </div>
                             <p className="officer1-name">Bullet Andre Fernandez</p>
                             <p className="officer1-position">Vice President</p>
                         </div>
                         <div className="officer-card2">
                             <div className="officer2-photo">
-                                <img src="/SantosQuintyPic.jpg" alt="Officer 2 Photo" />
+                                <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158280/SantosQuintyPic_rdcvaj.jpg" alt="Officer 2 Photo" />
                             </div>
                             <p className="officer2-name">Quinty Santos</p>
                             <p className="officer2-position">President</p>
                         </div>
                         <div className="officer-card3">
                             <div className="officer3-photo">
-                                <img src="/Meia.jpg" alt="Officer 3 Photo" />
+                                <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158205/Meia_xcwp1n.jpg" alt="Officer 3 Photo" />
                             </div>
                             <p className="officer3-name">Meia Richelle</p>
                             <p className="officer3-position">Secretary</p>

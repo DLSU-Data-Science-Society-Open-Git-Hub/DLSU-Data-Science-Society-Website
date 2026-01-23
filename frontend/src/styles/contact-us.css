@@ -5,8 +5,358 @@
 
 .container-contact-us {
     margin-top: 125px;
+    max-width: 1200px; 
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0 20px;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.page-title {
+    margin-bottom: 50px; 
+    font-size: 2.5rem; 
+    font-weight: 800;
+    text-align: left;
+}
+
+.page-title-1{
+    color: #133020;
+}
+
+.page-title-2{
+    color: #f0be49;
+}
+
+.card {
+    display: flex;
+    gap: 40px; 
+    margin-bottom: 40px;
+    width: 100%; 
+}
+
+.card .card-left-section, 
+.card .card-right-section {
+    flex: 1; 
+    padding: 50px 30px;
+    border-radius: 20px; 
+    color: white;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 300px; 
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.card .card-left-section:hover, 
+.card .card-right-section:hover {
+    transform: translateY(-5px); 
+    cursor: pointer; 
+}
+
+
+.card .card-left-section {
+    background: radial-gradient(
+        circle at bottom left, 
+        #d4af37 0%,   
+        #4a3c0a 40%,  
+        #111a0f 80%   
+    );
+}
+
+.card .card-right-section {
+    background: radial-gradient(
+        circle at bottom right, 
+        #d4af37 0%,   
+        #4a3c0a 40%,  
+        #111a0f 80%   
+    );
+}
+
+
+.card h2, .card h3 {
+    font-size: 2rem;
+    margin-bottom: 15px;
+}
+
+.card p {
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.form-section-sign-up {
+    background-color: #f1f7f1;
+    padding: 60px 40px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.form-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #000;
+    margin-bottom: 30px;
+}
+
+.form-group {
+    max-width: 600px;
+}
+
+.form-group form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+    row-gap: 15px;
+    align-items: end;
+}
+
+/* Message form specific styles */
+label[for="fname"], 
+label[for="lname"] {
+    grid-row: 1;
+    margin-top: 0; 
+}
+
+input#fname, 
+input#lname {
+    grid-row: 2;
+}
+
+label[for="fname"], input#fname {
+    grid-column: 1;
+}
+
+label[for="lname"], input#lname {
+    grid-column: 2;
+}
+
+/* Request form specific styles */
+label[for="name"], 
+label[for="request-email"],
+label[for="title"],
+label[for="request-title"],
+label[for="request-message"],
+label[for="file"] {
+    grid-column: 1 / -1;
+}
+
+.isMember_checkbox {
+    display: block;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+input#name,
+input#request-email,
+input#title,
+input#request-title,
+textarea#request-message,
+input#file {
+    grid-column: 1 / -1;
+}
+
+/* Common form styles */
+label[for="email"], 
+input#email,
+label[for="message"], 
+textarea#message {
+    grid-column: 1 / -1;
+}
+
+label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 5px;
+    display: block;
+}
+
+input, textarea, input[type="file"] {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    background-color: #ffffff;
+    font-size: 1rem;
+    box-sizing: border-box;
+    font-family: inherit;
+    color: #555;
+}
+
+input:focus, textarea:focus {
+    outline: none;
+    border-color: #888;
+}
+
+input[type="file"] {
+    padding: 10px 15px;
+    cursor: pointer;
+}
+
+input[type="file"]::file-selector-button {
+    background-color: #2b4c3b;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    margin-right: 10px;
+}
+
+input[type="file"]::file-selector-button:hover {
+    background-color: #1a3025;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.submit-btn {
+    grid-column: 1;
+    margin-top: 20px;
+}
+
+.request-btn {
+    grid-column: 2;
+    margin-top: 20px;
+}
+
+.submit-btn, .request-btn {
+    background-color: #2b4c3b;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 15px 0;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    width: 100%;
+}
+
+.submit-btn:hover, .request-btn:hover {
+    background-color: #1a3025;
+}
+
+.alert {
+    padding: 15px;
+    margin: 20px auto;
+    max-width: 800px;
+    border-radius: 5px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.alert-error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* for mobile devices */
+@media (max-width: 600px) {
+    .form-group form {
+        grid-template-columns: 1fr;
+    }
+
+    label[for="fname"], label[for="lname"],
+    input#fname, input#lname {
+        grid-row: auto;
+        grid-column: 1;
+    }
+    
+    .submit-btn, .request-btn {
+        grid-column: 1;
+    }
+    
+    .request-btn {
+        margin-top: 10px;
+    }
+}
+
+.icon-mail, .icon-tools {
+    width: 60px;
+    height: 60px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    margin-bottom: 20px; 
+}
+
+.icon-mail {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z'/%3e%3c/svg%3e");
+}
+
+.icon-tools {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -8 72 72'%3e%3cpath fill='white' d='M13.32,44.31a4.5,4.5,0,0,0,6.36,6.36L34.44,35.91l-6.36-6.36Z'/%3e%3cpolygon fill='white' points='50.2 16.96 56.63 13.63 60 7.13 56.86 3.99 50.36 7.36 47.03 13.78 39.21 21.61 42.38 24.79 50.2 16.96'/%3e%3cpath fill='white' d='M51.61,34,51,34a8.9,8.9,0,0,0-3.11.58L29.45,16.09A8.9,8.9,0,0,0,30,13l-.06-.6A8.9,8.9,0,0,0,17.19,4.89l6,6a3,3,0,0,1,.68,1.08A3,3,0,0,1,21,16a2.92,2.92,0,0,1-1-.21,3.15,3.15,0,0,1-1.08-.67l-6-6a8.9,8.9,0,0,0,7.49,12.78L21,22a8.9,8.9,0,0,0,3.11-.58L42.6,39.84A8.9,8.9,0,0,0,42,43l.06.6A9,9,0,0,0,51,51.94a8.72,8.72,0,0,0,3.85-.9l-6-6A3.08,3.08,0,0,1,48.21,44,3,3,0,0,1,51,40a2.92,2.92,0,0,1,1,.21,2.72,2.72,0,0,1,1.08.67l6,6A8.9,8.9,0,0,0,51.61,34Z'/%3e%3c/svg%3e");
+}
+
+
+.form-split-layout {
+    display: flex;
+    justify-content: space-between; 
+    align-items: center; 
+    gap: 60px; 
+    max-width: 1200px;
+    margin: 0 auto; 
+}
+
+
+.form-left-content {
+    flex: 1; 
+    width: 100%;
+}
+
+
+.form-right-image {
+    flex: 1; 
     display: flex;
     justify-content: center;
-    flex-direction: column;
-    font-family: 'Montserrat', sans-serif;
+    align-items: center;
+}
+
+
+.contact-image {
+    width: 100%;
+    max-width: 250px; 
+    height: auto;
+    object-fit: contain;
+}
+
+.active-card {
+    outline: 7px double #007bff;
+}
+
+
+@media (max-width: 900px) {
+    .form-split-layout {
+        flex-direction: column-reverse;
+        gap: 30px;
+    }
+    
+    .contact-image {
+        max-width: 100px; 
+        margin-top: 0;
+    }
 }

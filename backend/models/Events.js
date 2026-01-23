@@ -1,8 +1,13 @@
+// models/Events.js
 const mongoose = require("mongoose");
 
 const eventSchema = new mongoose.Schema({
     image: {
-        type: String,      //Note that this should be a filepath
+        type: String,
+        required: true
+    },
+    cloudinary_id: {
+        type: String,
         required: true
     },
     title: {

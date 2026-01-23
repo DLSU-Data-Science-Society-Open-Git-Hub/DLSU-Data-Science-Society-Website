@@ -56,8 +56,9 @@
     text-align: center;
     width: 98%;
     margin-bottom: 50px;
-    border-collapse: collapse;
     border: #133020 solid 2px;
+    border-collapse: collapse;
+    font-family: 'Montserrat', sans-serif;
 }
 
 .users-table th {
@@ -67,9 +68,22 @@
     font-weight: 600;
 }
 
+.users-table td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+}
+
 tr {
     height: 50px;
     background-color: whitesmoke;
+}
+
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+tr:hover {
+    background-color: #f0f0f0;
 }
 
 .users-table button {

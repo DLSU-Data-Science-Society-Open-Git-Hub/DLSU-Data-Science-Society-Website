@@ -8,7 +8,7 @@ function AddEvents() {
     const router = useRouter();
     const [formData, setFormData] = useState({
         title: "",
-        image: "",
+        image: null,
         date: "",
         description: ""
     });
@@ -16,11 +16,20 @@ function AddEvents() {
     const [message, setMessage] = useState({ type: "", text: "" });
 
     const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData({
-            ...formData,
-            [name]: value
-        });
+        const { name, value, type, files } = e.target;
+        
+        if (type === 'file') {
+            const file = files[0];
+            setFormData({
+                ...formData,
+                [name]: file
+            });
+        } else {
+            setFormData({
+                ...formData,
+                [name]: value
+            });
+        }
     };
 
     const handleSubmit = async (e) => {
@@ -32,8 +41,8 @@ function AddEvents() {
             return;
         }
         
-        if (!formData.image.trim()) {
-            setMessage({ type: "error", text: "Image URL is required" });
+        if (!formData.image) {
+            setMessage({ type: "error", text: "Please select an image file" });
             return;
         }
 
@@ -51,17 +60,16 @@ function AddEvents() {
             setLoading(true);
             setMessage({ type: "", text: "" });
 
+            // Create FormData for file upload
+            const formDataToSend = new FormData();
+            formDataToSend.append('title', formData.title.trim());
+            formDataToSend.append('image', formData.image);
+            formDataToSend.append('date', formData.date);
+            formDataToSend.append('description', formData.description.trim());
+
             const response = await fetch('http://localhost:5000/api/events', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    title: formData.title.trim(),
-                    image: formData.image.trim(),
-                    date: formData.date,
-                    description: formData.description.trim()
-                }),
+                body: formDataToSend,
             });
 
             const data = await response.json();
@@ -74,10 +82,12 @@ function AddEvents() {
                 // Reset form
                 setFormData({
                     title: "",
-                    image: "",
+                    image: null,
                     date: "",
                     description: ""
                 });
+                // Clear file input
+                document.getElementById('image').value = '';
             } else {
                 setMessage({ 
                     type: "error", 
@@ -104,7 +114,7 @@ function AddEvents() {
                 </div>
 
                 <div className="body">
-                    <form onSubmit={handleSubmit} className="add-event-form">
+                    <form onSubmit={handleSubmit} className="add-event-form" encType="multipart/form-data">
                         {message.text && (
                             <div className={`message ${message.type}`}>
                                 {message.text}
@@ -127,19 +137,20 @@ function AddEvents() {
                         </div>
                         
                         <div className="form-group">
-                            <label htmlFor="image" className="form-label">Image URL</label>
+                            <label htmlFor="image" className="form-label">Event Image</label>
                             <input
-                                type="text"
+                                type="file"
                                 id="image"
                                 name="image"
-                                value={formData.image}
                                 onChange={handleChange}
                                 className="form-input"
-                                placeholder="Enter image URL or file path"
+                                accept="image/*"
                                 required
                                 disabled={loading}
                             />
-                            <small className="form-help">Enter the path or URL to the event image</small>
+                            <small className="form-help">
+                                Accepted formats: JPG, PNG, GIF (Max 5MB)
+                            </small>
                         </div>
                         
                         <div className="form-group">

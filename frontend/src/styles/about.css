@@ -37,7 +37,7 @@
 }
 
 .about-image-background {
-    background-image: url('/Color_Background.PNG');
+    background-image: url('https://res.cloudinary.com/diiodpdtz/image/upload/v1769155856/Color_Background_jjb36v.png');
     background-repeat: no-repeat;
     background-position: center;
     background-size: cover;
@@ -200,7 +200,7 @@
     left: 0;
     width: 100vw;
     height: 600px;
-    background-image: url('/Color_Background.PNG');
+    background-image: url('https://res.cloudinary.com/diiodpdtz/image/upload/v1769155856/Color_Background_jjb36v.png');
     background-repeat: no-repeat;
     background-position: center;
     background-size: cover;

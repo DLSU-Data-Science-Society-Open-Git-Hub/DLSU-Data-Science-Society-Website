@@ -484,7 +484,7 @@
     left: 0;
     width: 100vw;
     height: 600px;
-    background-image: url('/Color_Background.PNG');
+    background-image: url('https://res.cloudinary.com/diiodpdtz/image/upload/v1769155856/Color_Background_jjb36v.png');
     background-repeat: no-repeat;
     background-position: center;
     background-size: cover;
@@ -523,7 +523,7 @@
     justify-content: center;
     position: relative;
     width: 100%;
-    max-width: 1200px;
+    max-width: 95%;
     margin-bottom: 10px;
     height: 400px;
     overflow: hidden;
@@ -559,11 +559,11 @@
 
 /* Position classes for cards */
 .carousel-card.card--2 {
-    transform: translateX(-20%);
+    transform: translateX(-14%);
 }
 
 .carousel-card.card--1 {
-    transform: translateX(-10%);
+    transform: translateX(-7%);
 }
 
 .carousel-card.card-0 {
@@ -572,11 +572,11 @@
 }
 
 .carousel-card.card-1 {
-    transform: translateX(10%);
+    transform: translateX(7%);
 }
 
 .carousel-card.card-2 {
-    transform: translateX(20%);
+    transform: translateX(14%);
 }
 
 .event-card {
@@ -828,7 +828,7 @@
 
 .events-carousel .carousel-track,
 .pubs-carousel .carousel-track {
-    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.1, 1);
 }
 
 

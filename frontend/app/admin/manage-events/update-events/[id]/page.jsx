@@ -10,10 +10,11 @@ function UpdateEvents() {
     const router = useRouter();
     const [formData, setFormData] = useState({
         title: "",
-        image: "",
+        image: null,
         date: "",
         description: ""
     });
+    const [currentImageUrl, setCurrentImageUrl] = useState("");
     const [loading, setLoading] = useState(false);
     const [fetching, setFetching] = useState(true);
     const [message, setMessage] = useState({ type: "", text: "" });
@@ -46,10 +47,11 @@ function UpdateEvents() {
             
             setFormData({
                 title: eventData.title || "",
-                image: eventData.image || "",
+                image: null, // Don't pre-populate file input
                 date: formattedDate,
                 description: eventData.description || ""
             });
+            setCurrentImageUrl(eventData.image || "");
             setMessage({ type: "", text: "" });
         } catch (error) {
             console.error("Error fetching event data:", error);
@@ -63,11 +65,20 @@ function UpdateEvents() {
     };
 
     const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData({
-            ...formData,
-            [name]: value
-        });
+        const { name, value, type, files } = e.target;
+        
+        if (type === 'file') {
+            const file = files[0];
+            setFormData({
+                ...formData,
+                [name]: file
+            });
+        } else {
+            setFormData({
+                ...formData,
+                [name]: value
+            });
+        }
     };
 
     const handleSubmit = async (e) => {
@@ -76,11 +87,6 @@ function UpdateEvents() {
         // Validation
         if (!formData.title.trim()) {
             setMessage({ type: "error", text: "Event title is required" });
-            return;
-        }
-        
-        if (!formData.image.trim()) {
-            setMessage({ type: "error", text: "Image URL is required" });
             return;
         }
 
@@ -98,17 +104,21 @@ function UpdateEvents() {
             setLoading(true);
             setMessage({ type: "", text: "" });
 
+            // Create FormData for file upload
+            const formDataToSend = new FormData();
+            formDataToSend.append('title', formData.title.trim());
+            formDataToSend.append('date', formData.date);
+            formDataToSend.append('description', formData.description.trim());
+            
+            // Only append image if a new file was selected
+            if (formData.image instanceof File) {
+                formDataToSend.append('image', formData.image);
+            }
+
             const response = await fetch(`http://localhost:5000/api/events/${id}`, {
                 method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    title: formData.title.trim(),
-                    image: formData.image.trim(),
-                    date: formData.date,
-                    description: formData.description.trim()
-                }),
+                body: formDataToSend,
+                // Don't set Content-Type header - let browser set it with boundary
             });
 
             const data = await response.json();
@@ -118,11 +128,6 @@ function UpdateEvents() {
                     type: "success", 
                     text: "Event updated successfully! Redirecting..." 
                 });
-                
-                // Redirect back to manage events after 2 seconds
-                setTimeout(() => {
-                    router.push('/admin/manage-events');
-                }, 2000);
             } else {
                 setMessage({ 
                     type: "error", 
@@ -163,7 +168,7 @@ function UpdateEvents() {
                     {fetching ? (
                         <div className="loading">Loading event data...</div>
                     ) : (
-                        <form onSubmit={handleSubmit} className="update-event-form">
+                        <form onSubmit={handleSubmit} className="update-event-form" encType="multipart/form-data">
                             {message.text && (
                                 <div className={`message ${message.type}`}>
                                     {message.text}
@@ -186,19 +191,34 @@ function UpdateEvents() {
                             </div>
                             
                             <div className="form-group">
-                                <label htmlFor="image" className="form-label">Image URL</label>
+                                <label htmlFor="image" className="form-label">Event Image</label>
                                 <input
-                                    type="text"
+                                    type="file"
                                     id="image"
                                     name="image"
-                                    value={formData.image}
                                     onChange={handleChange}
                                     className="form-input"
-                                    placeholder="Enter image URL or file path"
-                                    required
+                                    accept="image/*"
                                     disabled={loading}
                                 />
-                                <small className="form-help">Enter the path or URL to the event image</small>
+                                <small className="form-help">
+                                    Select new image to update (JPG, PNG, GIF, Max 5MB). Leave empty to keep current image.
+                                </small>
+                                {currentImageUrl && (
+                                    <div className="current-image-preview">
+                                        <p style={{ margin: "10px 0 5px 0" }}>Current Image:</p>
+                                        <img 
+                                            src={currentImageUrl} 
+                                            alt="Current event" 
+                                            style={{ 
+                                                maxWidth: "200px", 
+                                                maxHeight: "150px",
+                                                borderRadius: "5px",
+                                                border: "1px solid #ddd"
+                                            }} 
+                                        />
+                                    </div>
+                                )}
                             </div>
                             
                             <div className="form-group">

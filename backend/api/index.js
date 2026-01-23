@@ -10,10 +10,9 @@ const mongoose = require("mongoose");
 const nodemailer = require("nodemailer");
 const serverless = require("serverless-http");
 const { OAuth2Client } = require('google-auth-library');
-
-// REMOVE THESE - You don't need React in your backend
-// const react = require('react');
-// const {renderToString} = require('react-dom/server');
+const dns = require('dns').promises;
+const multer = require('multer');
+const { uploadToCloudinary, deleteFromCloudinary } = require('../utils/cloudinary.js');
 
 const app = express();
 dotenv.config({path: path.resolve(__dirname, '../.env')});
@@ -31,31 +30,79 @@ const DatasetRequest = require("../models/Request");
 const User = require("../models/User");
 
 /* MIDDLEWARE */
-
-// REMOVE THIS - You don't need Babel in your backend API
-// require('@babel/register')({
-//   presets: ['@babel/preset-react']
-// });
-
 app.use(express.json());
-    app.use(cors({
+app.use(cors({
     origin: 'http://localhost:3000', // Your Next.js frontend
     credentials: true
 }));
 app.use(cookieParser());
 
-// REMOVE these static file serves if not needed for API
-// app.use('/public', express.static(path.join(__dirname, '../frontend/public')));
-// app.use('/styles', express.static(path.join(__dirname, '../frontend/src/styles')));
+// Configure multer for memory storage (for file uploads)
+const storage = multer.memoryStorage();
+const upload = multer({
+  storage: storage,
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = /jpeg|jpg|png|gif/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedTypes.test(file.mimetype);
+    
+    if (mimetype && extname) {
+      return cb(null, true);
+    } else {
+      cb(new Error('Only image files (jpeg, jpg, png, gif) are allowed!'));
+    }
+  }
+});
 
-// Remove the deprecated MongoDB options
+// Email transporter configuration with error handling
+let transporter;
+if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+    transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+            user: process.env.EMAIL_USER,
+            pass: process.env.EMAIL_PASS
+        },
+        tls: {
+            rejectUnauthorized: false
+        }
+    });
+
+    // Test email connection
+    transporter.verify(function(error, success) {
+        if (error) {
+            console.error("Email transporter error:", error.message);
+            console.log("Email functionality will be disabled. Messages will still be saved to database.");
+            console.log("Please check your .env file has correct EMAIL_USER and EMAIL_PASS");
+        } else {
+            console.log("Email server is ready to send messages");
+        }
+    });
+} else {
+    console.warn("Email credentials not found in .env file");
+    console.warn("Email functionality will be disabled. Messages will still be saved to database.");
+    console.warn("Add EMAIL_USER and EMAIL_PASS to your .env file to enable emails.");
+}
+
+// Email verification function
+async function verifyEmailDomain(email) {
+    try {
+        const domain = email.split('@')[1];
+        const mxRecords = await dns.resolveMx(domain);
+        return mxRecords && mxRecords.length > 0;
+    } catch (error) {
+        console.log(`DNS verification failed for ${email}:`, error.message);
+        return false;
+    }
+}
+
 async function connectDB(){
     try{
         await mongoose.connect(process.env.MONGO_URI, {
             dbName: "dss_website"
-            // Remove deprecated options:
-            // useNewUrlParser: true,
-            // useUnifiedTopology: true
         });
         console.log("MongoDB connected");
     }
@@ -69,13 +116,10 @@ connectDB();
 /* USER AUTHENTICATION AND AUTHORIZATION */
 app.post('/google-login', async (req, res) => {
     try {
-        const { code } = req.body; // code sent from frontend callback
+        const { code } = req.body;
         console.log("Received Google auth code");
 
-        // Exchange code for tokens
         const { tokens } = await client.getToken(code);
-
-        // Verify ID token
         const ticket = await client.verifyIdToken({
             idToken: tokens.id_token,
             audience: process.env.GOOGLE_CLIENT_ID,
@@ -89,21 +133,18 @@ app.post('/google-login', async (req, res) => {
             return res.status(400).json({ message: 'Email not verified' });
         }
 
-        // Check if email is whitelisted
         const user = await User.findOne({ email });
         if (!user) {
             console.log(`Login blocked for non-whitelisted email: ${email}`);
             return res.status(403).json({ message: 'User not authorized' });
         }
 
-        // Create your app JWT
         const appToken = jwt.sign(
             { id: user._id, email: user.email, name, role: "officer" },
             process.env.JWT_SECRET,
             { expiresIn: '1h' }
         );
 
-        // Send JWT back to frontend
         res.status(200).json({
             message: 'Login successful',
             email: user.email,
@@ -121,8 +162,6 @@ app.post('/google-login', async (req, res) => {
 /* ================= APIs ================== */
 
 /* USERS APIs */
-
-// Get users from the database
 app.get('/api/users', async (req, res) => {
     try {
         const users = await User.find().select();
@@ -133,7 +172,6 @@ app.get('/api/users', async (req, res) => {
     }
 });
 
-// Get single user by ID
 app.get('/api/users/:id', async (req, res) => {
     try {
         const userId = req.params.id;
@@ -155,23 +193,24 @@ app.get('/api/users/:id', async (req, res) => {
     }
 });
 
-// Add users to the database
 app.post('/api/users', async (req, res) => {
     try {
         const { email, role } = req.body;
 
-        // Validation
         if (!email || !role) {
             return res.status(400).json({ message: 'Email and role are required' });
         }
 
-        // Check if user already exists
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({ message: 'Invalid email format' });
+        }
+
         const existingUser = await User.findOne({ email: email.toLowerCase() });
         if (existingUser) {
             return res.status(400).json({ message: 'User with this email already exists' });
         }
 
-        // Validate role
         const validRoles = [
             'data and research head',
             'data and research officer', 
@@ -185,7 +224,6 @@ app.post('/api/users', async (req, res) => {
             return res.status(400).json({ message: 'Invalid role specified' });
         }
 
-        // Create new user
         const newUser = new User({
             email: email.toLowerCase(),
             role: normalizedRole
@@ -193,7 +231,6 @@ app.post('/api/users', async (req, res) => {
 
         await newUser.save();
 
-        // Return user without sensitive data (if any)
         const userResponse = {
             _id: newUser._id,
             email: newUser.email,
@@ -206,7 +243,6 @@ app.post('/api/users', async (req, res) => {
     } catch (error) {
         console.error("Error adding user:", error);
         
-        // Handle Mongoose validation errors
         if (error.name === 'ValidationError') {
             return res.status(400).json({ 
                 message: 'Validation error', 
@@ -214,7 +250,6 @@ app.post('/api/users', async (req, res) => {
             });
         }
         
-        // Handle duplicate key error
         if (error.code === 11000) {
             return res.status(400).json({ message: 'User with this email already exists' });
         }
@@ -223,7 +258,6 @@ app.post('/api/users', async (req, res) => {
     }
 });
 
-// Delete users from the database
 app.delete('/api/users/:id', async (req, res) => {
     try {
         const userId = req.params.id;
@@ -240,7 +274,6 @@ app.delete('/api/users/:id', async (req, res) => {
     }
 });
 
-// Add this to your index.js for updating users
 app.put('/api/users/:id', async (req, res) => {
     try {
         const userId = req.params.id;
@@ -263,12 +296,10 @@ app.put('/api/users/:id', async (req, res) => {
     }
 });
 
-/* EVENTS APIs */
-
-// Get all events from database
+/* EVENTS APIs with Cloudinary Integration */
 app.get('/api/events', async (req, res) => {
     try {
-        const events = await Event.find().sort({ date: -1 }); // Get all events sorted by date (newest first)
+        const events = await Event.find().sort({ date: -1 });
         res.json(events);
     } catch (error) {
         console.error("Error fetching events:", error);
@@ -276,7 +307,6 @@ app.get('/api/events', async (req, res) => {
     }
 });
 
-// Get single event by ID
 app.get('/api/events/:id', async (req, res) => {
     try {
         const eventId = req.params.id;
@@ -298,25 +328,30 @@ app.get('/api/events/:id', async (req, res) => {
     }
 });
 
-// Add event to the database
-app.post('/api/events', async (req, res) => {
+app.post('/api/events', upload.single('image'), async (req, res) => {
     try {
-        const { image, title, date, description } = req.body;
+        const { title, date, description } = req.body;
+        const file = req.file;
 
-        // Validation
-        if (!image || !title || !date || !description) {
+        if (!file) {
+            return res.status(400).json({ message: 'Image file is required' });
+        }
+
+        if (!title || !date || !description) {
             return res.status(400).json({ message: 'All fields are required' });
         }
 
-        // Validate date
+        // Upload image to Cloudinary
+        const uploadResult = await uploadToCloudinary(file.buffer, 'dss-events');
+
         const eventDate = new Date(date);
         if (isNaN(eventDate.getTime())) {
             return res.status(400).json({ message: 'Invalid date format' });
         }
 
-        // Create new event
         const newEvent = new Event({
-            image,
+            image: uploadResult.secure_url,
+            cloudinary_id: uploadResult.public_id,
             title,
             date: eventDate,
             description
@@ -328,7 +363,10 @@ app.post('/api/events', async (req, res) => {
     } catch (error) {
         console.error("Error adding event:", error);
         
-        // Handle Mongoose validation errors
+        if (error.message.includes('Only image files')) {
+            return res.status(400).json({ message: error.message });
+        }
+        
         if (error.name === 'ValidationError') {
             return res.status(400).json({ 
                 message: 'Validation error', 
@@ -340,17 +378,21 @@ app.post('/api/events', async (req, res) => {
     }
 });
 
-// Update event
-app.put('/api/events/:id', async (req, res) => {
+app.put('/api/events/:id', upload.single('image'), async (req, res) => {
     try {
         const eventId = req.params.id;
-        const { image, title, date, description } = req.body;
+        const { title, date, description } = req.body;
+        const file = req.file;
         
         if (!mongoose.Types.ObjectId.isValid(eventId)) {
             return res.status(400).json({ message: 'Invalid event ID format' });
         }
 
-        // Validate date if provided
+        const event = await Event.findById(eventId);
+        if (!event) {
+            return res.status(404).json({ message: 'Event not found' });
+        }
+
         let eventDate;
         if (date) {
             eventDate = new Date(date);
@@ -359,12 +401,23 @@ app.put('/api/events/:id', async (req, res) => {
             }
         }
 
-        // Prepare update object
         const updates = {};
-        if (image !== undefined) updates.image = image;
         if (title !== undefined) updates.title = title;
         if (date !== undefined) updates.date = eventDate;
         if (description !== undefined) updates.description = description;
+
+        // If new image is uploaded
+        if (file) {
+            // Delete old image from Cloudinary
+            if (event.cloudinary_id) {
+                await deleteFromCloudinary(event.cloudinary_id);
+            }
+            
+            // Upload new image to Cloudinary
+            const uploadResult = await uploadToCloudinary(file.buffer, 'dss-events');
+            updates.image = uploadResult.secure_url;
+            updates.cloudinary_id = uploadResult.public_id;
+        }
 
         const updatedEvent = await Event.findByIdAndUpdate(
             eventId, 
@@ -372,15 +425,14 @@ app.put('/api/events/:id', async (req, res) => {
             { new: true, runValidators: true }
         );
         
-        if (!updatedEvent) {
-            return res.status(404).json({ message: 'Event not found' });
-        }
-        
         res.json(updatedEvent);
     } catch (error) {
         console.error("Error updating event:", error);
         
-        // Handle Mongoose validation errors
+        if (error.message && error.message.includes('Only image files')) {
+            return res.status(400).json({ message: error.message });
+        }
+        
         if (error.name === 'ValidationError') {
             return res.status(400).json({ 
                 message: 'Validation error', 
@@ -392,7 +444,6 @@ app.put('/api/events/:id', async (req, res) => {
     }
 });
 
-// Delete event from the database
 app.delete('/api/events/:id', async (req, res) => {
     try {
         const eventId = req.params.id;
@@ -406,6 +457,11 @@ app.delete('/api/events/:id', async (req, res) => {
             return res.status(404).json({ message: 'Event not found' });
         }
         
+        // Delete image from Cloudinary
+        if (eventToDelete.cloudinary_id) {
+            await deleteFromCloudinary(eventToDelete.cloudinary_id);
+        }
+        
         await Event.findByIdAndDelete(eventId);
         res.json({ message: 'Event deleted successfully' });
     } catch (error) {
@@ -414,13 +470,10 @@ app.delete('/api/events/:id', async (req, res) => {
     }
 });
 
-
-/* PUBLICATIONS APIs */
-
-// Get all publications from database
+/* PUBLICATIONS APIs (with Cloudinary) */
 app.get('/api/pubs', async (req, res) => {
     try {
-        const pubs = await Pubs.find().sort({ postedAt: -1 }); // Get all pubs sorted by date (newest first)
+        const pubs = await Pubs.find().sort({ postedAt: -1 });
         res.json(pubs);
     } catch (error) {
         console.error("Error fetching publications:", error);
@@ -428,7 +481,6 @@ app.get('/api/pubs', async (req, res) => {
     }
 });
 
-// Get single publication by ID
 app.get('/api/pubs/:id', async (req, res) => {
     try {
         const pubId = req.params.id;
@@ -450,19 +502,25 @@ app.get('/api/pubs/:id', async (req, res) => {
     }
 });
 
-// Add publication to the database
-app.post('/api/pubs', async (req, res) => {
+app.post('/api/pubs', upload.single('image'), async (req, res) => {
     try {
-        const { image, postedBy, title, postedAt, description, link } = req.body;
+        const { postedBy, title, postedAt, description, link } = req.body;
+        const file = req.file;
 
-        // Validation
-        if (!image || !postedBy || !title || !description || !link) {
+        if (!file) {
+            return res.status(400).json({ message: 'Image file is required' });
+        }
+
+        if (!postedBy || !title || !description || !link) {
             return res.status(400).json({ message: 'All fields except date are required' });
         }
 
-        // Create new publication
+        // Upload image to Cloudinary
+        const uploadResult = await uploadToCloudinary(file.buffer, 'dss-publications');
+
         const newPub = new Pubs({
-            image,
+            image: uploadResult.secure_url,
+            cloudinary_id: uploadResult.public_id,
             postedBy,
             title,
             postedAt: postedAt ? new Date(postedAt) : Date.now(),
@@ -476,7 +534,10 @@ app.post('/api/pubs', async (req, res) => {
     } catch (error) {
         console.error("Error adding publication:", error);
         
-        // Handle Mongoose validation errors
+        if (error.message.includes('Only image files')) {
+            return res.status(400).json({ message: error.message });
+        }
+        
         if (error.name === 'ValidationError') {
             return res.status(400).json({ 
                 message: 'Validation error', 
@@ -488,25 +549,27 @@ app.post('/api/pubs', async (req, res) => {
     }
 });
 
-// Update publication
-app.put('/api/pubs/:id', async (req, res) => {
+app.put('/api/pubs/:id', upload.single('image'), async (req, res) => {
     try {
         const pubId = req.params.id;
-        const { image, postedBy, title, postedAt, description, link } = req.body;
+        const { postedBy, title, postedAt, description, link } = req.body;
+        const file = req.file;
         
         if (!mongoose.Types.ObjectId.isValid(pubId)) {
             return res.status(400).json({ message: 'Invalid publication ID format' });
         }
 
-        // Prepare update object
+        const pub = await Pubs.findById(pubId);
+        if (!pub) {
+            return res.status(404).json({ message: 'Publication not found' });
+        }
+
         const updates = {};
-        if (image !== undefined) updates.image = image;
         if (postedBy !== undefined) updates.postedBy = postedBy;
         if (title !== undefined) updates.title = title;
         if (description !== undefined) updates.description = description;
         if (link !== undefined) updates.link = link;
         
-        // Handle date if provided
         if (postedAt !== undefined) {
             const pubDate = new Date(postedAt);
             if (isNaN(pubDate.getTime())) {
@@ -515,21 +578,33 @@ app.put('/api/pubs/:id', async (req, res) => {
             updates.postedAt = pubDate;
         }
 
+        // If new image is uploaded
+        if (file) {
+            // Delete old image from Cloudinary
+            if (pub.cloudinary_id) {
+                await deleteFromCloudinary(pub.cloudinary_id);
+            }
+            
+            // Upload new image to Cloudinary
+            const uploadResult = await uploadToCloudinary(file.buffer, 'dss-publications');
+            updates.image = uploadResult.secure_url;
+            updates.cloudinary_id = uploadResult.public_id;
+        }
+
         const updatedPub = await Pubs.findByIdAndUpdate(
             pubId, 
             updates, 
             { new: true, runValidators: true }
         );
         
-        if (!updatedPub) {
-            return res.status(404).json({ message: 'Publication not found' });
-        }
-        
         res.json(updatedPub);
     } catch (error) {
         console.error("Error updating publication:", error);
         
-        // Handle Mongoose validation errors
+        if (error.message && error.message.includes('Only image files')) {
+            return res.status(400).json({ message: error.message });
+        }
+        
         if (error.name === 'ValidationError') {
             return res.status(400).json({ 
                 message: 'Validation error', 
@@ -541,7 +616,6 @@ app.put('/api/pubs/:id', async (req, res) => {
     }
 });
 
-// Delete publication from the database
 app.delete('/api/pubs/:id', async (req, res) => {
     try {
         const pubId = req.params.id;
@@ -555,6 +629,11 @@ app.delete('/api/pubs/:id', async (req, res) => {
             return res.status(404).json({ message: 'Publication not found' });
         }
         
+        // Delete image from Cloudinary
+        if (pubToDelete.cloudinary_id) {
+            await deleteFromCloudinary(pubToDelete.cloudinary_id);
+        }
+        
         await Pubs.findByIdAndDelete(pubId);
         res.json({ message: 'Publication deleted successfully' });
     } catch (error) {
@@ -563,17 +642,263 @@ app.delete('/api/pubs/:id', async (req, res) => {
     }
 });
 
+/* Update Pubs model if needed (create models/Pubs.js) */
+// Add cloudinary_id field to your Pubs model
+
 /* MESSAGES APIs */
+app.get("/api/messages", async (req, res) => {
+    try {
+        const messages = await Message.find().sort({ submittedAt: -1 });
+        res.json(messages);
+    } catch (error) {
+        console.error("Error fetching messages:", error);
+        res.status(500).json({ message: "Error fetching messages" });
+    }
+});
 
-// Get all messages API
-// app.get("/api/messages")
+app.post("/api/messages", async (req, res) => {
+    try {
+        const { email, isDSSOfficerOrMember, title, message } = req.body;
 
-// Post a message (Note: a viewer can only post 1 message per 2 hours)
-// app.post("/api/messages")
+        // Validation
+        if (!email || isDSSOfficerOrMember === undefined || !title || !message) {
+            return res.status(400).json({ message: 'All fields are required' });
+        }
 
-// View a message
-// app.get("/api/messages/:id")
+        // Email format validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({ message: 'Invalid email format' });
+        }
 
+        // DNS email verification (checks if domain exists)
+        try {
+            const domain = email.split('@')[1];
+            const mxRecords = await dns.resolveMx(domain);
+            if (!mxRecords || mxRecords.length === 0) {
+                return res.status(400).json({ 
+                    message: 'Email domain does not exist. Please use a valid email address.' 
+                });
+            }
+        } catch (error) {
+            console.log(`DNS verification failed for ${email}:`, error.message);
+            return res.status(400).json({ 
+                message: 'Email domain verification failed. Please use a valid email address.' 
+            });
+        }
+
+        // Check if user has posted in the last 2 hours
+        const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+        const recentMessage = await Message.findOne({
+            email: email.toLowerCase(),
+            submittedAt: { $gte: twoHoursAgo }
+        });
+
+        if (recentMessage) {
+            return res.status(429).json({ 
+                message: 'You can only post 1 message per 2 hours. Please try again later.' 
+            });
+        }
+
+        // Create new message
+        const newMessage = new Message({
+            email: email.toLowerCase(),
+            isDSSOfficerOrMember,
+            title,
+            message,
+            submittedAt: new Date()
+        });
+
+        await newMessage.save();
+
+        // Send email notification if transporter is configured
+        let emailSent = false;
+        if (transporter) {
+            const mailOptions = {
+                from: process.env.EMAIL_USER,
+                to: ['alain_marcos@dlsu.edu.ph', 'dalrianne_togado@dlsu.edu.ph', 'lauren_ang@dlsu.edu.ph', email],
+                subject: `New Message Submitted: ${title}`,
+                html: `
+                    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                        <div style="background-color: #f8f9fa; border-radius: 10px; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                            <div style="text-align: center; margin-bottom: 30px;">
+                                <h1 style="color: #2c3e50; margin-bottom: 10px;">📩 New Message Submitted</h1>
+                                <p style="color: #7f8c8d; font-size: 14px;">DSS Website Notification</p>
+                            </div>
+                            
+                            <div style="background-color: white; border-radius: 8px; padding: 25px; margin-bottom: 25px; border-left: 4px solid #3498db;">
+                                <h2 style="color: #2c3e50; margin-top: 0; margin-bottom: 20px;">${title}</h2>
+                                
+                                <div style="margin-bottom: 20px;">
+                                    <p style="margin: 8px 0;"><strong style="color: #34495e;">👤 From:</strong> <span style="color: #2c3e50;">${email}</span></p>
+                                    <p style="margin: 8px 0;"><strong style="color: #34495e;">🎯 DSS Affiliation:</strong> 
+                                        <span style="color: ${isDSSOfficerOrMember ? '#27ae60' : '#e74c3c'}; font-weight: bold;">
+                                            ${isDSSOfficerOrMember ? 'Officer/Member' : 'External Viewer'}
+                                        </span>
+                                    </p>
+                                    <p style="margin: 8px 0;"><strong style="color: #34495e;">📅 Submitted At:</strong> <span style="color: #2c3e50;">${new Date().toLocaleString('en-US', { 
+                                        weekday: 'long', 
+                                        year: 'numeric', 
+                                        month: 'long', 
+                                        day: 'numeric',
+                                        hour: '2-digit',
+                                        minute: '2-digit',
+                                        timeZoneName: 'short'
+                                    })}</span></p>
+                                </div>
+                                
+                                <div style="margin: 25px 0; padding: 20px; background-color: #f8f9fa; border-radius: 6px; border: 1px solid #e9ecef;">
+                                    <h3 style="color: #34495e; margin-top: 0; margin-bottom: 15px;">✉️ Message Content:</h3>
+                                    <div style="color: #2c3e50; line-height: 1.6; white-space: pre-wrap;">
+                                        ${message.replace(/\n/g, '<br>')}
+                                    </div>
+                                </div>
+                                
+                                <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #e9ecef;">
+                                    <p style="color: #7f8c8d; font-size: 12px; margin: 0;">
+                                        <strong>Message ID:</strong> ${newMessage._id}<br>
+                                        <strong>Database Entry:</strong> ${new Date().toISOString()}
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e9ecef;">
+                                <p style="color: #95a5a6; font-size: 12px; line-height: 1.5;">
+                                    This is an automated notification from the DSS Website Message System.<br>
+                                    Please do not reply directly to this email.<br>
+                                    To respond to this message, contact the sender directly at: ${email}
+                                </p>
+                                <p style="color: #bdc3c7; font-size: 10px; margin-top: 15px;">
+                                    © ${new Date().getFullYear()} DSS Website | Data Science Society
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                text: `
+NEW MESSAGE SUBMITTED - DSS WEBSITE
+====================================
+
+Title: ${title}
+From: ${email}
+DSS Affiliation: ${isDSSOfficerOrMember ? 'Officer/Member' : 'External Viewer'}
+Submitted At: ${new Date().toLocaleString()}
+
+MESSAGE CONTENT:
+---------------
+${message}
+
+-------------------------------
+Message ID: ${newMessage._id}
+This is an automated notification.
+To respond, contact: ${email}
+                `
+            };
+
+            // Send email asynchronously
+            transporter.sendMail(mailOptions, (error, info) => {
+                if (error) {
+                    console.error('Error sending email:', error.message);
+                } else {
+                    console.log('Email sent successfully to:', info.accepted);
+                    emailSent = true;
+                }
+            });
+        } else {
+            console.log('Email not sent - transporter not configured');
+        }
+
+        // Return success response
+        res.status(201).json({
+            ...newMessage.toObject(),
+            emailSent: emailSent,
+            emailConfigured: !!transporter,
+            message: 'Message submitted successfully.' + (transporter ? ' A confirmation email has been sent.' : '')
+        });
+    } catch (error) {
+        console.error("Error adding message:", error);
+        
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({ 
+                message: 'Validation error', 
+                details: Object.values(error.errors).map(err => err.message) 
+            });
+        }
+        
+        if (error.code === 'ENOTFOUND' || error.code === 'ENODATA') {
+            return res.status(400).json({ 
+                message: 'Email domain does not exist. Please use a valid email address.' 
+            });
+        }
+        
+        res.status(500).json({ 
+            message: "Error adding message",
+            error: process.env.NODE_ENV === 'development' ? error.message : undefined
+        });
+    }
+});
+
+app.get("/api/messages/:id", async (req, res) => {
+    try {
+        const messageId = req.params.id;
+        
+        if (!mongoose.Types.ObjectId.isValid(messageId)) {
+            return res.status(400).json({ message: 'Invalid message ID format' });
+        }
+
+        const messageData = await Message.findById(messageId);
+        
+        if (!messageData) {
+            return res.status(404).json({ message: 'Message not found' });
+        }
+        
+        res.json(messageData);
+    } catch (error) {
+        console.error("Error fetching message:", error);
+        res.status(500).json({ message: "Error fetching message" });
+    }
+});
+
+app.get("/api/messages/check-limit/:email", async (req, res) => {
+    try {
+        const email = req.params.email;
+        const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+        
+        const recentMessage = await Message.findOne({
+            email: email.toLowerCase(),
+            submittedAt: { $gte: twoHoursAgo }
+        });
+
+        res.json({
+            canSubmit: !recentMessage,
+            lastSubmission: recentMessage ? recentMessage.submittedAt : null
+        });
+    } catch (error) {
+        console.error("Error checking message limit:", error);
+        res.status(500).json({ message: "Error checking message limit" });
+    }
+});
+
+app.delete("/api/messages/:id", async (req, res) => {
+    try {
+        const { id } = req.params;
+        
+        // Find and delete the message
+        const deletedMessage = await Message.findByIdAndDelete(id);
+        
+        if (!deletedMessage) {
+            return res.status(404).json({ message: "Message not found" });
+        }
+        
+        res.json({ 
+            message: "Message deleted successfully", 
+            deletedMessage 
+        });
+    } catch (error) {
+        console.error("Error deleting message:", error);
+        res.status(500).json({ message: "Error deleting message" });
+    }
+});
 
 /* REQUEST APIs */
 
@@ -586,10 +911,71 @@ app.delete('/api/pubs/:id', async (req, res) => {
 // View a request
 // app.get("/api/requests/:id")
 
+/* EMAIL CHECK ENDPOINTS */
+app.get("/health", (req, res) => {
+    res.json({ 
+        status: "ok", 
+        timestamp: new Date().toISOString(),
+        database: "connected",
+        emailService: transporter ? "configured" : "not configured",
+        environment: process.env.NODE_ENV || "development"
+    });
+});
 
+app.get("/api/email-status", (req, res) => {
+    res.json({
+        emailConfigured: !!(process.env.EMAIL_USER && process.env.EMAIL_PASS),
+        hasTransporter: !!transporter,
+        emailUser: process.env.EMAIL_USER ? "set" : "not set",
+        emailPass: process.env.EMAIL_PASS ? "set" : "not set"
+    });
+});
+
+// Email test endpoint
+app.post("/api/test-email", async (req, res) => {
+    try {
+        if (!transporter) {
+            return res.status(400).json({ 
+                success: false, 
+                message: 'Email service not configured. Check your .env file.' 
+            });
+        }
+        
+        const { to, subject, text } = req.body;
+        
+        const mailOptions = {
+            from: process.env.EMAIL_USER,
+            to: to || 'alain_marcos@dlsu.edu.ph',
+            subject: subject || 'Test Email from DSS Website',
+            text: text || 'This is a test email from the DSS website backend.',
+            html: text ? `<p>${text}</p>` : '<p>This is a test email from the DSS website backend.</p>'
+        };
+
+        const info = await transporter.sendMail(mailOptions);
+        console.log('Test email sent successfully:', info.response);
+        res.json({ 
+            success: true, 
+            message: 'Test email sent successfully',
+            info: info.response 
+        });
+    } catch (error) {
+        console.error("Test email error:", error.message);
+        res.status(500).json({ 
+            success: false, 
+            message: 'Failed to send test email',
+            error: error.message 
+        });
+    }
+});
 
 // export serverless (deploy app as serverless), comment this out when running locally
-//module.exports.handler = serverless(app);
+// module.exports.handler = serverless(app);
 
 // Uncomment to run locally (for testing)
-app.listen(5000, () => console.log("Server running on port 5000"));
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+    console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`Email service: ${(process.env.EMAIL_USER && process.env.EMAIL_PASS) ? 'Configured' : 'Not configured'}`);
+    console.log(`Cloudinary: ${process.env.CLOUDINARY_CLOUD_NAME ? 'Configured' : 'Not configured'}`);
+});

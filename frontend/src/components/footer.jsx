@@ -6,7 +6,7 @@ export default function Footer() {
             <div className="footer-top">
                 <div className="footer-brand">
                     <img
-                        src="/DSS_Logo_Footer.PNG"
+                        src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769156617/DSS_Logo_Footer_trr1g4.png"
                         alt="DLSU Data Science Society Logo"
                         className="footer-logo"
                     />
@@ -33,13 +33,13 @@ export default function Footer() {
             <div className="footer-bottom">
                 <div className="footer-socials">
                     <a href="https://www.instagram.com/dlsudss/" target="_blank" rel="noopener noreferrer">
-                        <img src="/instagram.PNG" alt="Instagram" />
+                        <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158113/instagram_uiylrj.png" alt="Instagram" />
                     </a>
                     <a href="https://www.facebook.com/dlsudss" target="_blank" rel="noopener noreferrer">
-                        <img src="/facebook.PNG" alt="Facebook" />
+                        <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158003/facebook_xqszhh.png" alt="Facebook" />
                     </a>
                     <a href="https://ph.linkedin.com/company/dlsu-data-science-society" target="_blank" rel="noopener noreferrer">
-                        <img src="/linkedin.PNG" alt="LinkedIn" />
+                        <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158143/linkedin_k1uode.png" alt="LinkedIn" />
                     </a>
                 </div>
 

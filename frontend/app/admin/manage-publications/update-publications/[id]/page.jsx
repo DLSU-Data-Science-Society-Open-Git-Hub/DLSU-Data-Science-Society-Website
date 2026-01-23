@@ -1,66 +1,52 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import "../../../../../src/styles/admin-css/update-publications.css";
 
 function UpdatePubs() {
-    const params = useParams();
-    const id = params.id;
     const router = useRouter();
+    const { id } = useParams();
     const [formData, setFormData] = useState({
-        image: "",
         postedBy: "",
         title: "",
         postedAt: "",
         description: "",
         link: ""
     });
+    const [imageFile, setImageFile] = useState(null);
+    const [currentImage, setCurrentImage] = useState("");
     const [loading, setLoading] = useState(false);
     const [fetching, setFetching] = useState(true);
     const [message, setMessage] = useState({ type: "", text: "" });
+    const [preview, setPreview] = useState(null);
 
-    // Fetch publication data when component mounts
     useEffect(() => {
-        if (id) {
-            fetchPubData();
-        }
+        fetchPublication();
     }, [id]);
 
-    const fetchPubData = async () => {
+    const fetchPublication = async () => {
         try {
             setFetching(true);
             const response = await fetch(`http://localhost:5000/api/pubs/${id}`);
-            
             if (!response.ok) {
-                if (response.status === 404) {
-                    setMessage({ type: "error", text: "Publication not found" });
-                } else {
-                    throw new Error('Failed to fetch publication data');
-                }
-                return;
+                throw new Error('Failed to fetch publication');
             }
-
-            const pubData = await response.json();
-            
-            // Format date for input field
-            const formattedDate = new Date(pubData.postedAt).toISOString().split('T')[0];
+            const data = await response.json();
             
             setFormData({
-                image: pubData.image || "",
-                postedBy: pubData.postedBy || "",
-                title: pubData.title || "",
-                postedAt: formattedDate,
-                description: pubData.description || "",
-                link: pubData.link || ""
+                postedBy: data.postedBy || "",
+                title: data.title || "",
+                postedAt: data.postedAt ? new Date(data.postedAt).toISOString().split('T')[0] : "",
+                description: data.description || "",
+                link: data.link || ""
             });
+            
+            setCurrentImage(data.image || "");
             setMessage({ type: "", text: "" });
-        } catch (error) {
-            console.error("Error fetching publication data:", error);
-            setMessage({ 
-                type: "error", 
-                text: "Failed to load publication data. Please try again." 
-            });
+        } catch (err) {
+            setMessage({ type: "error", text: err.message });
+            console.error('Error fetching publication:', err);
         } finally {
             setFetching(false);
         }
@@ -74,15 +60,24 @@ function UpdatePubs() {
         });
     };
 
+    const handleImageChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setImageFile(file);
+            
+            // Create preview URL
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setPreview(reader.result);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         
         // Validation
-        if (!formData.image.trim()) {
-            setMessage({ type: "error", text: "Image URL is required" });
-            return;
-        }
-        
         if (!formData.postedBy.trim()) {
             setMessage({ type: "error", text: "Posted By field is required" });
             return;
@@ -111,23 +106,39 @@ function UpdatePubs() {
             return;
         }
 
+        // If new image is selected, validate it
+        if (imageFile) {
+            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+            if (!allowedTypes.includes(imageFile.type)) {
+                setMessage({ type: "error", text: "Only JPEG, PNG, and GIF images are allowed" });
+                return;
+            }
+
+            if (imageFile.size > 5 * 1024 * 1024) {
+                setMessage({ type: "error", text: "Image size should be less than 5MB" });
+                return;
+            }
+        }
+
         try {
             setLoading(true);
             setMessage({ type: "", text: "" });
 
+            // Create FormData for file upload
+            const formDataToSend = new FormData();
+            formDataToSend.append('postedBy', formData.postedBy.trim());
+            formDataToSend.append('title', formData.title.trim());
+            formDataToSend.append('postedAt', formData.postedAt || new Date().toISOString().split('T')[0]);
+            formDataToSend.append('description', formData.description.trim());
+            formDataToSend.append('link', formData.link.trim());
+            
+            if (imageFile) {
+                formDataToSend.append('image', imageFile);
+            }
+
             const response = await fetch(`http://localhost:5000/api/pubs/${id}`, {
                 method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    image: formData.image.trim(),
-                    postedBy: formData.postedBy.trim(),
-                    title: formData.title.trim(),
-                    postedAt: formData.postedAt,
-                    description: formData.description.trim(),
-                    link: formData.link.trim()
-                }),
+                body: formDataToSend,
             });
 
             const data = await response.json();
@@ -135,13 +146,23 @@ function UpdatePubs() {
             if (response.ok) {
                 setMessage({ 
                     type: "success", 
-                    text: "Publication updated successfully! Redirecting..." 
+                    text: "Publication updated successfully!" 
                 });
                 
-                // Redirect back to manage publications after 2 seconds
-                setTimeout(() => {
-                    router.push('/admin/manage-publications');
-                }, 2000);
+                // Update current image if new image was uploaded
+                if (imageFile && data.image) {
+                    setCurrentImage(data.image);
+                    setImageFile(null);
+                    setPreview(null);
+                }
+                
+                // Clear file input if image was uploaded
+                if (imageFile) {
+                    document.getElementById('image').value = '';
+                }
+                
+                // Refresh data
+                fetchPublication();
             } else {
                 setMessage({ 
                     type: "error", 
@@ -171,9 +192,9 @@ function UpdatePubs() {
 
                 <div className="body">
                     {fetching ? (
-                        <div className="loading">Loading publication data...</div>
+                        <div className="loading">Loading publication...</div>
                     ) : (
-                        <form onSubmit={handleSubmit} className="update-pub-form">
+                        <form onSubmit={handleSubmit} className="update-pub-form" encType="multipart/form-data">
                             {message.text && (
                                 <div className={`message ${message.type}`}>
                                     {message.text}
@@ -181,19 +202,51 @@ function UpdatePubs() {
                             )}
                             
                             <div className="form-group">
-                                <label htmlFor="image" className="form-label">Image URL</label>
+                                <label className="form-label">Current Image</label>
+                                {currentImage && (
+                                    <div className="current-image">
+                                        <img 
+                                            src={currentImage} 
+                                            alt="Current publication" 
+                                            style={{ 
+                                                maxWidth: '200px', 
+                                                maxHeight: '200px',
+                                                borderRadius: '5px',
+                                                marginBottom: '10px'
+                                            }} 
+                                        />
+                                    </div>
+                                )}
+                                <label htmlFor="image" className="form-label">New Image (Optional)</label>
                                 <input
-                                    type="text"
+                                    type="file"
                                     id="image"
                                     name="image"
-                                    value={formData.image}
-                                    onChange={handleChange}
+                                    onChange={handleImageChange}
                                     className="form-input"
-                                    placeholder="Enter image URL or file path"
-                                    required
+                                    accept="image/*"
                                     disabled={loading}
                                 />
-                                <small className="form-help">Enter the path or URL to the publication image</small>
+                                <small className="form-help">
+                                    Leave blank to keep current image. Accepted formats: JPG, PNG, GIF (Max 5MB)
+                                </small>
+                                {preview && (
+                                    <div className="image-preview">
+                                        <img 
+                                            src={preview} 
+                                            alt="Preview" 
+                                            style={{ 
+                                                maxWidth: '200px', 
+                                                maxHeight: '200px',
+                                                marginTop: '10px',
+                                                borderRadius: '5px'
+                                            }} 
+                                        />
+                                        <small className="form-help" style={{ display: 'block', marginTop: '5px' }}>
+                                            This will replace the current image
+                                        </small>
+                                    </div>
+                                )}
                             </div>
                             
                             <div className="form-group">
@@ -235,6 +288,7 @@ function UpdatePubs() {
                                     value={formData.postedAt}
                                     onChange={handleChange}
                                     className="form-input"
+                                    required
                                     disabled={loading}
                                 />
                             </div>

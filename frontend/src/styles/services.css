@@ -5,8 +5,194 @@
 
 .container-services {
     margin-top: 125px;
-    display: flex;
-    justify-content: center;
-    flex-direction: column;
+    max-width: 1200px; 
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0 20px;
     font-family: 'Montserrat', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.page-title {
+    margin-bottom: 40px; 
+    font-size: 3rem; 
+    font-weight: 700;
+    text-align: center;
+    width: 100%;
+}
+
+.page-title-1{
+    color: #133020;
+}
+
+.page-title-2{
+    color: #f0be49;
+}
+
+.services-section {
+    width: 100%;
+    margin-bottom: 50px;
+    text-align: center;
+}
+
+.services-description {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: #333;
+    max-width: 800px;
+    margin: 0 auto;
+    margin-bottom: 10px;
+}
+
+.services-cards {
+    display: flex;
+    gap: 40px;
+    margin-bottom: 40px;
+    width: 100%;
+    max-width: 1000px;
+    justify-content: center;
+}
+
+.analysis-card,
+.visualization-card {
+    flex: 1;
+    padding: 50px 30px;
+    border-radius: 20px;
+    color: white;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 300px;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.analysis-card:hover,
+.visualization-card:hover {
+    transform: translateY(-5px);
+    cursor: pointer;
+}
+
+.analysis-card {
+    background: radial-gradient(
+        circle at bottom left, 
+        #d4af37 0%,   
+        #4a3c0a 40%,  
+        #111a0f 80%   
+    );
+}
+
+.visualization-card {
+    background: radial-gradient(
+        circle at bottom right, 
+        #d4af37 0%,   
+        #4a3c0a 40%,  
+        #111a0f 80%   
+    );
+}
+
+.analysis-title,
+.visualization-title {
+    font-size: 2rem;
+    margin-bottom: 15px;
+    margin-top: 20px;
+}
+
+.analysis-description,
+.visualization-description {
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.analysis-icon,
+.visualization-icon {
+    width: 60px;
+    height: 60px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+}
+
+.analysis-icon {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z'/%3e%3c/svg%3e");
+}
+
+.visualization-icon {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z'/%3e%3c/svg%3e");
+}
+
+.request-btn {
+    background-color: #f0be49;
+    color: #133020;
+    border: none;
+    border-radius: 5px;
+    padding: 20px 75px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: 0.3s ease;
+    margin-top: 20px;
+    margin-bottom: 110px;
+    font-family: 'Montserrat', sans-serifs;
+}
+
+.request-btn:hover {
+    background-color: #dd5c36;
+    color: white;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 900px) {
+    .services-cards {
+        flex-direction: column;
+        gap: 30px;
+        align-items: center;
+    }
+    
+    .analysis-card,
+    .visualization-card {
+        width: 100%;
+        max-width: 500px;
+    }
+    
+    .page-title {
+        font-size: 2rem;
+    }
+    
+    .analysis-title,
+    .visualization-title {
+        font-size: 1.8rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .container-services {
+        padding: 0 15px;
+    }
+    
+    .page-title {
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+    }
+    
+    .services-description {
+        font-size: 1rem;
+        padding: 0 10px;
+    }
+    
+    .analysis-card,
+    .visualization-card {
+        padding: 30px 20px;
+        min-height: 250px;
+    }
+    
+    .analysis-title,
+    .visualization-title {
+        font-size: 1.6rem;
+    }
 }

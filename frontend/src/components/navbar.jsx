@@ -65,14 +65,14 @@ function Navbar(){
     return (
         <>
             <div className="navbar">
-                <img src="/DSS_Logo.PNG" alt="DSS Logo"></img>
+                <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769156563/DSS_Logo_mpuujv.png" alt="DSS Logo"></img>
                 <div className="navbar-buttons">
                     <a href="/" className={`navbar-link ${isActive("/") ? "active" : ""}`}><button className="home-button">Home</button></a>
-                    <a href="about" className={`navbar-link ${isActive("/about") ? "active" : ""}`}><button className="about-button">About</button></a>
-                    <a href="services" className={`navbar-link ${isActive("/services") ? "active" : ""}`}><button className="services-button">Services</button></a>
-                    <a href="our-work" className={`navbar-link ${isActive("/our-work") ? "active" : ""}`}><button className="our-work-button">Our Work</button></a>
-                    <a href="officers" className={`navbar-link ${isActive("/officers") ? "active" : ""}`}><button className="offciers-button">Officers</button></a>
-                    <a href="contact-us" className={`navbar-link ${isActive("/contact-us") ? "active" : ""}`}><button className="contact-us-button">Contact Us</button></a>
+                    <a href="/about" className={`navbar-link ${isActive("/about") ? "active" : ""}`}><button className="about-button">About</button></a>
+                    <a href="/services" className={`navbar-link ${isActive("/services") ? "active" : ""}`}><button className="services-button">Services</button></a>
+                    <a href="/our-work" className={`navbar-link ${isActive("/our-work") ? "active" : ""}`}><button className="our-work-button">Our Work</button></a>
+                    <a href="/officers" className={`navbar-link ${isActive("/officers") ? "active" : ""}`}><button className="offciers-button">Officers</button></a>
+                    <a href="/contact-us" className={`navbar-link ${isActive("/contact-us") ? "active" : ""}`}><button className="contact-us-button">Contact Us</button></a>
                 </div>
                 <div className="auth-buttons">
                     {isLoggedIn ? (

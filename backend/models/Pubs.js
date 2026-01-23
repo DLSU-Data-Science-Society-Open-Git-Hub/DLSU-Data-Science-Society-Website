@@ -2,7 +2,11 @@ const mongoose = require("mongoose");
 
 const pubsSchema = new mongoose.Schema({
     image: {
-        type: String,       //Note that this should be a filepath
+        type: String,       // Cloudinary URL
+        required: true
+    },
+    cloudinary_id: {
+        type: String,       // Cloudinary public ID for deletion
         required: true
     },
     postedBy: {

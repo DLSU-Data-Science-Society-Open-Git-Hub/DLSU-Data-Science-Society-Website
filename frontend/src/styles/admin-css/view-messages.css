@@ -21,6 +21,7 @@
 }
 
 .back-button,
+.delete-message-button,
 .view-message-button {
     width: 140px;
     height: 40px;
@@ -35,6 +36,7 @@
 }
 
 .back-button:hover,
+.delete-message-button:hover,
 .view-message-button:hover {
     background-color: #dd5c36;
     color: white;
