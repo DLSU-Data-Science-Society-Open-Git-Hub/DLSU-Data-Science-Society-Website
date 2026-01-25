@@ -21,6 +21,7 @@
 }
 
 .back-button,
+.delete-request-button,
 .view-request-button {
     width: 140px;
     height: 40px;
@@ -35,6 +36,7 @@
 }
 
 .back-button:hover,
+.delete-request-button:hover,
 .view-request-button:hover {
     background-color: #dd5c36;
     color: white;

@@ -13,14 +13,14 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
-// Upload image to Cloudinary
+// Upload image to Cloudinary (for images only - used by Events and Publications)
 const uploadToCloudinary = async (fileBuffer, folder = 'dss-events') => {
   try {
     return new Promise((resolve, reject) => {
       cloudinary.uploader.upload_stream(
         { 
           folder: folder,
-          resource_type: 'auto',
+          resource_type: 'image',
           allowed_formats: ['jpg', 'jpeg', 'png', 'gif', 'webp']
         },
         (error, result) => {
@@ -37,10 +37,12 @@ const uploadToCloudinary = async (fileBuffer, folder = 'dss-events') => {
   }
 };
 
-// Delete image from Cloudinary
-const deleteFromCloudinary = async (publicId) => {
+// Delete file from Cloudinary
+const deleteFromCloudinary = async (publicId, resourceType = 'image') => {
   try {
-    const result = await cloudinary.uploader.destroy(publicId);
+    const result = await cloudinary.uploader.destroy(publicId, {
+      resource_type: resourceType
+    });
     return result;
   } catch (error) {
     throw error;

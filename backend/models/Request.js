@@ -1,35 +1,47 @@
-const mongoose = require("mongoose");
+const mongoose = require('mongoose');
 
 const datasetRequestSchema = new mongoose.Schema({
     name: {
         type: String,
-        required: true,
-        trim: true
+        required: [true, 'Name is required']
     },
     email: {
         type: String,
-        required: true,
+        required: [true, 'Email is required'],
         lowercase: true,
         trim: true
     },
     title: {
         type: String,
-        required: true,
+        required: [true, 'Title is required'],
         trim: true
     },
     message: {
         type: String,
-        required: true,
+        required: [true, 'Message is required'],
         trim: true
     },
-    file: {
-        type: String,          //Note that this should be a filepath
+    // File information (but not the file itself)
+    fileOriginalName: {
+        type: String,
+        required: true
+    },
+    fileSize: {
+        type: Number,
+        required: true
+    },
+    fileType: {
+        type: String,
         required: true
     },
     submittedAt: {
         type: Date,
         default: Date.now
     }
+}, {
+    timestamps: true
 });
 
-module.exports = mongoose.model("DatasetRequest", datasetRequestSchema);
+datasetRequestSchema.index({ email: 1, submittedAt: -1 });
+
+module.exports = mongoose.model('DatasetRequest', datasetRequestSchema);

@@ -58,7 +58,7 @@ function ViewMessageDetail(){
                 if (response.ok) {
                     setMessageAlert({ 
                         type: "success", 
-                        text: "Message deleted successfully! Redirecting..." 
+                        text: "Message deleted successfully!"
                     });
                     
                     // Redirect back to messages list after 2 seconds
@@ -157,11 +157,6 @@ function ViewMessageDetail(){
                                 </div>
 
                                 <div className="action-buttons">
-                                    <a href="/admin/view-messages">
-                                        <button className="back-to-list-button">
-                                            Back to Messages List
-                                        </button>
-                                    </a>
                                     <button 
                                         className="delete-message-button"
                                         onClick={handleDelete}
