@@ -6,6 +6,7 @@ import "../src/styles/home.css";
 function Home(){
     const [events, setEvents] = useState([]);
     const [publications, setPublications] = useState([]);
+    const [coreOfficers, setCoreOfficers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [currentEventIndex, setCurrentEventIndex] = useState(0);
     const [currentPubIndex, setCurrentPubIndex] = useState(0);
@@ -19,7 +20,7 @@ function Home(){
     const pubCardsRef = useRef([]);
 
     useEffect(() => {
-        // Fetch events and publications from the API
+        // Fetch events, publications, and officers from the API
         const fetchData = async () => {
             try {
                 // Fetch events
@@ -32,8 +33,20 @@ function Home(){
                 if (!pubsResponse.ok) throw new Error('Failed to fetch publications');
                 const pubsData = await pubsResponse.json();
                 
+                // Fetch users/officers
+                const usersResponse = await fetch('http://localhost:5000/api/users');
+                if (!usersResponse.ok) throw new Error('Failed to fetch users');
+                const usersData = await usersResponse.json();
+                
+                // Filter core officers (president, vice president, secretary)
+                const coreRoles = ['president', 'vice president', 'secretary'];
+                const filteredCoreOfficers = usersData.filter(user => 
+                    coreRoles.includes(user.role?.toLowerCase())
+                );
+                
                 setEvents(eventsData);
                 setPublications(pubsData);
+                setCoreOfficers(filteredCoreOfficers);
             } catch (error) {
                 console.error("Error fetching data:", error);
             } finally {
@@ -62,6 +75,21 @@ function Home(){
     const getCircularIndex = (index, arrayLength) => {
         if (arrayLength === 0) return 0;
         return ((index % arrayLength) + arrayLength) % arrayLength;
+    };
+
+    // Helper function to get display name
+    const getDisplayName = (officer) => {
+        if (officer.fullName && officer.fullName.trim() !== '') {
+            return officer.fullName;
+        }
+        return officer.email.split('@')[0];
+    };
+
+    // Helper function to format role
+    const formatRole = (role) => {
+        return role.split(' ').map(word => 
+            word.charAt(0).toUpperCase() + word.slice(1)
+        ).join(' ');
     };
 
     // Simple event carousel functions with DOM manipulation
@@ -495,27 +523,91 @@ function Home(){
                 <div className="officers">
                     <h1 className="officers-title">OFFICERS</h1>
                     <div className="officer-photos">
-                        <div className="officer-card1">
-                            <div className="officer1-photo">
-                                <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769155622/BulletFernandez_ytry4p.jpg" alt="Officer 1 Photo" />
-                            </div>
-                            <p className="officer1-name">Bullet Andre Fernandez</p>
-                            <p className="officer1-position">Vice President</p>
-                        </div>
-                        <div className="officer-card2">
-                            <div className="officer2-photo">
-                                <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158280/SantosQuintyPic_rdcvaj.jpg" alt="Officer 2 Photo" />
-                            </div>
-                            <p className="officer2-name">Quinty Santos</p>
-                            <p className="officer2-position">President</p>
-                        </div>
-                        <div className="officer-card3">
-                            <div className="officer3-photo">
-                                <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158205/Meia_xcwp1n.jpg" alt="Officer 3 Photo" />
-                            </div>
-                            <p className="officer3-name">Meia Richelle</p>
-                            <p className="officer3-position">Secretary</p>
-                        </div>
+                        {loading ? (
+                            // Loading placeholders
+                            Array.from({ length: 3 }).map((_, index) => (
+                                <div key={`loading-officer-${index}`} className={`officer-card${index + 1}`}>
+                                    <div className={`officer${index + 1}-photo`}>
+                                        <div className="loading-photo" style={{height: "100%", width: "100%"}}>Loading...</div>
+                                    </div>
+                                    <p className={`officer${index + 1}-name`}>Loading...</p>
+                                    <p className={`officer${index + 1}-position`}>Loading...</p>
+                                </div>
+                            ))
+                        ) : coreOfficers.length > 0 ? (
+                            // Map through core officers and assign them to the appropriate card based on role
+                            <>
+                                {coreOfficers.map(officer => {
+                                    const role = officer.role?.toLowerCase();
+                                    if (role === 'vice president') {
+                                        return (
+                                            <div key={officer._id} className="officer-card1">
+                                                <div className="officer1-photo">
+                                                    <img 
+                                                        src={officer.image || null} 
+                                                        alt={getDisplayName(officer)}
+                                                    />
+                                                </div>
+                                                <p className="officer1-name">{getDisplayName(officer)}</p>
+                                                <p className="officer1-position">{formatRole(officer.role)}</p>
+                                            </div>
+                                        );
+                                    } else if (role === 'president') {
+                                        return (
+                                            <div key={officer._id} className="officer-card2">
+                                                <div className="officer2-photo">
+                                                    <img 
+                                                        src={officer.image || null} 
+                                                        alt={getDisplayName(officer)}
+                                                    />
+                                                </div>
+                                                <p className="officer2-name">{getDisplayName(officer)}</p>
+                                                <p className="officer2-position">{formatRole(officer.role)}</p>
+                                            </div>
+                                        );
+                                    } else if (role === 'secretary') {
+                                        return (
+                                            <div key={officer._id} className="officer-card3">
+                                                <div className="officer3-photo">
+                                                    <img 
+                                                        src={officer.image || null} 
+                                                        alt={getDisplayName(officer)}
+                                                    />
+                                                </div>
+                                                <p className="officer3-name">{getDisplayName(officer)}</p>
+                                                <p className="officer3-position">{formatRole(officer.role)}</p>
+                                            </div>
+                                        );
+                                    }
+                                    return null;
+                                })}
+                            </>
+                        ) : (
+                            // Fallback if no officers found
+                            <>
+                                <div className="officer-card1">
+                                    <div className="officer1-photo">
+                                        <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769155622/BulletFernandez_ytry4p.jpg" alt="Officer 1 Photo" />
+                                    </div>
+                                    <p className="officer1-name">Bullet Andre Fernandez</p>
+                                    <p className="officer1-position">Vice President</p>
+                                </div>
+                                <div className="officer-card2">
+                                    <div className="officer2-photo">
+                                        <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158280/SantosQuintyPic_rdcvaj.jpg" alt="Officer 2 Photo" />
+                                    </div>
+                                    <p className="officer2-name">Quinty Santos</p>
+                                    <p className="officer2-position">President</p>
+                                </div>
+                                <div className="officer-card3">
+                                    <div className="officer3-photo">
+                                        <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158205/Meia_xcwp1n.jpg" alt="Officer 3 Photo" />
+                                    </div>
+                                    <p className="officer3-name">Meia Richelle</p>
+                                    <p className="officer3-position">Secretary</p>
+                                </div>
+                            </>
+                        )}
                     </div>
                     <a href="officers" className="home-link">
                         <button className="button-officers">See the Rest</button>

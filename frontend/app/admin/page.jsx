@@ -1,9 +1,72 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import "../../src/styles/admin-css/admin.css";
 
 function Admin() {
+    const router = useRouter();
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [userRole, setUserRole] = useState(null);
+    const [userEmail, setUserEmail] = useState(null); // Added missing state
+
+    useEffect(() => {
+        checkAuth();
+    }, []);
+
+    const checkAuth = async () => {
+        try {
+            const response = await fetch('http://localhost:5000/api/auth/me', {
+                credentials: 'include', // Important: This sends cookies
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                setIsAuthenticated(true);
+                setUserRole(data.user.role);
+                setUserEmail(data.user.email); // Set the email
+            } else {
+                // Not authenticated, redirect to home page
+                router.push('/');
+            }
+        } catch (error) {
+            console.error('Auth check failed:', error);
+            router.push('/');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleLogout = async () => {
+        try {
+            await fetch('http://localhost:5000/logout', {
+                method: 'POST',
+                credentials: 'include',
+            });
+            router.push('/');
+        } catch (error) {
+            console.error('Logout failed:', error);
+        }
+    };
+
+    if (loading) {
+        return (
+            <div style={{
+                height: "100vh",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center"
+            }}>
+                <p>Loading admin page...</p>
+            </div>
+        );
+    }
+
+    if (!isAuthenticated) {
+        return null; // Router will redirect, but just in case
+    }
+
     return (
         <>
             <div className="container-admin">
@@ -29,7 +92,6 @@ function Admin() {
                     <h2 className="management-section-label">Go to Dashboard</h2>
                     <button>Go to Dashboard</button>
                 </div>
-
             </div>
         </>
     );

@@ -1,21 +1,53 @@
 "use client";
 
 import React, {useState, useEffect} from "react";
+import { useParams, useRouter } from "next/navigation";
 import "../../../src/styles/admin-css/view-messages.css";
 
 function ViewMessages(){
-    const [messages, setMessages] = useState([]);
+    const router = useRouter();
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [userRole, setUserRole] = useState(null);
+    const [messages, setMessages] = useState([]);
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        fetchMessages();
+        checkAuth();
     }, []);
+
+    useEffect(() => {
+        if (isAuthenticated) {
+            fetchMessages();
+        }
+    }, [isAuthenticated]);
+
+    const checkAuth = async () => {
+        try {
+            const response = await fetch('http://localhost:5000/api/auth/me', {
+                credentials: 'include',
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                setIsAuthenticated(true);
+                setUserRole(data.user.role);
+            } else {
+                router.push('/');
+            }
+        } catch (error) {
+            console.error('Auth check failed:', error);
+            router.push('/');
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const fetchMessages = async () => {
         try {
-            setLoading(true);
-            const response = await fetch('http://localhost:5000/api/messages');
+            const response = await fetch('http://localhost:5000/api/messages', {
+                credentials: 'include',
+            });
             if (!response.ok) {
                 throw new Error('Failed to fetch messages');
             }
@@ -26,9 +58,6 @@ function ViewMessages(){
         catch (err) {
             setError(err.message);
             console.error('Error fetching messages:', err);
-        } 
-        finally {
-            setLoading(false);
         }
     };
 
@@ -37,10 +66,13 @@ function ViewMessages(){
             try {
                 const response = await fetch(`http://localhost:5000/api/messages/${messageId}`, {
                     method: 'DELETE',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
                 });
                 
                 if (response.ok) {
-                    // Remove the deleted message from state
                     setMessages(messages.filter(message => message._id !== messageId));
                     alert('Message deleted successfully');
                 } else {
@@ -53,7 +85,18 @@ function ViewMessages(){
         }
     };
 
-    // Format date for display
+    const handleLogout = async () => {
+        try {
+            await fetch('http://localhost:5000/logout', {
+                method: 'POST',
+                credentials: 'include',
+            });
+            router.push('/');
+        } catch (error) {
+            console.error('Logout failed:', error);
+        }
+    };
+
     const formatDate = (dateString) => {
         const date = new Date(dateString);
         return date.toLocaleDateString('en-US', {
@@ -62,6 +105,23 @@ function ViewMessages(){
             day: 'numeric'
         });
     };
+
+    if (loading) {
+        return (
+            <div style={{
+                height: "100vh",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center"
+            }}>
+                <p>Loading messages...</p>
+            </div>
+        );
+    }
+
+    if (!isAuthenticated) {
+        return null;
+    }
 
     return (
         <>  
@@ -73,12 +133,10 @@ function ViewMessages(){
                     </a>
                 </div>
                 <div className="body">
-                    {loading && <div className="loading">Loading messages...</div>}
-                    
                     {error && <div className="error-message">Error: {error}</div>}
                     
                     <div className="messages-table-container">
-                        {!loading && !error && messages.length === 0 ? (
+                        {!error && messages.length === 0 ? (
                             <div className="no-messages">No messages found.</div>
                         ) : (
                             <table className="messages-table">

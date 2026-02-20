@@ -3,6 +3,142 @@
     box-sizing: border-box;
 }
 
+/* OUR WORKS BACKGROUND ANIMATION - Added from home page */
+.container-fluid {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+
+.background {
+  background-size: 400% 400%;
+  animation: Gradient 15s ease infinite;
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+  z-index: -1;
+}
+
+/* Animated cubes */
+.cube {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: solid 1px #F0BE49;
+  transform-origin: top left;
+  transform: scale(0) rotate(0deg) translate(-50%, -50%);
+  animation: cube 7s ease-in forwards infinite;
+}
+
+.cube:nth-child(2n) {
+  border-color: #FFF;
+}
+
+.cube:nth-child(2) {
+  animation-delay: 1s;
+  left: 25vw;
+  top: 40vh;
+  border-color: #F0BE49;
+}
+
+.cube:nth-child(3) {
+  animation-delay: 2s;
+  left: 75vw;
+  top: 50vh;
+  border-color: #F0BE49;
+}
+
+.cube:nth-child(4) {
+  animation-delay: 3s;
+  left: 55vw;
+  top: 15vh;
+  border-color: #F0BE49;
+}
+
+.cube:nth-child(5) {
+  animation-delay: 4s;
+  left: 10vw;
+  top: 85vh;
+  border-color: #F0BE49;
+}
+
+.cube:nth-child(6) {
+  animation-delay: 5s;
+  left: 85vw;
+  top: 100vh;
+  border-color: #F0BE49;
+}
+
+.cube:nth-child(7) {
+  animation-delay: 6s;
+  top: 80vh;
+  left: 50vw;
+  border-color: #F0BE49;
+}
+
+.cube:nth-child(8) {
+  animation-delay: 7s;
+  left: 85vw;
+  top: 75vh;
+  border-color: #F0BE49;
+}
+
+.cube:nth-child(9) {
+  animation-delay: 8s;
+  left: 10vw;
+  top: 30vh;
+  border-color: #F0BE49;
+}
+
+.cube:nth-child(10) {
+  animation-delay: 9s;
+  left: 90vw;
+  top: 20vh;
+  border-color: #F0BE49;
+}
+
+.cube:nth-child(11) {
+  animation-delay: 10s;
+  left: 30vw;
+  top: 115vh;
+  border-color: #F0BE49;
+}
+
+/* Cube animation keyframes */
+@keyframes cube {
+  from {
+    transform: scale(0) rotate(0deg) translate(-50%, -50%);
+    opacity: 0.75;
+  }
+  to {
+    transform: scale(20) rotate(960deg) translate(-50%, -50%);
+    opacity: 0;
+  }
+}
+
+/* Gradient animation keyframes - if needed for future use */
+@keyframes Gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
 .container-our-work {
     padding: 10px 40px;
     margin-top: 125px;

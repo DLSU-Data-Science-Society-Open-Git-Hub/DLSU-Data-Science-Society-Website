@@ -8,6 +8,7 @@ import { useGoogleLogin } from "@react-oauth/google";
 function Navbar(){
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+    const [userRole, setUserRole] = useState(null);
     const pathname = usePathname();
     const router = useRouter();
 
@@ -21,37 +22,59 @@ function Navbar(){
 
     // Check login status on mount and listen for changes
     useEffect(() => {
-        const checkLoginStatus = () => {
-            const token = localStorage.getItem("token");
-            setIsLoggedIn(!!token);
-        };
-
-        // Check on mount
-        checkLoginStatus();
+        checkAuthStatus();
 
         // Listen for login state changes
-        window.addEventListener('loginStateChanged', checkLoginStatus);
-        
-        // Also listen for storage changes
-        window.addEventListener('storage', checkLoginStatus);
+        window.addEventListener('loginStateChanged', checkAuthStatus);
 
         return () => {
-            window.removeEventListener('loginStateChanged', checkLoginStatus);
-            window.removeEventListener('storage', checkLoginStatus);
+            window.removeEventListener('loginStateChanged', checkAuthStatus);
         };
     }, []);
+
+    const checkAuthStatus = async () => {
+        try {
+            const response = await fetch('http://localhost:5000/api/auth/me', {
+                credentials: 'include',
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                setIsLoggedIn(true);
+                setUserRole(data.user.role);
+            } else {
+                setIsLoggedIn(false);
+                setUserRole(null);
+            }
+        } catch (error) {
+            console.error('Auth check failed:', error);
+            setIsLoggedIn(false);
+            setUserRole(null);
+        }
+    };
 
     const confirmLogout = () => {
         setShowLogoutConfirm(true);
     };
 
-    const handleLogout = () => {
-        localStorage.removeItem("token");
-        setIsLoggedIn(false);
-        setShowLogoutConfirm(false);
-        // Dispatch event to notify other components
-        window.dispatchEvent(new Event('loginStateChanged'));
-        router.push("/");
+    const handleLogout = async () => {
+        try {
+            await fetch('http://localhost:5000/logout', {
+                method: 'POST',
+                credentials: 'include',
+            });
+            
+            setIsLoggedIn(false);
+            setUserRole(null);
+            setShowLogoutConfirm(false);
+            
+            // Dispatch event to notify other components
+            window.dispatchEvent(new Event('loginStateChanged'));
+            
+            router.push("/");
+        } catch (error) {
+            console.error('Logout failed:', error);
+        }
     };
 
     const cancelLogout = () => {

@@ -5,25 +5,53 @@ import { useParams, useRouter } from "next/navigation";
 import "../../../../../src/styles/admin-css/message.css";
 
 function ViewMessageDetail(){
+    const router = useRouter();
     const params = useParams();
     const messageId = params.id;
-    const router = useRouter();
-    const [message, setMessage] = useState(null);
+    
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [userRole, setUserRole] = useState(null);
+    const [message, setMessage] = useState(null);
     const [error, setError] = useState(null);
     const [messageAlert, setMessageAlert] = useState({ type: "", text: "" });
 
-    // Fetch message data when component mounts
     useEffect(() => {
-        if (messageId) {
+        checkAuth();
+    }, []);
+
+    useEffect(() => {
+        if (isAuthenticated && messageId) {
             fetchMessageData();
         }
-    }, [messageId]);
+    }, [isAuthenticated, messageId]);
+
+    const checkAuth = async () => {
+        try {
+            const response = await fetch('http://localhost:5000/api/auth/me', {
+                credentials: 'include',
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                setIsAuthenticated(true);
+                setUserRole(data.user.role);
+            } else {
+                router.push('/');
+            }
+        } catch (error) {
+            console.error('Auth check failed:', error);
+            router.push('/');
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const fetchMessageData = async () => {
         try {
-            setLoading(true);
-            const response = await fetch(`http://localhost:5000/api/messages/${messageId}`);
+            const response = await fetch(`http://localhost:5000/api/messages/${messageId}`, {
+                credentials: 'include',
+            });
             
             if (!response.ok) {
                 if (response.status === 404) {
@@ -42,17 +70,15 @@ function ViewMessageDetail(){
         } catch (error) {
             console.error("Error fetching message data:", error);
             setError("Failed to load message data. Please try again.");
-        } finally {
-            setLoading(false);
         }
     };
 
     const handleDelete = async () => {
         if (window.confirm('Are you sure you want to delete this message?')) {
             try {
-                setLoading(true);
                 const response = await fetch(`http://localhost:5000/api/messages/${messageId}`, {
                     method: 'DELETE',
+                    credentials: 'include',
                 });
                 
                 if (response.ok) {
@@ -61,7 +87,6 @@ function ViewMessageDetail(){
                         text: "Message deleted successfully!"
                     });
                     
-                    // Redirect back to messages list after 2 seconds
                     setTimeout(() => {
                         router.push('/admin/view-messages');
                     }, 2000);
@@ -75,9 +100,19 @@ function ViewMessageDetail(){
                     type: "error", 
                     text: err.message || "Error deleting message" 
                 });
-            } finally {
-                setLoading(false);
             }
+        }
+    };
+
+    const handleLogout = async () => {
+        try {
+            await fetch('http://localhost:5000/logout', {
+                method: 'POST',
+                credentials: 'include',
+            });
+            router.push('/');
+        } catch (error) {
+            console.error('Logout failed:', error);
         }
     };
 
@@ -93,6 +128,23 @@ function ViewMessageDetail(){
         });
     };
 
+    if (loading && !isAuthenticated) {
+        return (
+            <div style={{
+                height: "100vh",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center"
+            }}>
+                <p>Loading message...</p>
+            </div>
+        );
+    }
+
+    if (!isAuthenticated) {
+        return null;
+    }
+
     return (
         <>  
             <div className="container-view-message-detail">
@@ -103,8 +155,15 @@ function ViewMessageDetail(){
                     </a>
                 </div>
                 <div className="body">
-                    {loading ? (
-                        <div className="loading">Loading message details...</div>
+                    {!message && !error ? (
+                        <div style={{
+                            height: "100vh",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center"
+                        }}>
+                            <p>Loading message...</p>
+                        </div>
                     ) : error ? (
                         <div className="error-message">Error: {error}</div>
                     ) : !message ? (
@@ -160,9 +219,9 @@ function ViewMessageDetail(){
                                     <button 
                                         className="delete-message-button"
                                         onClick={handleDelete}
-                                        disabled={loading || messageAlert.type === "success"}
+                                        disabled={messageAlert.type === "success"}
                                     >
-                                        {loading ? "Deleting..." : "Delete Message"}
+                                        Delete Message
                                     </button>
                                 </div>
                             </div>

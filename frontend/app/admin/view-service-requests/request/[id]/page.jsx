@@ -5,38 +5,54 @@ import { useParams, useRouter } from "next/navigation";
 import "../../../../../src/styles/admin-css/request.css";
 
 function ViewRequestDetail(){
+    const router = useRouter();
     const params = useParams();
     const requestId = params.id;
-    const router = useRouter();
-    const [request, setRequest] = useState(null);
+    
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [userRole, setUserRole] = useState(null);
+    const [request, setRequest] = useState(null);
     const [error, setError] = useState(null);
     const [messageAlert, setMessageAlert] = useState({ type: "", text: "" });
 
-    // Fetch request data when component mounts
     useEffect(() => {
-        if (requestId) {
+        checkAuth();
+    }, []);
+
+    useEffect(() => {
+        if (isAuthenticated && requestId) {
             fetchRequestData();
         }
-    }, [requestId]);
+    }, [isAuthenticated, requestId]);
+
+    const checkAuth = async () => {
+        try {
+            const response = await fetch('http://localhost:5000/api/auth/me', {
+                credentials: 'include',
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                setIsAuthenticated(true);
+                setUserRole(data.user.role);
+            } else {
+                router.push('/');
+            }
+        } catch (error) {
+            console.error('Auth check failed:', error);
+            router.push('/');
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const fetchRequestData = async () => {
         try {
-            setLoading(true);
-            
-            // Get token from localStorage
-            const token = localStorage.getItem('token');
-            
-            if (!token) {
-                setError("Authentication required. Please login again.");
-                setLoading(false);
-                return;
-            }
-
             const response = await fetch(`http://localhost:5000/api/requests/${requestId}`, {
                 method: 'GET',
+                credentials: 'include',
                 headers: {
-                    'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'
                 }
             });
@@ -62,32 +78,16 @@ function ViewRequestDetail(){
         } catch (error) {
             console.error("Error fetching request data:", error);
             setError("Failed to load request data. Please try again.");
-        } finally {
-            setLoading(false);
         }
     };
 
     const handleDelete = async () => {
         if (window.confirm('Are you sure you want to delete this service request?')) {
             try {
-                setLoading(true);
-                
-                // Get token from localStorage
-                const token = localStorage.getItem('token');
-                
-                if (!token) {
-                    setMessageAlert({ 
-                        type: "error", 
-                        text: "Authentication required. Please login again." 
-                    });
-                    setLoading(false);
-                    return;
-                }
-
                 const response = await fetch(`http://localhost:5000/api/requests/${requestId}`, {
                     method: 'DELETE',
+                    credentials: 'include',
                     headers: {
-                        'Authorization': `Bearer ${token}`,
                         'Content-Type': 'application/json'
                     }
                 });
@@ -97,6 +97,10 @@ function ViewRequestDetail(){
                         type: "success", 
                         text: "Request deleted successfully!" 
                     });
+                    
+                    setTimeout(() => {
+                        router.push('/admin/view-service-requests');
+                    }, 2000);
                 } else {
                     const data = await response.json();
                     throw new Error(data.message || "Failed to delete request");
@@ -107,9 +111,19 @@ function ViewRequestDetail(){
                     type: "error", 
                     text: err.message || "Error deleting request" 
                 });
-            } finally {
-                setLoading(false);
             }
+        }
+    };
+
+    const handleLogout = async () => {
+        try {
+            await fetch('http://localhost:5000/logout', {
+                method: 'POST',
+                credentials: 'include',
+            });
+            router.push('/');
+        } catch (error) {
+            console.error('Logout failed:', error);
         }
     };
 
@@ -125,6 +139,23 @@ function ViewRequestDetail(){
         });
     };
 
+    if (loading && !isAuthenticated) {
+        return (
+            <div style={{
+                height: "100vh",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center"
+            }}>
+                <p>Loading request...</p>
+            </div>
+        );
+    }
+
+    if (!isAuthenticated) {
+        return null;
+    }
+
     return (
         <>  
             <div className="container-view-request-detail">
@@ -135,12 +166,17 @@ function ViewRequestDetail(){
                     </a>
                 </div>
                 <div className="body">
-                    {loading ? (
-                        <div className="loading">Loading request details...</div>
-                    ) : error ? (
+                    {error ? (
                         <div className="error-message">Error: {error}</div>
                     ) : !request ? (
-                        <div className="no-request">Request not found.</div>
+                        <div style={{
+                            height: "100vh",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center"
+                        }}>
+                            <p>Loading request...</p>
+                        </div>
                     ) : (
                         <>
                             {messageAlert.text && (
@@ -198,9 +234,9 @@ function ViewRequestDetail(){
                                     <button 
                                         className="delete-request-button"
                                         onClick={handleDelete}
-                                        disabled={loading || messageAlert.type === "success"}
+                                        disabled={messageAlert.type === "success"}
                                     >
-                                        {loading ? "Deleting..." : "Delete Request"}
+                                        Delete Request
                                     </button>
                                 </div>
                             </div>

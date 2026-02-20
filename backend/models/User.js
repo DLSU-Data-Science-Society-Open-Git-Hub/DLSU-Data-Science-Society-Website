@@ -16,14 +16,35 @@ const userSchema = new mongoose.Schema({
         enum: {
             values: [
                 'data and research head',
-                'data and research officer', 
+                'events and activities head',
+                'external relations head',
+                'human resources head',
+                'marketing head',
+                'data and research officer',
+                'events and activities officer',
+                'external relations officer',
+                'human resources officer',
+                'marketing officer',
                 'vice president',
                 'president',
                 'secretary'
             ],
             message: '{VALUE} is not a valid role'
-        }
-    }
+        }      
+    },
+    fullName: {
+        type: String,
+        required: true,
+        trim: true
+    },
+    image: {
+        type: String,
+        required: false
+    },
+    cloudinary_id: {
+        type: String,       // Cloudinary public ID for deletion
+        required: false
+    },
 }, {timestamps: true});
 
 

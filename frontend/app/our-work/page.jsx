@@ -1,121 +1,123 @@
 "use client";
 
-import React, {useState, useEffect} from "react";
-import "../../src/styles/our-work.css"
+import React, { useState, useEffect, useMemo } from "react";
+import "../../src/styles/our-work.css";
+
+const EVENTS_PER_PAGE = 6;
+const PUBLICATIONS_PER_PAGE = 6;
+
+const formatDate = (dateString) => {
+    if (!dateString) return "";
+    return new Date(dateString).toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    });
+};
+
+const paginate = (data, currentPage, perPage) => {
+    const totalPages = Math.ceil(data.length / perPage);
+    const start = (currentPage - 1) * perPage;
+    const end = start + perPage;
+    return {
+        totalPages,
+        sliced: data.slice(start, end)
+    };
+};
 
 function Work() {
     const [eventsData, setEventsData] = useState([]);
     const [publicationsData, setPublicationsData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    
-    // Pagination states for events
+
     const [currentEventsPage, setCurrentEventsPage] = useState(1);
-    const eventsPerPage = 6;
-    
-    // Pagination states for publications
     const [currentPublicationsPage, setCurrentPublicationsPage] = useState(1);
-    const publicationsPerPage = 6;
 
     useEffect(() => {
-        const fetchEvents = async () => {
+        const fetchData = async () => {
             try {
-                const response = await fetch("http://localhost:5000/api/events");
-                const data = await response.json();
-                setEventsData(data);
-            } catch (error) {
-                console.error("Error fetching events:", error);
-                setError(error);
+                const [eventsRes, pubsRes] = await Promise.all([
+                    fetch("http://localhost:5000/api/events"),
+                    fetch("http://localhost:5000/api/pubs")
+                ]);
+
+                const [events, pubs] = await Promise.all([
+                    eventsRes.json(),
+                    pubsRes.json()
+                ]);
+
+                setEventsData(events);
+                setPublicationsData(pubs);
+            } catch (err) {
+                setError(err);
             } finally {
                 setLoading(false);
             }
         };
-        fetchEvents();
+
+        fetchData();
     }, []);
 
-    useEffect(() => {
-        const fetchPublications = async () => {
-            try {
-                const response = await fetch("http://localhost:5000/api/pubs");
-                const data = await response.json();
-                setPublicationsData(data);
-            } catch (error) {
-                console.error("Error fetching publications:", error);
-                setError(error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchPublications();
-    }, []);
+    const eventsPagination = useMemo(
+        () => paginate(eventsData, currentEventsPage, EVENTS_PER_PAGE),
+        [eventsData, currentEventsPage]
+    );
 
-    const formatDate = (dateString) => {
-        if (!dateString) return "";
-        const options = { year: 'numeric', month: 'long', day: 'numeric' };
-        return new Date(dateString).toLocaleDateString(undefined, options);
-    };
+    const publicationsPagination = useMemo(
+        () => paginate(publicationsData, currentPublicationsPage, PUBLICATIONS_PER_PAGE),
+        [publicationsData, currentPublicationsPage]
+    );
 
-    // Calculate paginated events
-    const eventsTotalPages = Math.ceil(eventsData.length / eventsPerPage);
-    const eventsStartIndex = (currentEventsPage - 1) * eventsPerPage;
-    const eventsEndIndex = eventsStartIndex + eventsPerPage;
-    const paginatedEvents = eventsData.slice(eventsStartIndex, eventsEndIndex);
+    if (loading) { 
+        return ( 
+            <div style={{ 
+                height: "100vh", 
+                display: "flex", 
+                alignItems: "center", 
+                justifyContent: "center" 
+            }}> 
+            <p>Loading our works...</p> </div> 
+        ); 
+    }
 
-    // Calculate paginated publications
-    const publicationsTotalPages = Math.ceil(publicationsData.length / publicationsPerPage);
-    const publicationsStartIndex = (currentPublicationsPage - 1) * publicationsPerPage;
-    const publicationsEndIndex = publicationsStartIndex + publicationsPerPage;
-    const paginatedPublications = publicationsData.slice(publicationsStartIndex, publicationsEndIndex);
-
-    // Event pagination handlers
-    const goToPrevEventsPage = () => {
-        if (currentEventsPage > 1) {
-            setCurrentEventsPage(currentEventsPage - 1);
-        }
-    };
-
-    const goToNextEventsPage = () => {
-        if (currentEventsPage < eventsTotalPages) {
-            setCurrentEventsPage(currentEventsPage + 1);
-        }
-    };
-
-    // Publication pagination handlers
-    const goToPrevPublicationsPage = () => {
-        if (currentPublicationsPage > 1) {
-            setCurrentPublicationsPage(currentPublicationsPage - 1);
-        }
-    };
-
-    const goToNextPublicationsPage = () => {
-        if (currentPublicationsPage < publicationsTotalPages) {
-            setCurrentPublicationsPage(currentPublicationsPage + 1);
-        }
-    };
-
-    if (loading) return <div className="container-our-work">Loading...</div>;
-    if (error) return <div className="container-our-work">Error loading data</div>;
+    if (error) {
+        return <div className="container-our-work">Error loading data</div>;
+    }
 
     return (
-        <>
+        <>  
+            <div className="container-fluid">
+                <div className="background">
+                    <div className="cube"></div>
+                    <div className="cube"></div>
+                    <div className="cube"></div>
+                    <div className="cube"></div>
+                    <div className="cube"></div>
+                    <div className="cube"></div>
+                </div>
+            </div>
             <div id="container-our-events"></div>
+
             <div className="container-our-work">
                 <div className="container-our-events">
                     <div className="our-events-title">
                         <span className="our-events-title1">OUR </span>
                         <span className="our-events-title2">EVENTS</span>
                     </div>
-                    
+
                     <div className="container-events">
-                        {paginatedEvents.map((event, index) => (
-                            <div key={index} className="event-card">
+                        {eventsPagination.sliced.map((event) => (
+                            <div key={event._id || event.title} className="event-card">
                                 <div className="event-image-placeholder">
-                                    <img src={event.image} alt={event.title}/>
+                                    <img src={event.image} alt={event.title} />
                                 </div>
                                 <div className="event-content">
                                     <h3 className="event-title">{event.title}</h3>
                                     <div className="event-meta">
-                                        <p className="event-date">{formatDate(event.date)}</p>
+                                        <p className="event-date">
+                                            {formatDate(event.date)}
+                                        </p>
                                     </div>
                                     <p className="event-description">
                                         {event.description}
@@ -124,82 +126,130 @@ function Work() {
                             </div>
                         ))}
                     </div>
-                    
-                    {/* Events Pagination */}
-                    {eventsData.length > eventsPerPage && (
+
+                    {eventsData.length > EVENTS_PER_PAGE && (
                         <div className="pagination-container">
-                            <a href="#container-our-events"><button 
-                                className="pagination-button"
-                                onClick={goToPrevEventsPage}
-                                disabled={currentEventsPage === 1}
-                            >
-                                &lt;
-                            </button></a>
+                            <a href="#container-our-events">
+                                <button
+                                    className="pagination-button"
+                                    onClick={() =>
+                                        setCurrentEventsPage((p) => Math.max(p - 1, 1))
+                                    }
+                                    disabled={currentEventsPage === 1}
+                                >
+                                    &lt;
+                                </button>
+                            </a>
+
                             <span className="pagination-page">
                                 {currentEventsPage}
                             </span>
-                            <a href="#container-our-events"><button 
-                                className="pagination-button"
-                                onClick={goToNextEventsPage}
-                                disabled={currentEventsPage === eventsTotalPages}
-                            >
-                                &gt;
-                            </button></a>
+
+                            <a href="#container-our-events">
+                                <button
+                                    className="pagination-button"
+                                    onClick={() =>
+                                        setCurrentEventsPage((p) =>
+                                            Math.min(p + 1, eventsPagination.totalPages)
+                                        )
+                                    }
+                                    disabled={
+                                        currentEventsPage === eventsPagination.totalPages
+                                    }
+                                >
+                                    &gt;
+                                </button>
+                            </a>
                         </div>
                     )}
                 </div>
-                
-                <div className="section-divider" id="container-our-publications"></div>
-                
+
+                <div
+                    className="section-divider"
+                    id="container-our-publications"
+                ></div>
+
                 <div className="container-our-publications">
                     <div className="our-publications-title">
                         <span className="our-publications-title1">OUR </span>
-                        <span className="our-publications-title2">PUBLICATIONS</span>
+                        <span className="our-publications-title2">
+                            PUBLICATIONS
+                        </span>
                     </div>
-                    
+
                     <div className="container-publications">
-                        {paginatedPublications.map((pub, index) => (
-                            <div key={index} className="publication-card">
+                        {publicationsPagination.sliced.map((pub) => (
+                            <div key={pub._id || pub.title} className="publication-card">
                                 <div className="publication-image-placeholder">
                                     <img src={pub.image} alt={pub.title} />
                                 </div>
                                 <div className="publication-content">
-                                    <h3 className="publication-title">{pub.title}</h3>
+                                    <h3 className="publication-title">
+                                        {pub.title}
+                                    </h3>
                                     <div className="publication-meta">
-                                        <p className="publication-date">{formatDate(pub.postedAt)}</p>
-                                        <p className="publication-author">Posted by: {pub.postedBy}</p>
+                                        <p className="publication-date">
+                                            {formatDate(pub.postedAt)}
+                                        </p>
+                                        <p className="publication-author">
+                                            Posted by: {pub.postedBy}
+                                        </p>
                                     </div>
                                     <p className="publication-description">
                                         {pub.description}
                                     </p>
                                     <div className="publication-footer">
-                                        <a href={pub.link} className="publication-read-more">Read More</a>
+                                        <a
+                                            href={pub.link}
+                                            className="publication-read-more"
+                                        >
+                                            Read More
+                                        </a>
                                     </div>
                                 </div>
                             </div>
                         ))}
                     </div>
-                    
-                    {/* Publications Pagination */}
-                    {publicationsData.length > publicationsPerPage && (
+
+                    {publicationsData.length > PUBLICATIONS_PER_PAGE && (
                         <div className="pagination-container">
-                            <a href="#container-our-publications"><button 
-                                className="pagination-button"
-                                onClick={goToPrevPublicationsPage}
-                                disabled={currentPublicationsPage === 1}
-                            >
-                                &lt;
-                            </button></a>
+                            <a href="#container-our-publications">
+                                <button
+                                    className="pagination-button"
+                                    onClick={() =>
+                                        setCurrentPublicationsPage((p) =>
+                                            Math.max(p - 1, 1)
+                                        )
+                                    }
+                                    disabled={currentPublicationsPage === 1}
+                                >
+                                    &lt;
+                                </button>
+                            </a>
+
                             <span className="pagination-page">
                                 {currentPublicationsPage}
                             </span>
-                            <a href="#container-our-publications"><button 
-                                className="pagination-button"
-                                onClick={goToNextPublicationsPage}
-                                disabled={currentPublicationsPage === publicationsTotalPages}
-                            >
-                                &gt;
-                            </button></a>
+
+                            <a href="#container-our-publications">
+                                <button
+                                    className="pagination-button"
+                                    onClick={() =>
+                                        setCurrentPublicationsPage((p) =>
+                                            Math.min(
+                                                p + 1,
+                                                publicationsPagination.totalPages
+                                            )
+                                        )
+                                    }
+                                    disabled={
+                                        currentPublicationsPage ===
+                                        publicationsPagination.totalPages
+                                    }
+                                >
+                                    &gt;
+                                </button>
+                            </a>
                         </div>
                     )}
                 </div>

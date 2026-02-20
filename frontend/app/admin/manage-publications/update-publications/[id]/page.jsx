@@ -7,6 +7,11 @@ import "../../../../../src/styles/admin-css/update-publications.css";
 function UpdatePubs() {
     const router = useRouter();
     const { id } = useParams();
+
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [userRole, setUserRole] = useState(null);
+
     const [formData, setFormData] = useState({
         postedBy: "",
         title: "",
@@ -16,14 +21,52 @@ function UpdatePubs() {
     });
     const [imageFile, setImageFile] = useState(null);
     const [currentImage, setCurrentImage] = useState("");
-    const [loading, setLoading] = useState(false);
     const [fetching, setFetching] = useState(true);
     const [message, setMessage] = useState({ type: "", text: "" });
     const [preview, setPreview] = useState(null);
 
     useEffect(() => {
-        fetchPublication();
+        checkAuth();
+    }, []);
+
+    useEffect(() => {
+        if (id) {
+            fetchPublication();
+        }
     }, [id]);
+
+    const checkAuth = async () => {
+        try {
+            const response = await fetch('http://localhost:5000/api/auth/me', {
+                credentials: 'include',
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                setIsAuthenticated(true);
+                setUserRole(data.user.role);
+            } else {
+                router.push('/');
+            }
+        } catch (error) {
+            console.error('Auth check failed:', error);
+            router.push('/');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleLogout = async () => {
+        try {
+            await fetch('http://localhost:5000/logout', {
+                method: 'POST',
+                credentials: 'include',
+            });
+            router.push('/');
+        } catch (error) {
+            console.error('Logout failed:', error);
+        }
+    };
 
     const fetchPublication = async () => {
         try {
@@ -33,7 +76,7 @@ function UpdatePubs() {
                 throw new Error('Failed to fetch publication');
             }
             const data = await response.json();
-            
+
             setFormData({
                 postedBy: data.postedBy || "",
                 title: data.title || "",
@@ -41,9 +84,8 @@ function UpdatePubs() {
                 description: data.description || "",
                 link: data.link || ""
             });
-            
+
             setCurrentImage(data.image || "");
-            setMessage({ type: "", text: "" });
         } catch (err) {
             setMessage({ type: "error", text: err.message });
             console.error('Error fetching publication:', err);
@@ -64,8 +106,6 @@ function UpdatePubs() {
         const file = e.target.files[0];
         if (file) {
             setImageFile(file);
-            
-            // Create preview URL
             const reader = new FileReader();
             reader.onloadend = () => {
                 setPreview(reader.result);
@@ -76,8 +116,7 @@ function UpdatePubs() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        
-        // Validation
+
         if (!formData.postedBy.trim()) {
             setMessage({ type: "error", text: "Posted By field is required" });
             return;
@@ -98,7 +137,6 @@ function UpdatePubs() {
             return;
         }
 
-        // Validate URL format
         try {
             new URL(formData.link);
         } catch (_) {
@@ -106,7 +144,6 @@ function UpdatePubs() {
             return;
         }
 
-        // If new image is selected, validate it
         if (imageFile) {
             const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
             if (!allowedTypes.includes(imageFile.type)) {
@@ -124,14 +161,13 @@ function UpdatePubs() {
             setLoading(true);
             setMessage({ type: "", text: "" });
 
-            // Create FormData for file upload
             const formDataToSend = new FormData();
             formDataToSend.append('postedBy', formData.postedBy.trim());
             formDataToSend.append('title', formData.title.trim());
             formDataToSend.append('postedAt', formData.postedAt || new Date().toISOString().split('T')[0]);
             formDataToSend.append('description', formData.description.trim());
             formDataToSend.append('link', formData.link.trim());
-            
+
             if (imageFile) {
                 formDataToSend.append('image', imageFile);
             }
@@ -139,49 +175,63 @@ function UpdatePubs() {
             const response = await fetch(`http://localhost:5000/api/pubs/${id}`, {
                 method: 'PUT',
                 body: formDataToSend,
+                credentials: 'include'
             });
 
             const data = await response.json();
 
             if (response.ok) {
-                setMessage({ 
-                    type: "success", 
-                    text: "Publication updated successfully!" 
-                });
-                
-                // Update current image if new image was uploaded
                 if (imageFile && data.image) {
                     setCurrentImage(data.image);
                     setImageFile(null);
                     setPreview(null);
                 }
-                
-                // Clear file input if image was uploaded
+
                 if (imageFile) {
                     document.getElementById('image').value = '';
                 }
-                
-                // Refresh data
-                fetchPublication();
+
+                setMessage({
+                    type: "success",
+                    text: "Publication updated successfully!"
+                });
+
             } else {
-                setMessage({ 
-                    type: "error", 
-                    text: data.message || "Failed to update publication" 
+                setMessage({
+                    type: "error",
+                    text: data.message || "Failed to update publication"
                 });
             }
         } catch (error) {
             console.error("Error updating publication:", error);
-            setMessage({ 
-                type: "error", 
-                text: "Network error. Please try again." 
+            setMessage({
+                type: "error",
+                text: "Network error. Please try again."
             });
         } finally {
             setLoading(false);
         }
     };
 
+    if (loading && !isAuthenticated) {
+        return (
+            <div style={{
+                height: "100vh",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center"
+            }}>
+                <p>Loading publication...</p>
+            </div>
+        );
+    }
+
+    if (!isAuthenticated) {
+        return null;
+    }
+
     return (
-        <>  
+        <>
             <div className="container-update-pubs">
                 <div className="header">
                     <h1 className="update-pubs-title">UPDATE PUBLICATION</h1>
@@ -192,7 +242,14 @@ function UpdatePubs() {
 
                 <div className="body">
                     {fetching ? (
-                        <div className="loading">Loading publication...</div>
+                        <div style={{
+                            height: "100vh",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center"
+                        }}>
+                            <p>Loading publication...</p>
+                        </div>
                     ) : (
                         <form onSubmit={handleSubmit} className="update-pub-form" encType="multipart/form-data">
                             {message.text && (
@@ -200,20 +257,20 @@ function UpdatePubs() {
                                     {message.text}
                                 </div>
                             )}
-                            
+
                             <div className="form-group">
                                 <label className="form-label">Current Image</label>
                                 {currentImage && (
                                     <div className="current-image">
-                                        <img 
-                                            src={currentImage} 
-                                            alt="Current publication" 
-                                            style={{ 
-                                                maxWidth: '200px', 
+                                        <img
+                                            src={currentImage}
+                                            alt="Current publication"
+                                            style={{
+                                                maxWidth: '200px',
                                                 maxHeight: '200px',
                                                 borderRadius: '5px',
                                                 marginBottom: '10px'
-                                            }} 
+                                            }}
                                         />
                                     </div>
                                 )}
@@ -232,15 +289,15 @@ function UpdatePubs() {
                                 </small>
                                 {preview && (
                                     <div className="image-preview">
-                                        <img 
-                                            src={preview} 
-                                            alt="Preview" 
-                                            style={{ 
-                                                maxWidth: '200px', 
+                                        <img
+                                            src={preview}
+                                            alt="Preview"
+                                            style={{
+                                                maxWidth: '200px',
                                                 maxHeight: '200px',
                                                 marginTop: '10px',
                                                 borderRadius: '5px'
-                                            }} 
+                                            }}
                                         />
                                         <small className="form-help" style={{ display: 'block', marginTop: '5px' }}>
                                             This will replace the current image
@@ -248,7 +305,7 @@ function UpdatePubs() {
                                     </div>
                                 )}
                             </div>
-                            
+
                             <div className="form-group">
                                 <label htmlFor="postedBy" className="form-label">Posted By</label>
                                 <input
@@ -263,7 +320,7 @@ function UpdatePubs() {
                                     disabled={loading}
                                 />
                             </div>
-                            
+
                             <div className="form-group">
                                 <label htmlFor="title" className="form-label">Title</label>
                                 <input
@@ -278,7 +335,7 @@ function UpdatePubs() {
                                     disabled={loading}
                                 />
                             </div>
-                            
+
                             <div className="form-group">
                                 <label htmlFor="postedAt" className="form-label">Date Posted</label>
                                 <input
@@ -292,7 +349,7 @@ function UpdatePubs() {
                                     disabled={loading}
                                 />
                             </div>
-                            
+
                             <div className="form-group">
                                 <label htmlFor="description" className="form-label">Description</label>
                                 <textarea
@@ -307,7 +364,7 @@ function UpdatePubs() {
                                     disabled={loading}
                                 />
                             </div>
-                            
+
                             <div className="form-group">
                                 <label htmlFor="link" className="form-label">Link</label>
                                 <input
@@ -323,9 +380,9 @@ function UpdatePubs() {
                                 />
                                 <small className="form-help">Enter the full URL to the publication</small>
                             </div>
-                            
-                            <button 
-                                type="submit" 
+
+                            <button
+                                type="submit"
                                 className="update-pub-button"
                                 disabled={loading}
                             >

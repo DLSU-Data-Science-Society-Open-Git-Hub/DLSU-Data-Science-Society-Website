@@ -915,7 +915,7 @@
 .officer-photos {
     display: flex;
     justify-content: center;
-    gap: 30px;
+    gap: 10px;
     margin-bottom: 40px;
     flex-wrap: wrap;
     z-index: 2;
@@ -925,7 +925,7 @@
 .officer-card1,
 .officer-card2,
 .officer-card3 {
-    width: 310px;
+    width: 350px;
     background: transparent;
     border-radius: 10px;
     padding: 20px;

@@ -29,11 +29,62 @@ const Pubs = require("../models/Pubs");
 const DatasetRequest = require("../models/Request");
 const User = require("../models/User");
 
+/* ========== AUTHENTICATION MIDDLEWARE ========== */
+const authenticateToken = async (req, res, next) => {
+  try {
+    // Get token from cookie or Authorization header
+    const token = req.cookies.token || req.headers.authorization?.split(' ')[1];
+    
+    if (!token) {
+      return res.status(401).json({ message: 'Authentication required' });
+    }
+
+    // Verify token
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    
+    // Get user from database to ensure they still exist and have proper role
+    const user = await User.findById(decoded.id).select('-password');
+    
+    if (!user) {
+      return res.status(401).json({ message: 'User not found' });
+    }
+
+    // Attach user to request object
+    req.user = user;
+    next();
+  } catch (error) {
+    if (error.name === 'TokenExpiredError') {
+      return res.status(401).json({ message: 'Token expired' });
+    }
+    if (error.name === 'JsonWebTokenError') {
+      return res.status(401).json({ message: 'Invalid token' });
+    }
+    return res.status(500).json({ message: 'Authentication error' });
+  }
+};
+
+const authorizeRoles = (...roles) => {
+  return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({ message: 'Authentication required' });
+    }
+    
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({ 
+        message: 'Access denied. Insufficient permissions.' 
+      });
+    }
+    
+    next();
+  };
+};
+
 /* MIDDLEWARE */
 app.use(express.json());
 app.use(cors({
     origin: 'http://localhost:3000', // Your Next.js frontend
-    credentials: true
+    credentials: true,
+    allowedHeaders: ['Content-Type', 'Authorization']
 }));
 app.use(cookieParser());
 
@@ -113,7 +164,7 @@ async function connectDB(){
 
 connectDB();
 
-/* USER AUTHENTICATION AND AUTHORIZATION */
+/* ========== AUTHENTICATION ENDPOINTS ========== */
 app.post('/google-login', async (req, res) => {
     try {
         const { code } = req.body;
@@ -140,14 +191,23 @@ app.post('/google-login', async (req, res) => {
         }
 
         const appToken = jwt.sign(
-            { id: user._id, email: user.email, name, role: "officer" },
+            { id: user._id, email: user.email, name, role: user.role },
             process.env.JWT_SECRET,
-            { expiresIn: '1h' }
+            { expiresIn: '24h' }
         );
+
+        // Set HTTP-only cookie
+        res.cookie('token', appToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            maxAge: 24 * 60 * 60 * 1000 // 24 hours
+        });
 
         res.status(200).json({
             message: 'Login successful',
             email: user.email,
+            role: user.role,
             token: appToken
         });
 
@@ -159,144 +219,42 @@ app.post('/google-login', async (req, res) => {
     }
 });
 
-/* ================= APIs ================== */
-
-/* USERS APIs */
-app.get('/api/users', async (req, res) => {
-    try {
-        const users = await User.find().select();
-        res.json(users);
-    } catch (error) {
-        console.error("Error fetching users:", error);
-        res.status(500).json({ message: "Error fetching users" });
-    }
+app.post('/logout', (req, res) => {
+    res.clearCookie('token', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax'
+    });
+    res.json({ message: 'Logged out successfully' });
 });
 
-app.get('/api/users/:id', async (req, res) => {
+app.get('/api/auth/me', authenticateToken, async (req, res) => {
     try {
-        const userId = req.params.id;
+        console.log("User from token:", req.user);
         
-        if (!mongoose.Types.ObjectId.isValid(userId)) {
-            return res.status(400).json({ message: 'Invalid user ID format' });
-        }
-
-        const user = await User.findById(userId).select('-password');
-        
+        // Double-check user exists in database
+        const user = await User.findById(req.user._id);
         if (!user) {
-            return res.status(404).json({ message: 'User not found' });
+            console.log("User not found in database:", req.user._id);
+            return res.status(401).json({ message: 'User not found' });
         }
         
-        res.json(user);
-    } catch (error) {
-        console.error("Error fetching user:", error);
-        res.status(500).json({ message: "Error fetching user" });
-    }
-});
-
-app.post('/api/users', async (req, res) => {
-    try {
-        const { email, role } = req.body;
-
-        if (!email || !role) {
-            return res.status(400).json({ message: 'Email and role are required' });
-        }
-
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-            return res.status(400).json({ message: 'Invalid email format' });
-        }
-
-        const existingUser = await User.findOne({ email: email.toLowerCase() });
-        if (existingUser) {
-            return res.status(400).json({ message: 'User with this email already exists' });
-        }
-
-        const validRoles = [
-            'data and research head',
-            'data and research officer', 
-            'vice president',
-            'president',
-            'secretary'
-        ];
-        
-        const normalizedRole = role.toLowerCase();
-        if (!validRoles.includes(normalizedRole)) {
-            return res.status(400).json({ message: 'Invalid role specified' });
-        }
-
-        const newUser = new User({
-            email: email.toLowerCase(),
-            role: normalizedRole
+        res.json({
+            user: {
+                id: user._id,
+                email: user.email,
+                role: user.role
+            }
         });
-
-        await newUser.save();
-
-        const userResponse = {
-            _id: newUser._id,
-            email: newUser.email,
-            role: newUser.role,
-            createdAt: newUser.createdAt,
-            updatedAt: newUser.updatedAt
-        };
-
-        res.status(201).json(userResponse);
     } catch (error) {
-        console.error("Error adding user:", error);
-        
-        if (error.name === 'ValidationError') {
-            return res.status(400).json({ 
-                message: 'Validation error', 
-                details: Object.values(error.errors).map(err => err.message) 
-            });
-        }
-        
-        if (error.code === 11000) {
-            return res.status(400).json({ message: 'User with this email already exists' });
-        }
-        
-        res.status(500).json({ message: "Error adding user" });
+        console.error("Error in /api/auth/me:", error);
+        res.status(500).json({ message: 'Server error' });
     }
 });
 
-app.delete('/api/users/:id', async (req, res) => {
-    try {
-        const userId = req.params.id;
-        const userToDelete = await User.findById(userId);
-        if (!userToDelete) {
-            return res.status(404).json({ message: 'User not found' });
-        }
-        
-        await User.findByIdAndDelete(userId);
-        res.json({ message: 'User deleted successfully' });
-    } catch (error) {
-        console.error("Error deleting user:", error);
-        res.status(500).json({ message: "Error deleting user" });
-    }
-});
+/* ========== PUBLIC APIs (No Authentication Required) ========== */
 
-app.put('/api/users/:id', async (req, res) => {
-    try {
-        const userId = req.params.id;
-        const updates = req.body;
-        
-        const updatedUser = await User.findByIdAndUpdate(
-            userId, 
-            updates, 
-            { new: true, runValidators: true }
-        ).select('-password');
-        
-        if (!updatedUser) {
-            return res.status(404).json({ message: 'User not found' });
-        }
-        
-        res.json(updatedUser);
-    } catch (error) {
-        console.error("Error updating user:", error);
-        res.status(500).json({ message: "Error updating user" });
-    }
-});
-
-/* EVENTS APIs with Cloudinary Integration */
+/* EVENTS APIs - Public Read */
 app.get('/api/events', async (req, res) => {
     try {
         const events = await Event.find().sort({ date: -1 });
@@ -328,149 +286,7 @@ app.get('/api/events/:id', async (req, res) => {
     }
 });
 
-app.post('/api/events', upload.single('image'), async (req, res) => {
-    try {
-        const { title, date, description } = req.body;
-        const file = req.file;
-
-        if (!file) {
-            return res.status(400).json({ message: 'Image file is required' });
-        }
-
-        if (!title || !date || !description) {
-            return res.status(400).json({ message: 'All fields are required' });
-        }
-
-        // Upload image to Cloudinary
-        const uploadResult = await uploadToCloudinary(file.buffer, 'dss-events');
-
-        const eventDate = new Date(date);
-        if (isNaN(eventDate.getTime())) {
-            return res.status(400).json({ message: 'Invalid date format' });
-        }
-
-        const newEvent = new Event({
-            image: uploadResult.secure_url,
-            cloudinary_id: uploadResult.public_id,
-            title,
-            date: eventDate,
-            description
-        });
-
-        await newEvent.save();
-
-        res.status(201).json(newEvent);
-    } catch (error) {
-        console.error("Error adding event:", error);
-        
-        if (error.message.includes('Only image files')) {
-            return res.status(400).json({ message: error.message });
-        }
-        
-        if (error.name === 'ValidationError') {
-            return res.status(400).json({ 
-                message: 'Validation error', 
-                details: Object.values(error.errors).map(err => err.message) 
-            });
-        }
-        
-        res.status(500).json({ message: "Error adding event" });
-    }
-});
-
-app.put('/api/events/:id', upload.single('image'), async (req, res) => {
-    try {
-        const eventId = req.params.id;
-        const { title, date, description } = req.body;
-        const file = req.file;
-        
-        if (!mongoose.Types.ObjectId.isValid(eventId)) {
-            return res.status(400).json({ message: 'Invalid event ID format' });
-        }
-
-        const event = await Event.findById(eventId);
-        if (!event) {
-            return res.status(404).json({ message: 'Event not found' });
-        }
-
-        let eventDate;
-        if (date) {
-            eventDate = new Date(date);
-            if (isNaN(eventDate.getTime())) {
-                return res.status(400).json({ message: 'Invalid date format' });
-            }
-        }
-
-        const updates = {};
-        if (title !== undefined) updates.title = title;
-        if (date !== undefined) updates.date = eventDate;
-        if (description !== undefined) updates.description = description;
-
-        // If new image is uploaded
-        if (file) {
-            // Delete old image from Cloudinary
-            if (event.cloudinary_id) {
-                await deleteFromCloudinary(event.cloudinary_id);
-            }
-            
-            // Upload new image to Cloudinary
-            const uploadResult = await uploadToCloudinary(file.buffer, 'dss-events');
-            updates.image = uploadResult.secure_url;
-            updates.cloudinary_id = uploadResult.public_id;
-        }
-
-        const updatedEvent = await Event.findByIdAndUpdate(
-            eventId, 
-            updates, 
-            { new: true, runValidators: true }
-        );
-        
-        res.json(updatedEvent);
-    } catch (error) {
-        console.error("Error updating event:", error);
-        
-        if (error.message && error.message.includes('Only image files')) {
-            return res.status(400).json({ message: error.message });
-        }
-        
-        if (error.name === 'ValidationError') {
-            return res.status(400).json({ 
-                message: 'Validation error', 
-                details: Object.values(error.errors).map(err => err.message) 
-            });
-        }
-        
-        res.status(500).json({ message: "Error updating event" });
-    }
-});
-
-app.delete('/api/events/:id', async (req, res) => {
-    try {
-        const eventId = req.params.id;
-        
-        if (!mongoose.Types.ObjectId.isValid(eventId)) {
-            return res.status(400).json({ message: 'Invalid event ID format' });
-        }
-        
-        const eventToDelete = await Event.findById(eventId);
-        if (!eventToDelete) {
-            return res.status(404).json({ message: 'Event not found' });
-        }
-        
-        // Delete image from Cloudinary
-        if (eventToDelete.cloudinary_id) {
-            await deleteFromCloudinary(eventToDelete.cloudinary_id);
-        }
-        
-        await Event.findByIdAndDelete(eventId);
-        res.json({ message: 'Event deleted successfully' });
-    } catch (error) {
-        console.error("Error deleting event:", error);
-        res.status(500).json({ message: "Error deleting event" });
-    }
-});
-
-/* PUBLICATIONS APIs (with Cloudinary) */
+/* PUBLICATIONS APIs - Public Read */
 app.get('/api/pubs', async (req, res) => {
     try {
         const pubs = await Pubs.find().sort({ postedAt: -1 });
@@ -502,160 +318,7 @@ app.get('/api/pubs/:id', async (req, res) => {
     }
 });
 
-app.post('/api/pubs', upload.single('image'), async (req, res) => {
-    try {
-        const { postedBy, title, postedAt, description, link } = req.body;
-        const file = req.file;
-
-        if (!file) {
-            return res.status(400).json({ message: 'Image file is required' });
-        }
-
-        if (!postedBy || !title || !description || !link) {
-            return res.status(400).json({ message: 'All fields except date are required' });
-        }
-
-        // Upload image to Cloudinary
-        const uploadResult = await uploadToCloudinary(file.buffer, 'dss-publications');
-
-        const newPub = new Pubs({
-            image: uploadResult.secure_url,
-            cloudinary_id: uploadResult.public_id,
-            postedBy,
-            title,
-            postedAt: postedAt ? new Date(postedAt) : Date.now(),
-            description,
-            link
-        });
-
-        await newPub.save();
-
-        res.status(201).json(newPub);
-    } catch (error) {
-        console.error("Error adding publication:", error);
-        
-        if (error.message.includes('Only image files')) {
-            return res.status(400).json({ message: error.message });
-        }
-        
-        if (error.name === 'ValidationError') {
-            return res.status(400).json({ 
-                message: 'Validation error', 
-                details: Object.values(error.errors).map(err => err.message) 
-            });
-        }
-        
-        res.status(500).json({ message: "Error adding publication" });
-    }
-});
-
-app.put('/api/pubs/:id', upload.single('image'), async (req, res) => {
-    try {
-        const pubId = req.params.id;
-        const { postedBy, title, postedAt, description, link } = req.body;
-        const file = req.file;
-        
-        if (!mongoose.Types.ObjectId.isValid(pubId)) {
-            return res.status(400).json({ message: 'Invalid publication ID format' });
-        }
-
-        const pub = await Pubs.findById(pubId);
-        if (!pub) {
-            return res.status(404).json({ message: 'Publication not found' });
-        }
-
-        const updates = {};
-        if (postedBy !== undefined) updates.postedBy = postedBy;
-        if (title !== undefined) updates.title = title;
-        if (description !== undefined) updates.description = description;
-        if (link !== undefined) updates.link = link;
-        
-        if (postedAt !== undefined) {
-            const pubDate = new Date(postedAt);
-            if (isNaN(pubDate.getTime())) {
-                return res.status(400).json({ message: 'Invalid date format' });
-            }
-            updates.postedAt = pubDate;
-        }
-
-        // If new image is uploaded
-        if (file) {
-            // Delete old image from Cloudinary
-            if (pub.cloudinary_id) {
-                await deleteFromCloudinary(pub.cloudinary_id);
-            }
-            
-            // Upload new image to Cloudinary
-            const uploadResult = await uploadToCloudinary(file.buffer, 'dss-publications');
-            updates.image = uploadResult.secure_url;
-            updates.cloudinary_id = uploadResult.public_id;
-        }
-
-        const updatedPub = await Pubs.findByIdAndUpdate(
-            pubId, 
-            updates, 
-            { new: true, runValidators: true }
-        );
-        
-        res.json(updatedPub);
-    } catch (error) {
-        console.error("Error updating publication:", error);
-        
-        if (error.message && error.message.includes('Only image files')) {
-            return res.status(400).json({ message: error.message });
-        }
-        
-        if (error.name === 'ValidationError') {
-            return res.status(400).json({ 
-                message: 'Validation error', 
-                details: Object.values(error.errors).map(err => err.message) 
-            });
-        }
-        
-        res.status(500).json({ message: "Error updating publication" });
-    }
-});
-
-app.delete('/api/pubs/:id', async (req, res) => {
-    try {
-        const pubId = req.params.id;
-        
-        if (!mongoose.Types.ObjectId.isValid(pubId)) {
-            return res.status(400).json({ message: 'Invalid publication ID format' });
-        }
-        
-        const pubToDelete = await Pubs.findById(pubId);
-        if (!pubToDelete) {
-            return res.status(404).json({ message: 'Publication not found' });
-        }
-        
-        // Delete image from Cloudinary
-        if (pubToDelete.cloudinary_id) {
-            await deleteFromCloudinary(pubToDelete.cloudinary_id);
-        }
-        
-        await Pubs.findByIdAndDelete(pubId);
-        res.json({ message: 'Publication deleted successfully' });
-    } catch (error) {
-        console.error("Error deleting publication:", error);
-        res.status(500).json({ message: "Error deleting publication" });
-    }
-});
-
-/* Update Pubs model if needed (create models/Pubs.js) */
-// Add cloudinary_id field to your Pubs model
-
-/* MESSAGES APIs */
-app.get("/api/messages", async (req, res) => {
-    try {
-        const messages = await Message.find().sort({ submittedAt: -1 });
-        res.json(messages);
-    } catch (error) {
-        console.error("Error fetching messages:", error);
-        res.status(500).json({ message: "Error fetching messages" });
-    }
-});
-
+/* MESSAGES APIs - Public Submit and Check */
 app.post("/api/messages", async (req, res) => {
     try {
         const { email, isDSSOfficerOrMember, title, message } = req.body;
@@ -831,27 +494,6 @@ To respond, contact: ${email}
     }
 });
 
-app.get("/api/messages/:id", async (req, res) => {
-    try {
-        const messageId = req.params.id;
-        
-        if (!mongoose.Types.ObjectId.isValid(messageId)) {
-            return res.status(400).json({ message: 'Invalid message ID format' });
-        }
-
-        const messageData = await Message.findById(messageId);
-        
-        if (!messageData) {
-            return res.status(404).json({ message: 'Message not found' });
-        }
-        
-        res.json(messageData);
-    } catch (error) {
-        console.error("Error fetching message:", error);
-        res.status(500).json({ message: "Error fetching message" });
-    }
-});
-
 app.get("/api/messages/check-limit/:email", async (req, res) => {
     try {
         const email = req.params.email;
@@ -872,42 +514,7 @@ app.get("/api/messages/check-limit/:email", async (req, res) => {
     }
 });
 
-app.delete("/api/messages/:id", async (req, res) => {
-    try {
-        const { id } = req.params;
-        
-        // Find and delete the message
-        const deletedMessage = await Message.findByIdAndDelete(id);
-        
-        if (!deletedMessage) {
-            return res.status(404).json({ message: "Message not found" });
-        }
-        
-        res.json({ 
-            message: "Message deleted successfully", 
-            deletedMessage 
-        });
-    } catch (error) {
-        console.error("Error deleting message:", error);
-        res.status(500).json({ message: "Error deleting message" });
-    }
-});
-
-/* REQUEST APIs */
-
-// Get all requests API
-app.get("/api/requests", async (req, res) => {
-    try {
-        // Await all Requests
-        const requests = await DatasetRequest.find().sort({ submittedAt: -1 });
-        res.json(requests);
-    } catch (error) {
-        console.error("Error fetching requests:", error);
-        res.status(500).json({ message: "Error fetching requests" });
-    }
-});
-
-// Post a request (Note: a viewer can only post 1 request per 2 hours)
+/* REQUESTS APIs - Public Submit */
 // Configure multer for memory storage for requests
 const requestUpload = multer({
   storage: multer.memoryStorage(),
@@ -975,7 +582,7 @@ app.post("/api/requests", requestUpload.single('file'), async (req, res) => {
             });
         }
 
-        // Create new request WITHOUT storing file in Cloudinary
+        // Create new request
         const newRequest = new DatasetRequest({
             name,
             email: email.toLowerCase(),
@@ -985,7 +592,6 @@ app.post("/api/requests", requestUpload.single('file'), async (req, res) => {
             fileSize: file.size,
             fileType: file.mimetype,
             submittedAt: new Date(),
-            // Note: No fileUrl or filePublicId fields
         });
 
         await newRequest.save();
@@ -1011,7 +617,7 @@ app.post("/api/requests", requestUpload.single('file'), async (req, res) => {
             const mailOptions = {
                 from: process.env.EMAIL_USER,
                 to: ['alain_marcos@dlsu.edu.ph', 'dalrianne_togado@dlsu.edu.ph', 'lauren_ang@dlsu.edu.ph'],
-                cc: email, // Send copy to requester
+                cc: email,
                 subject: `New Request Submitted: ${title}`,
                 html: `
                     <div style="font-family: Arial, sans-serif; max-width: 700px; margin: 0 auto; padding: 20px;">
@@ -1117,7 +723,6 @@ Request ID: ${newRequest._id}
 This is an automated notification.
 To respond, contact: ${email}
                 `,
-                // Attach the file to the email
                 attachments: [
                     {
                         filename: file.originalname,
@@ -1128,7 +733,6 @@ To respond, contact: ${email}
                 ]
             };
 
-            // Send email asynchronously
             transporter.sendMail(mailOptions, (error, info) => {
                 if (error) {
                     console.error('Error sending request email:', error.message);
@@ -1136,7 +740,6 @@ To respond, contact: ${email}
                     emailSent = false;
                 } else {
                     console.log('Request email with attachment sent successfully to:', info.accepted);
-                    console.log('File attached:', file.originalname, 'Size:', formatFileSize(file.size));
                     emailSent = true;
                 }
             });
@@ -1144,7 +747,6 @@ To respond, contact: ${email}
             console.log('Request email not sent - transporter not configured');
         }
 
-        // Return success response
         const response = {
             ...newRequest.toObject(),
             emailSent: emailSent,
@@ -1152,7 +754,6 @@ To respond, contact: ${email}
             emailError: emailError,
             message: 'Request submitted successfully.' + 
                      (transporter ? (emailSent ? ' Email with attachment has been sent.' : ' Email failed to send.') : ' Email service not configured.'),
-            // Clear the buffer from response to prevent sending large data
             fileBuffer: undefined
         };
 
@@ -1184,54 +785,27 @@ To respond, contact: ${email}
     }
 });
 
-// View a request
-app.get("/api/requests/:id", async (req, res) => {
+app.get("/api/requests/check-limit/:email", async (req, res) => {
     try {
-        // Check if ID is valid
-        const requestId = req.params.id;
-        if (!mongoose.Types.ObjectId.isValid(requestId)) {
-            return res.status(400).json({ message: "Invalid request ID format" });
-        }
-
-        // Await Request
-        const request = await DatasetRequest.findById(requestId);
-        if (!request) {
-            return res.status(404).json({ message: "Request not found" });
-        }
-
-        res.json(request);
-    } catch (error) {
-        console.error("Error fetching request:", error);
-        res.status(500).json({ message: "Error fetching request" });
-    }
-});
-
-// Deletion of an API request
-app.delete("/api/requests/:id", async (req, res) => {
-    try {
-        const {id} = req.params;
-
-        if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({ message: "Invalid request ID format" });
-        }
-
-        const deletedReqAPI = await DatasetRequest.findByIdAndDelete(id);
-
-        if (!deletedReqAPI) {
-            return res.status(404).json({ message: "Request not found" });    
-        }
-
-        res.json({ 
-            message: "Request deleted successfully", deletedReqAPI 
+        const email = req.params.email;
+        const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+        
+        const recentRequest = await DatasetRequest.findOne({
+            email: email.toLowerCase(),
+            submittedAt: { $gte: twoHoursAgo }
         });
-    }
-    catch (error) {
-        console.error("Error deleting request:", error);
-        res.status(500).json({ message: "Error deleting request" });
+
+        res.json({
+            canSubmit: !recentRequest,
+            lastSubmission: recentRequest ? recentRequest.submittedAt : null
+        });
+    } catch (error) {
+        console.error("Error checking request limit:", error);
+        res.status(500).json({ message: "Error checking request limit" });
     }
 });
 
-/* EMAIL CHECK ENDPOINTS */
+/* EMAIL CHECK ENDPOINTS - Public */
 app.get("/health", (req, res) => {
     res.json({ 
         status: "ok", 
@@ -1251,7 +825,6 @@ app.get("/api/email-status", (req, res) => {
     });
 });
 
-// Email test endpoint
 app.post("/api/test-email", async (req, res) => {
     try {
         if (!transporter) {
@@ -1288,8 +861,767 @@ app.post("/api/test-email", async (req, res) => {
     }
 });
 
+/* ========== PROTECTED ADMIN APIs ========== */
+
+/* USERS APIs - Protected */
+app.get('/api/users', async (req, res) => {
+    try {
+        const users = await User.find().select('-password');
+        res.json(users);
+    } catch (error) {
+        console.error("Error fetching users:", error);
+        res.status(500).json({ message: "Error fetching users" });
+    }
+});
+
+app.get('/api/users/:id', authenticateToken, authorizeRoles('president', 'vice president', 'secretary', 'data and research head'), async (req, res) => {
+    try {
+        const userId = req.params.id;
+        
+        if (!mongoose.Types.ObjectId.isValid(userId)) {
+            return res.status(400).json({ message: 'Invalid user ID format' });
+        }
+
+        const user = await User.findById(userId).select('-password');
+        
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+        
+        res.json(user);
+    } catch (error) {
+        console.error("Error fetching user:", error);
+        res.status(500).json({ message: "Error fetching user" });
+    }
+});
+
+app.post('/api/users', authenticateToken, authorizeRoles('president', 'vice president', 'secretary', 'data and research head'), upload.single('image'), async (req, res) => {
+    try {
+        console.log("=== USER CREATION ATTEMPT ===");
+        console.log("Authenticated user role:", req.user.role);
+
+        // For multipart/form-data, fields are in req.body
+        const { email, fullName, role } = req.body;
+        const file = req.file;
+        
+        console.log("Received data:", { 
+            email: email || 'undefined', 
+            fullName: fullName || 'undefined',
+            role: role || 'undefined', 
+            hasImage: !!file
+        });
+
+        // Validation
+        if (!email || !fullName || !role) {
+            return res.status(400).json({ message: 'Email, full name, and role are required' });
+        }
+
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({ message: 'Invalid email format' });
+        }
+
+        // Check if it's a DLSU email
+        if (!email.toLowerCase().endsWith("@dlsu.edu.ph")) {
+            return res.status(400).json({ message: 'Please enter a valid DLSU email address' });
+        }
+
+        // Check for existing user
+        const existingUser = await User.findOne({ email: email.toLowerCase() });
+        if (existingUser) {
+            return res.status(400).json({ message: 'User with this email already exists' });
+        }
+
+        // Validate role
+        const validRoles = [
+            'data and research head',
+            'events and activities head',
+            'external relations head',
+            'human resources head',
+            'marketing head',
+            'data and research officer',
+            'events and activities officer',
+            'external relations officer',
+            'human resources officer',
+            'marketing officer',
+            'vice president',
+            'president',
+            'secretary'
+        ];
+        
+        const normalizedRole = role.toLowerCase().trim();
+        if (!validRoles.includes(normalizedRole)) {
+            return res.status(400).json({ message: 'Invalid role specified' });
+        }
+
+        // Check if photo is required for executive board members
+        const executiveBoardRoles = [
+            'data and research head',
+            'events and activities head',
+            'external relations head',
+            'human resources head',
+            'marketing head',
+            'vice president',
+            'president',
+            'secretary'
+        ];
+
+        // Validate image for executive board members
+        if (executiveBoardRoles.includes(normalizedRole) && !file) {
+            return res.status(400).json({ 
+                message: 'Photo is required for Executive Board members' 
+            });
+        }
+
+        let imageUrl = null;
+        let cloudinaryId = null;
+
+        // Upload image to Cloudinary if provided
+        if (file) {
+            try {
+                const uploadResult = await uploadToCloudinary(file.buffer, 'dss-users');
+                imageUrl = uploadResult.secure_url;
+                cloudinaryId = uploadResult.public_id;
+                console.log("Image uploaded to Cloudinary:", imageUrl);
+            } catch (uploadError) {
+                console.error("Error uploading to Cloudinary:", uploadError);
+                return res.status(500).json({ message: 'Failed to upload image' });
+            }
+        }
+
+        const newUser = new User({
+            email: email.toLowerCase().trim(),
+            fullName: fullName.trim(),
+            role: normalizedRole,
+            image: imageUrl,
+            cloudinary_id: cloudinaryId
+        });
+
+        await newUser.save();
+
+        const userResponse = {
+            _id: newUser._id,
+            email: newUser.email,
+            fullName: newUser.fullName,
+            role: newUser.role,
+            image: newUser.image,
+            createdAt: newUser.createdAt,
+            updatedAt: newUser.updatedAt
+        };
+
+        console.log("User created successfully:", userResponse.email);
+        res.status(201).json(userResponse);
+    } catch (error) {
+        console.error("Error adding user:", error);
+        
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({ 
+                message: 'Validation error', 
+                details: Object.values(error.errors).map(err => err.message) 
+            });
+        }
+        
+        if (error.code === 11000) {
+            return res.status(400).json({ message: 'User with this email already exists' });
+        }
+        
+        res.status(500).json({ message: "Error adding user" });
+    }
+});
+
+app.put('/api/users/:id', authenticateToken, authorizeRoles('president', 'vice president', 'secretary', 'data and research head'), upload.single('image'), async (req, res) => {
+    try {
+        const userId = req.params.id;
+        const { email, fullName, role } = req.body;
+        const file = req.file;
+        
+        if (!mongoose.Types.ObjectId.isValid(userId)) {
+            return res.status(400).json({ message: 'Invalid user ID format' });
+        }
+
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        // Validate email if being updated
+        if (email && email !== user.email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                return res.status(400).json({ message: 'Invalid email format' });
+            }
+
+            if (!email.toLowerCase().endsWith("@dlsu.edu.ph")) {
+                return res.status(400).json({ message: 'Please enter a valid DLSU email address' });
+            }
+
+            const existingUser = await User.findOne({ 
+                email: email.toLowerCase(),
+                _id: { $ne: userId }
+            });
+            
+            if (existingUser) {
+                return res.status(400).json({ message: 'Email already in use' });
+            }
+        }
+
+        // Validate role if being updated
+        let normalizedRole = user.role;
+        if (role) {
+            const validRoles = [
+                'data and research head',
+                'events and activities head',
+                'external relations head',
+                'human resources head',
+                'marketing head',
+                'data and research officer',
+                'events and activities officer',
+                'external relations officer',
+                'human resources officer',
+                'marketing officer',
+                'vice president',
+                'president',
+                'secretary'
+            ];
+            
+            normalizedRole = role.toLowerCase().trim();
+            if (!validRoles.includes(normalizedRole)) {
+                return res.status(400).json({ message: 'Invalid role specified' });
+            }
+        }
+
+        // Handle image upload if new file is provided
+        let imageUrl = user.image;
+        let cloudinaryId = user.cloudinary_id;
+
+        if (file) {
+            try {
+                if (user.cloudinary_id) {
+                    await deleteFromCloudinary(user.cloudinary_id);
+                }
+                
+                const uploadResult = await uploadToCloudinary(file.buffer, 'dss-users');
+                imageUrl = uploadResult.secure_url;
+                cloudinaryId = uploadResult.public_id;
+                console.log("New image uploaded to Cloudinary:", imageUrl);
+            } catch (uploadError) {
+                console.error("Error uploading to Cloudinary:", uploadError);
+                return res.status(500).json({ message: 'Failed to upload image' });
+            }
+        }
+
+        // Prepare updates
+        const updates = {};
+        if (email) updates.email = email.toLowerCase().trim();
+        if (fullName) updates.fullName = fullName.trim();
+        if (role) updates.role = normalizedRole;
+        if (imageUrl !== user.image) updates.image = imageUrl;
+        if (cloudinaryId !== user.cloudinary_id) updates.cloudinary_id = cloudinaryId;
+
+        const updatedUser = await User.findByIdAndUpdate(
+            userId, 
+            updates, 
+            { new: true, runValidators: true }
+        ).select('-password');
+        
+        res.json({
+            message: 'User updated successfully',
+            user: updatedUser
+        });
+    } catch (error) {
+        console.error("Error updating user:", error);
+        
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({ 
+                message: 'Validation error', 
+                details: Object.values(error.errors).map(err => err.message) 
+            });
+        }
+        
+        if (error.code === 11000) {
+            return res.status(400).json({ message: 'Email already in use' });
+        }
+        
+        res.status(500).json({ message: "Error updating user" });
+    }
+});
+
+app.delete('/api/users/:id', authenticateToken, authorizeRoles('president', 'vice president', 'secretary', 'data and research head'), async (req, res) => {
+    try {
+        const userId = req.params.id;
+        
+        if (!mongoose.Types.ObjectId.isValid(userId)) {
+            return res.status(400).json({ message: 'Invalid user ID format' });
+        }
+
+        const userToDelete = await User.findById(userId);
+        if (!userToDelete) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+        
+        // Delete image from Cloudinary if it exists
+        if (userToDelete.cloudinary_id) {
+            try {
+                await deleteFromCloudinary(userToDelete.cloudinary_id);
+                console.log(`Deleted image for user: ${userToDelete.email}`);
+            } catch (cloudinaryError) {
+                console.error("Error deleting image from Cloudinary:", cloudinaryError);
+            }
+        }
+        
+        await User.findByIdAndDelete(userId);
+        res.json({ 
+            message: 'User deleted successfully',
+            deletedUser: {
+                email: userToDelete.email,
+                fullName: userToDelete.fullName,
+                role: userToDelete.role
+            }
+        });
+    } catch (error) {
+        console.error("Error deleting user:", error);
+        res.status(500).json({ message: "Error deleting user" });
+    }
+});
+
+app.delete('/api/users/:id/image', authenticateToken, authorizeRoles('president', 'vice president', 'secretary', 'data and research head'), async (req, res) => {
+    try {
+        const userId = req.params.id;
+        
+        if (!mongoose.Types.ObjectId.isValid(userId)) {
+            return res.status(400).json({ message: 'Invalid user ID format' });
+        }
+
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        if (user.cloudinary_id) {
+            try {
+                await deleteFromCloudinary(user.cloudinary_id);
+                console.log(`Deleted image for user: ${user.email}`);
+            } catch (cloudinaryError) {
+                console.error("Error deleting image from Cloudinary:", cloudinaryError);
+                return res.status(500).json({ message: 'Failed to delete image from Cloudinary' });
+            }
+        }
+
+        user.image = null;
+        user.cloudinary_id = null;
+        await user.save();
+
+        res.json({
+            message: 'Image removed successfully',
+            user: {
+                _id: user._id,
+                email: user.email,
+                fullName: user.fullName,
+                role: user.role,
+                image: user.image
+            }
+        });
+    } catch (error) {
+        console.error("Error removing user image:", error);
+        res.status(500).json({ message: "Error removing image" });
+    }
+});
+
+/* EVENTS APIs - Protected Write Operations */
+app.post('/api/events', authenticateToken, authorizeRoles('president', 'vice president', 'secretary', 'data and research head', 'data and research officer'), upload.single('image'), async (req, res) => {
+    try {
+        const { title, date, description } = req.body;
+        const file = req.file;
+
+        if (!file) {
+            return res.status(400).json({ message: 'Image file is required' });
+        }
+
+        if (!title || !date || !description) {
+            return res.status(400).json({ message: 'All fields are required' });
+        }
+
+        // Upload image to Cloudinary
+        const uploadResult = await uploadToCloudinary(file.buffer, 'dss-events');
+
+        const eventDate = new Date(date);
+        if (isNaN(eventDate.getTime())) {
+            return res.status(400).json({ message: 'Invalid date format' });
+        }
+
+        const newEvent = new Event({
+            image: uploadResult.secure_url,
+            cloudinary_id: uploadResult.public_id,
+            title,
+            date: eventDate,
+            description
+        });
+
+        await newEvent.save();
+
+        res.status(201).json(newEvent);
+    } catch (error) {
+        console.error("Error adding event:", error);
+        
+        if (error.message.includes('Only image files')) {
+            return res.status(400).json({ message: error.message });
+        }
+        
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({ 
+                message: 'Validation error', 
+                details: Object.values(error.errors).map(err => err.message) 
+            });
+        }
+        
+        res.status(500).json({ message: "Error adding event" });
+    }
+});
+
+app.put('/api/events/:id', authenticateToken, authorizeRoles('president', 'vice president', 'secretary', 'data and research head', 'data and research officer'), upload.single('image'), async (req, res) => {
+    try {
+        const eventId = req.params.id;
+        const { title, date, description } = req.body;
+        const file = req.file;
+        
+        if (!mongoose.Types.ObjectId.isValid(eventId)) {
+            return res.status(400).json({ message: 'Invalid event ID format' });
+        }
+
+        const event = await Event.findById(eventId);
+        if (!event) {
+            return res.status(404).json({ message: 'Event not found' });
+        }
+
+        let eventDate;
+        if (date) {
+            eventDate = new Date(date);
+            if (isNaN(eventDate.getTime())) {
+                return res.status(400).json({ message: 'Invalid date format' });
+            }
+        }
+
+        const updates = {};
+        if (title !== undefined) updates.title = title;
+        if (date !== undefined) updates.date = eventDate;
+        if (description !== undefined) updates.description = description;
+
+        // If new image is uploaded
+        if (file) {
+            // Delete old image from Cloudinary
+            if (event.cloudinary_id) {
+                await deleteFromCloudinary(event.cloudinary_id);
+            }
+            
+            // Upload new image to Cloudinary
+            const uploadResult = await uploadToCloudinary(file.buffer, 'dss-events');
+            updates.image = uploadResult.secure_url;
+            updates.cloudinary_id = uploadResult.public_id;
+        }
+
+        const updatedEvent = await Event.findByIdAndUpdate(
+            eventId, 
+            updates, 
+            { new: true, runValidators: true }
+        );
+        
+        res.json(updatedEvent);
+    } catch (error) {
+        console.error("Error updating event:", error);
+        
+        if (error.message && error.message.includes('Only image files')) {
+            return res.status(400).json({ message: error.message });
+        }
+        
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({ 
+                message: 'Validation error', 
+                details: Object.values(error.errors).map(err => err.message) 
+            });
+        }
+        
+        res.status(500).json({ message: "Error updating event" });
+    }
+});
+
+app.delete('/api/events/:id', authenticateToken, authorizeRoles('president', 'vice president', 'secretary', 'data and research head', 'data and research officer'), async (req, res) => {
+    try {
+        const eventId = req.params.id;
+        
+        if (!mongoose.Types.ObjectId.isValid(eventId)) {
+            return res.status(400).json({ message: 'Invalid event ID format' });
+        }
+        
+        const eventToDelete = await Event.findById(eventId);
+        if (!eventToDelete) {
+            return res.status(404).json({ message: 'Event not found' });
+        }
+        
+        // Delete image from Cloudinary
+        if (eventToDelete.cloudinary_id) {
+            await deleteFromCloudinary(eventToDelete.cloudinary_id);
+        }
+        
+        await Event.findByIdAndDelete(eventId);
+        res.json({ message: 'Event deleted successfully' });
+    } catch (error) {
+        console.error("Error deleting event:", error);
+        res.status(500).json({ message: "Error deleting event" });
+    }
+});
+
+/* PUBLICATIONS APIs - Protected Write Operations */
+app.post('/api/pubs', authenticateToken, authorizeRoles('president', 'vice president', 'secretary', 'data and research head', 'data and research officer'), upload.single('image'), async (req, res) => {
+    try {
+        const { postedBy, title, postedAt, description, link } = req.body;
+        const file = req.file;
+
+        if (!file) {
+            return res.status(400).json({ message: 'Image file is required' });
+        }
+
+        if (!postedBy || !title || !description || !link) {
+            return res.status(400).json({ message: 'All fields except date are required' });
+        }
+
+        // Upload image to Cloudinary
+        const uploadResult = await uploadToCloudinary(file.buffer, 'dss-publications');
+
+        const newPub = new Pubs({
+            image: uploadResult.secure_url,
+            cloudinary_id: uploadResult.public_id,
+            postedBy,
+            title,
+            postedAt: postedAt ? new Date(postedAt) : Date.now(),
+            description,
+            link
+        });
+
+        await newPub.save();
+
+        res.status(201).json(newPub);
+    } catch (error) {
+        console.error("Error adding publication:", error);
+        
+        if (error.message.includes('Only image files')) {
+            return res.status(400).json({ message: error.message });
+        }
+        
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({ 
+                message: 'Validation error', 
+                details: Object.values(error.errors).map(err => err.message) 
+            });
+        }
+        
+        res.status(500).json({ message: "Error adding publication" });
+    }
+});
+
+app.put('/api/pubs/:id', authenticateToken, authorizeRoles('president', 'vice president', 'secretary', 'data and research head', 'data and research officer'), upload.single('image'), async (req, res) => {
+    try {
+        const pubId = req.params.id;
+        const { postedBy, title, postedAt, description, link } = req.body;
+        const file = req.file;
+        
+        if (!mongoose.Types.ObjectId.isValid(pubId)) {
+            return res.status(400).json({ message: 'Invalid publication ID format' });
+        }
+
+        const pub = await Pubs.findById(pubId);
+        if (!pub) {
+            return res.status(404).json({ message: 'Publication not found' });
+        }
+
+        const updates = {};
+        if (postedBy !== undefined) updates.postedBy = postedBy;
+        if (title !== undefined) updates.title = title;
+        if (description !== undefined) updates.description = description;
+        if (link !== undefined) updates.link = link;
+        
+        if (postedAt !== undefined) {
+            const pubDate = new Date(postedAt);
+            if (isNaN(pubDate.getTime())) {
+                return res.status(400).json({ message: 'Invalid date format' });
+            }
+            updates.postedAt = pubDate;
+        }
+
+        // If new image is uploaded
+        if (file) {
+            // Delete old image from Cloudinary
+            if (pub.cloudinary_id) {
+                await deleteFromCloudinary(pub.cloudinary_id);
+            }
+            
+            // Upload new image to Cloudinary
+            const uploadResult = await uploadToCloudinary(file.buffer, 'dss-publications');
+            updates.image = uploadResult.secure_url;
+            updates.cloudinary_id = uploadResult.public_id;
+        }
+
+        const updatedPub = await Pubs.findByIdAndUpdate(
+            pubId, 
+            updates, 
+            { new: true, runValidators: true }
+        );
+        
+        res.json(updatedPub);
+    } catch (error) {
+        console.error("Error updating publication:", error);
+        
+        if (error.message && error.message.includes('Only image files')) {
+            return res.status(400).json({ message: error.message });
+        }
+        
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({ 
+                message: 'Validation error', 
+                details: Object.values(error.errors).map(err => err.message) 
+            });
+        }
+        
+        res.status(500).json({ message: "Error updating publication" });
+    }
+});
+
+app.delete('/api/pubs/:id', authenticateToken, authorizeRoles('president', 'vice president', 'data and research head', 'data and research officer'), async (req, res) => {
+    try {
+        const pubId = req.params.id;
+        
+        if (!mongoose.Types.ObjectId.isValid(pubId)) {
+            return res.status(400).json({ message: 'Invalid publication ID format' });
+        }
+        
+        const pubToDelete = await Pubs.findById(pubId);
+        if (!pubToDelete) {
+            return res.status(404).json({ message: 'Publication not found' });
+        }
+        
+        // Delete image from Cloudinary
+        if (pubToDelete.cloudinary_id) {
+            await deleteFromCloudinary(pubToDelete.cloudinary_id);
+        }
+        
+        await Pubs.findByIdAndDelete(pubId);
+        res.json({ message: 'Publication deleted successfully' });
+    } catch (error) {
+        console.error("Error deleting publication:", error);
+        res.status(500).json({ message: "Error deleting publication" });
+    }
+});
+
+/* MESSAGES APIs - Protected Read and Delete */
+app.get("/api/messages", authenticateToken, authorizeRoles('president', 'vice president', 'secretary', 'data and research head'), async (req, res) => {
+    try {
+        const messages = await Message.find().sort({ submittedAt: -1 });
+        res.json(messages);
+    } catch (error) {
+        console.error("Error fetching messages:", error);
+        res.status(500).json({ message: "Error fetching messages" });
+    }
+});
+
+app.get("/api/messages/:id", authenticateToken, authorizeRoles('president', 'vice president', 'secretary', 'data and research head'), async (req, res) => {
+    try {
+        const messageId = req.params.id;
+        
+        if (!mongoose.Types.ObjectId.isValid(messageId)) {
+            return res.status(400).json({ message: 'Invalid message ID format' });
+        }
+
+        const messageData = await Message.findById(messageId);
+        
+        if (!messageData) {
+            return res.status(404).json({ message: 'Message not found' });
+        }
+        
+        res.json(messageData);
+    } catch (error) {
+        console.error("Error fetching message:", error);
+        res.status(500).json({ message: "Error fetching message" });
+    }
+});
+
+app.delete("/api/messages/:id", authenticateToken, authorizeRoles('president', 'vice president', 'secretary', 'data and research head'), async (req, res) => {
+    try {
+        const { id } = req.params;
+        
+        const deletedMessage = await Message.findByIdAndDelete(id);
+        
+        if (!deletedMessage) {
+            return res.status(404).json({ message: "Message not found" });
+        }
+        
+        res.json({ 
+            message: "Message deleted successfully", 
+            deletedMessage 
+        });
+    } catch (error) {
+        console.error("Error deleting message:", error);
+        res.status(500).json({ message: "Error deleting message" });
+    }
+});
+
+/* REQUESTS APIs - Protected Read and Delete */
+app.get("/api/requests", authenticateToken, authorizeRoles('president', 'vice president', 'secretary', 'data and research head'), async (req, res) => {
+    try {
+        const requests = await DatasetRequest.find().sort({ submittedAt: -1 });
+        res.json(requests);
+    } catch (error) {
+        console.error("Error fetching requests:", error);
+        res.status(500).json({ message: "Error fetching requests" });
+    }
+});
+
+app.get("/api/requests/:id", authenticateToken, authorizeRoles('president', 'vice president', 'secretary', 'data and research head'), async (req, res) => {
+    try {
+        const requestId = req.params.id;
+        if (!mongoose.Types.ObjectId.isValid(requestId)) {
+            return res.status(400).json({ message: "Invalid request ID format" });
+        }
+
+        const request = await DatasetRequest.findById(requestId);
+        if (!request) {
+            return res.status(404).json({ message: "Request not found" });
+        }
+
+        res.json(request);
+    } catch (error) {
+        console.error("Error fetching request:", error);
+        res.status(500).json({ message: "Error fetching request" });
+    }
+});
+
+app.delete("/api/requests/:id", authenticateToken, authorizeRoles('president', 'vice president', 'secretary', 'data and research head'), async (req, res) => {
+    try {
+        const {id} = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ message: "Invalid request ID format" });
+        }
+
+        const deletedReqAPI = await DatasetRequest.findByIdAndDelete(id);
+
+        if (!deletedReqAPI) {
+            return res.status(404).json({ message: "Request not found" });    
+        }
+
+        res.json({ 
+            message: "Request deleted successfully", deletedReqAPI 
+        });
+    }
+    catch (error) {
+        console.error("Error deleting request:", error);
+        res.status(500).json({ message: "Error deleting request" });
+    }
+});
+
 // export serverless (deploy app as serverless), comment this out when running locally
 // module.exports.handler = serverless(app);
+
+
 
 // Uncomment to run locally (for testing)
 const PORT = process.env.PORT || 5000;

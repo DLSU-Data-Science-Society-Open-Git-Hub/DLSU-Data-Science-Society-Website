@@ -1,32 +1,54 @@
 "use client";
 
 import React, {useState, useEffect} from "react";
+import { useParams, useRouter } from "next/navigation";
 import "../../../src/styles/admin-css/view-service-requests.css";
 
 function ViewServiceRequests(){
-    const [requests, setRequests] = useState([]);
+    const router = useRouter();
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [userRole, setUserRole] = useState(null);
+    const [requests, setRequests] = useState([]);
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        fetchRequests();
+        checkAuth();
     }, []);
+
+    useEffect(() => {
+        if (isAuthenticated) {
+            fetchRequests();
+        }
+    }, [isAuthenticated]);
+
+    const checkAuth = async () => {
+        try {
+            const response = await fetch('http://localhost:5000/api/auth/me', {
+                credentials: 'include',
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                setIsAuthenticated(true);
+                setUserRole(data.user.role);
+            } else {
+                router.push('/');
+            }
+        } catch (error) {
+            console.error('Auth check failed:', error);
+            router.push('/');
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const fetchRequests = async () => {
         try {
-            setLoading(true);
-            
-            // Get token from localStorage (assuming you store it there after login)
-            const token = localStorage.getItem('token');
-            
-            if (!token) {
-                throw new Error('No authentication token found');
-            }
-
             const response = await fetch('http://localhost:5000/api/requests', {
                 method: 'GET',
+                credentials: 'include',
                 headers: {
-                    'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'
                 }
             });
@@ -48,27 +70,21 @@ function ViewServiceRequests(){
         catch (err) {
             setError(err.message);
             console.error('Error fetching service requests:', err);
-        } 
-        finally {
-            setLoading(false);
         }
     };
 
     const handleDelete = async (requestId) => {
         if (window.confirm('Are you sure you want to delete this service request?')) {
             try {
-                const token = localStorage.getItem('token');
-                
                 const response = await fetch(`http://localhost:5000/api/requests/${requestId}`, {
                     method: 'DELETE',
+                    credentials: 'include',
                     headers: {
-                        'Authorization': `Bearer ${token}`,
                         'Content-Type': 'application/json'
                     }
                 });
                 
                 if (response.ok) {
-                    // Remove the deleted request from state
                     setRequests(requests.filter(request => request._id !== requestId));
                     alert('Service request deleted successfully');
                 } else {
@@ -81,7 +97,18 @@ function ViewServiceRequests(){
         }
     };
 
-    // Format date for display
+    const handleLogout = async () => {
+        try {
+            await fetch('http://localhost:5000/logout', {
+                method: 'POST',
+                credentials: 'include',
+            });
+            router.push('/');
+        } catch (error) {
+            console.error('Logout failed:', error);
+        }
+    };
+
     const formatDate = (dateString) => {
         const date = new Date(dateString);
         return date.toLocaleDateString('en-US', {
@@ -90,6 +117,23 @@ function ViewServiceRequests(){
             day: 'numeric'
         });
     };
+
+    if (loading) {
+        return (
+            <div style={{
+                height: "100vh",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center"
+            }}>
+                <p>Loading requests...</p>
+            </div>
+        );
+    }
+
+    if (!isAuthenticated) {
+        return null;
+    }
 
     return (
         <>  
@@ -101,12 +145,10 @@ function ViewServiceRequests(){
                     </a>
                 </div>
                 <div className="body">
-                    {loading && <div className="loading">Loading service requests...</div>}
-                    
                     {error && <div className="error-message">Error: {error}</div>}
                     
                     <div className="requests-table-container">
-                        {!loading && !error && requests.length === 0 ? (
+                        {!error && requests.length === 0 ? (
                             <div className="no-requests">No service requests found.</div>
                         ) : (
                             <table className="requests-table">
@@ -127,7 +169,6 @@ function ViewServiceRequests(){
                                             <td>{request.email || 'N/A'}</td>
                                             <td>{request.title || 'No Title'}</td>
                                             <td>
-                                                {/* Show first 20 characters of message/description */}
                                                 {request.message ? 
                                                     request.message.length > 20 ? 
                                                         `${request.message.substring(0, 20)}...` : 

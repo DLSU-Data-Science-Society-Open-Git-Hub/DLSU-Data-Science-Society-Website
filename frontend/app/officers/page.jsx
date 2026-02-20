@@ -1,215 +1,304 @@
 "use client";
 
-import React, {useState, useEffect} from "react";
-import "../../src/styles/officers.css"
+import React, { useState, useEffect, useMemo } from "react";
+import "../../src/styles/officers.css";
 
-function Officers(){
+/* ================= CONSTANTS ================= */
 
-    const data_assocs = ["Name 1", "Name 2", "Name 3"];
-    const events_assocs = ["Name 1", "Name 2", "Name 3"];
-    const exrel_assocs = ["Name 1", "Name 2", "Name 3"];    
-    const marketing_assocs = ["Name 1", "Name 2", "Name 3"];
-    const humanres_assocs = ["Name 1", "Name 2", "Name 3"];
+const COMMITTEES = [
+    "data and research",
+    "events and activities",
+    "external relations",
+    "marketing",
+    "human resources"
+];
 
+const EXEC_ROLES = ["president", "vice president", "secretary"];
+
+/* ================= HELPERS ================= */
+
+const normalize = (str) => str?.trim().toLowerCase();
+
+const capitalizeWords = (str) =>
+    str
+        ?.split(" ")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+
+const formatNameFromEmail = (email) => {
+    if (!email) return "Unknown";
+    return email
+        .split("@")[0]
+        .split(".")
+        .map((name) => capitalizeWords(name))
+        .join(" ");
+};
+
+const getDisplayName = (user) => {
+    if (user.fullName && user.fullName.trim() !== "") {
+        return user.fullName;
+    }
+    return formatNameFromEmail(user.email);
+};
+
+const getInitials = (user) => {
+    if (user.fullName && user.fullName.trim() !== "") {
+        const names = user.fullName.split(" ");
+        if (names.length >= 2) {
+            return (
+                names[0][0] +
+                names[names.length - 1][0]
+            ).toUpperCase();
+        }
+        return user.fullName[0].toUpperCase();
+    }
+    return user.email?.[0]?.toUpperCase() || "?";
+};
+
+function Officers() {
+    const [users, setUsers] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        const fetchUsers = async () => {
+            try {
+                setLoading(true);
+
+                const response = await fetch(
+                    "http://localhost:5000/api/users"
+                );
+
+                if (!response.ok) {
+                    throw new Error("Failed to fetch users");
+                }
+
+                const data = await response.json();
+                setUsers(data);
+                setError(null);
+            } catch (err) {
+                console.error("Error fetching users:", err);
+                setError("Failed to load officers data");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchUsers();
+    }, []);
+
+    const grouped = useMemo(() => {
+        const result = {
+            executive: [],
+            committees: {}
+        };
+
+        COMMITTEES.forEach((committee) => {
+            result.committees[committee] = {
+                heads: [],
+                associates: []
+            };
+        });
+
+        users.forEach((user) => {
+            const role = normalize(user.role);
+
+            if (EXEC_ROLES.includes(role)) {
+                result.executive.push(user);
+                return;
+            }
+
+            COMMITTEES.forEach((committee) => {
+                if (role === `${committee} head`) {
+                    result.committees[committee].heads.push(user);
+                }
+
+                if (role === `${committee} officer`) {
+                    result.committees[committee].associates.push(user);
+                }
+            });
+        });
+
+        return result;
+    }, [users]);
+
+    if (loading) { 
+        return ( 
+            <div style={{ 
+                height: "100vh", 
+                display: "flex", 
+                alignItems: "center", 
+                justifyContent: "center" 
+            }}> 
+            <p>Loading officers...</p> </div> 
+        ); 
+    }
+
+    if (error) {
+        return (
+            <div className="container-officers">
+                <div className="error-container">
+                    <p>{error}</p>
+                </div>
+            </div>
+        );
+    }
+
+    /* ===== RENDER ===== */
 
     return (
-        <>
-            <div className="container-officers">
-                <div className="officers-header">
-                    <h1>DSS OFFICERS</h1>
-                    <p>Meet the the officers behind the DLSU Data Science Society (DSS), "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. 
-                        Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. 
-                        Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. 
-                        Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."</p>
+        <div className="container-officers">
+            {/* Add the animated cube background here - exactly like in home page */}
+            <div className="container-fluid">
+                <div className="background">
+                    <div className="cube"></div>
+                    <div className="cube"></div>
+                    <div className="cube"></div>
+                    <div className="cube"></div>
+                    <div className="cube"></div>
+                    <div className="cube"></div>
                 </div>
-
-                <div className="core-exec-cards">
-                    <h2 className="core-exec-title">Core Executive Board</h2>
-                    <div className="officer-cards">
-                        <div className="card-section">
-                            <div className="officer-image">
-                                <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769155622/BulletFernandez_ytry4p.jpg" alt="Officer Photo" />
-                            </div>
-                            <h3 className="officer-name">Bullet Andre Fernandez</h3>
-                            <p className="officer-position">Vice President</p>
-                            <p className="officer-quote">Quote / greeting / introductory info</p>
-                        </div> 
-
-                        <div className="card-section">
-                            <div className="officer-image">
-                                <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158280/SantosQuintyPic_rdcvaj.jpg" alt="Officer Photo" />
-                            </div>
-                            <h3 className="officer-name">Quinty Santos</h3>
-                            <p className="officer-position">President</p>
-                            <p className="officer-quote">Quote / greeting / introductory info</p>
-                        </div> 
-
-                        <div className="card-section">
-                            <div className="officer-image">
-                                <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158205/Meia_xcwp1n.jpg" alt="Officer 3 Photo" />
-                            </div>
-                            <h3 className="officer-name">Meia Richelle</h3>
-                            <p className="officer-position">Secretary</p>
-                            <p className="officer-quote">Quote / greeting / introductory info</p>
-                        </div> 
-                    </div>
-
-                </div>
-
-                <div className="data-research-section">
-                    <h2 className="data-research-title">Data and Research Committee</h2>
-                    <div className="officer-cards">
-                        <div className="card-section">
-                            <div className="officer-image">
-                                {/* Placeholder for image */}
-                            </div>
-                            <h3 className="officer-name">Jane Doe</h3>
-                            <p className="officer-position">Position</p>
-                        </div>
-
-                        <div className="card-section">
-                            <div className="officer-image">
-                                {/* Placeholder for image */}
-                            </div>
-                            <h3 className="officer-name">Jane Doe</h3>
-                            <p className="officer-position">Position</p>
-                        </div>
-
-                    </div>
-
-                    <div className="associates-section">
-                        <h3 className="assocs"> Associates</h3>
-                        {/** Display as grid in css */}
-                        <div className="assocs-list">
-                            {data_assocs.map((assoc, index) => (
-                                <p key={index} className="assoc-name">{assoc}</p>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-                
-                <div className="events-acts-section">
-                    <h2 className="events-acts-title">Events and Activities Committee</h2>
-                    <div className="officer-cards">
-                        <div className="card-section">
-                            <div className="officer-image">
-                                {/* Placeholder for image */}
-                            </div>
-                            <h3 className="officer-name">Jane Doe</h3>
-                            <p className="officer-position">Position</p>
-                        </div>
-
-                        <div className="card-section">
-                            <div className="officer-image">
-                                {/* Placeholder for image */}
-                            </div>
-                            <h3 className="officer-name">Jane Doe</h3>
-                            <p className="officer-position">Position</p>
-                        </div>
-
-                    </div>
-
-                    <div className="associates-section">
-                        <h3 className="assocs"> Associates</h3>
-                        {/** Display as grid in css */}
-                        <div className="assocs-list">
-                            {events_assocs.map((assoc, index) => (
-                                <p key={index} className="assoc-name">{assoc}</p>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                <div className="external-relations-section">
-                    <h2 className="external-relations-title">External Relations Committee</h2>
-                    <div className="officer-cards">
-                        <div className="card-section">
-                            <div className="officer-image">
-                                {/* Placeholder for image */}
-                            </div>
-                            <h3 className="officer-name">Jane Doe</h3>
-                            <p className="officer-position">Position</p>
-                        </div>
-
-                        <div className="card-section">
-                            <div className="officer-image">
-                                {/* Placeholder for image */}
-                            </div>
-                            <h3 className="officer-name">Jane Doe</h3>
-                            <p className="officer-position">Position</p>
-                        </div>
-
-                    </div>
-
-                    <div className="associates-section">
-                        <h3 className="assocs"> Associates</h3>
-                        {/** Display as grid in css */}
-                        <div className="assocs-list">
-                            {exrel_assocs.map((assoc, index) => (
-                                <p key={index} className="assoc-name">{assoc}</p>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                <div className="marketing-section">
-                    <h2 className="marketing-title">Marketing Committee</h2>
-                    <div className="officer-cards">
-                        <div className="card-section">
-                            <div className="officer-image">
-                                {/* Placeholder for image */}
-                            </div>
-                            <h3 className="officer-name">Jane Doe</h3>
-                            <p className="officer-position">Position</p>
-                        </div>
-
-                        <div className="card-section">
-                            <div className="officer-image">
-                                {/* Placeholder for image */}
-                            </div>
-                            <h3 className="officer-name">Jane Doe</h3>
-                            <p className="officer-position">Position</p>
-                        </div>
-
-                    </div>
-
-                    <div className="associates-section">
-                        <h3 className="assocs"> Associates</h3>
-                        {/** Display as grid in css */}
-                        <div className="assocs-list">
-                            {marketing_assocs.map((assoc, index) => (
-                                <p key={index} className="assoc-name">{assoc}</p>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-
-                <div className="human-resources-section">
-                    <h2 className="human-resources-title">Human Resources Committee</h2>
-                    <div className="officer-cards">
-                        <div className="card-section">
-                            <div className="officer-image">
-                                {/* Placeholder for image */}
-                            </div>
-                            <h3 className="officer-name">Jane Doe</h3>
-                            <p className="officer-position">Position</p>
-                        </div>
-                    </div>
-
-                    <div className="associates-section">
-                        <h3 className="assocs"> Associates</h3>
-                        {/** Display as grid in css */}
-                        <div className="assocs-list">
-                            {humanres_assocs.map((assoc, index) => (
-                                <p key={index} className="assoc-name">{assoc}</p>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            
             </div>
-        </>
+
+            {/* Rest of your content - stays the same */}
+            <div className="officers-header">
+                <h1>
+                    <span>DSS</span> OFFICERS
+                </h1>
+                <p>
+                    Meet the the officers behind the DLSU Data Science Society (DSS), dedicated student leaders who drive innovation through collaboration, research initiatives, technical workshops, and community engagement. They organize impactful events, foster professional growth, and cultivate analytical excellence among aspiring data scientists across campus. Through mentorship, strategic partnerships, and hands-on projects, they empower members to transform data into meaningful insights that create lasting value for society.
+                </p>
+            </div>
+
+            {/* Core Executive Board */}
+            {grouped.executive.length > 0 && (
+                <div className="core-exec-cards">
+                    <h2 className="core-exec-title">
+                        Core Executive Board
+                    </h2>
+
+                    <div className="officer-cards">
+                        {grouped.executive.map((officer) => (
+                            <div key={officer._id} className="card-section">
+                                <div className="officer-image">
+                                    {officer.image ? (
+                                        <img
+                                            src={officer.image}
+                                            alt={getDisplayName(officer)}
+                                            onError={(e) => {
+                                                e.target.src =
+                                                    "https://res.cloudinary.com/diiodpdtz/image/upload/v1769155856/placeholder-image.jpg";
+                                            }}
+                                        />
+                                    ) : (
+                                        <div className="placeholder-image">
+                                            <span>
+                                                {getInitials(officer)}
+                                            </span>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <h3 className="officer-name">
+                                    {getDisplayName(officer)}
+                                </h3>
+
+                                <p className="officer-position">
+                                    {capitalizeWords(officer.role)}
+                                </p>
+
+                                <p className="officer-quote">
+                                    DSS Core Executive Board Member
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {/* Committees */}
+            {COMMITTEES.map((committee) => {
+                const data = grouped.committees[committee];
+
+                if (
+                    data.heads.length === 0 &&
+                    data.associates.length === 0
+                )
+                    return null;
+
+                return (
+                    <div key={committee} className="committee-section">
+                        <h2
+                            className={`${committee.replace(
+                                /\s+/g,
+                                "-"
+                            )}-title`}
+                        >
+                            {capitalizeWords(committee)}{" "}
+                            <span>Committee</span>
+                        </h2>
+
+                        {/* Heads */}
+                        {data.heads.length > 0 && (
+                            <div className="committee-cards">
+                                {data.heads.map((head) => (
+                                    <div
+                                        key={head._id}
+                                        className="card-section"
+                                    >
+                                        <div className="officer-image">
+                                            {head.image ? (
+                                                <img
+                                                    src={head.image}
+                                                    alt={getDisplayName(head)}
+                                                    onError={(e) => {
+                                                        e.target.src =
+                                                            "https://res.cloudinary.com/diiodpdtz/image/upload/v1769155856/placeholder-image.jpg";
+                                                    }}
+                                                />
+                                            ) : (
+                                                <div className="placeholder-image">
+                                                    <span>
+                                                        {getInitials(head)}
+                                                    </span>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <h3 className="officer-name">
+                                            {getDisplayName(head)}
+                                        </h3>
+
+                                        <p className="officer-role">
+                                            {capitalizeWords(head.role)}
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {/* Associates */}
+                        {data.associates.length > 0 && (
+                            <div className="associates-section">
+                                <h3 className="assocs">Associates</h3>
+                                <div className="assocs-list">
+                                    {data.associates.map((assoc) => (
+                                        <p
+                                            key={assoc._id}
+                                            className="assoc-name"
+                                        >
+                                            {getDisplayName(assoc)}
+                                        </p>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        <hr className="committee-divider" />
+                    </div>
+                );
+            })}
+        </div>
     );
 }
 

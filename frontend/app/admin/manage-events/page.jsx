@@ -5,15 +5,15 @@ import {useRouter} from "next/navigation";
 import "../../../src/styles/admin-css/manage-events.css";
 
 function ManageEvents(){
-    const [events, setEvents] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
     const router = useRouter();
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [userRole, setUserRole] = useState(null);
+    const [events, setEvents] = useState([]);
+    const [error, setError] = useState(null);
 
-    useEffect(() => {
-        fetchEvents();
-    }, []);
-
+    // Move function definitions BEFORE the useEffect that uses them
+    
     const fetchEvents = async () => {
         try {
             setLoading(true);
@@ -34,18 +34,61 @@ function ManageEvents(){
         }
     };
 
+    const checkAuth = async () => {
+        try {
+            const response = await fetch('http://localhost:5000/api/auth/me', {
+                credentials: 'include', // Important: This sends cookies
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                setIsAuthenticated(true);
+                setUserRole(data.user.role);
+                // Only fetch events after authentication is confirmed
+                await fetchEvents();
+            } else {
+                // Not authenticated, redirect to home page
+                router.push('/');
+            }
+        } catch (error) {
+            console.error('Auth check failed:', error);
+            router.push('/');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        checkAuth();
+        // Remove fetchEvents() from here since it's now called inside checkAuth
+    }, []);
+
+    const handleLogout = async () => {
+        try {
+            await fetch('http://localhost:5000/logout', {
+                method: 'POST',
+                credentials: 'include',
+            });
+            router.push('/');
+        } catch (error) {
+            console.error('Logout failed:', error);
+        }
+    };
+
     const handleDelete = async (eventId) => {
         if (window.confirm('Are you sure you want to delete this event?')) {
             try {
                 const response = await fetch(`http://localhost:5000/api/events/${eventId}`, {
                     method: 'DELETE',
+                    credentials: 'include',
                 });
                 
                 if (response.ok) {
                     setEvents(events.filter(event => event._id !== eventId));
                     alert('Event deleted successfully');
                 } else {
-                    throw new Error('Failed to delete event');
+                    const error = await response.json();
+                    throw new Error(error.message || 'Failed to delete event');
                 }
             } catch (err) {
                 console.error('Error deleting event:', err);
@@ -59,7 +102,7 @@ function ManageEvents(){
     };
 
     const handleAddEvent = () => {
-        router.push('/admin/manage-events/add-events'); // Fixed path
+        router.push('/admin/manage-events/add-events');
     };
 
     // Format date for display
@@ -71,6 +114,23 @@ function ManageEvents(){
             day: 'numeric'
         });
     };
+
+    if (loading) {
+        return (
+            <div style={{
+                height: "100vh",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center"
+            }}>
+                <p>Loading events...</p>
+            </div>
+        );
+    }
+
+    if (!isAuthenticated) {
+        return null; // Router will redirect, but just in case
+    }
 
     return (
         <>  
