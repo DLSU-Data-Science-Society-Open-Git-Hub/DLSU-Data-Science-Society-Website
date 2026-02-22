@@ -8,7 +8,7 @@ import { cookies } from 'next/headers';
 const client = new OAuth2Client(
   process.env.GOOGLE_CLIENT_ID,
   process.env.GOOGLE_CLIENT_SECRET,
-  `http://localhost:3000/oauth-callback`
+  process.env.GOOGLE_REDIRECT_URI,
 );
 
 export async function googleLogin(request) {
