@@ -8,28 +8,29 @@ export default function OAuthCallback() {
   const router = useRouter();
 
   useEffect(() => {
-    const code = params.get("code"); // Get the "code" query param from Google redirect
+    const code = params.get("code");
     if (!code) return;
 
     const login = async () => {
         try {
-            // Send the code to your backend to exchange for ID token
-            const res = await fetch("http://localhost:5000/google-login", {
+            const res = await fetch("http://localhost:5000/api/auth/google-login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ code }),
-                credentials: 'include', // Important: This allows cookies to be set
+                credentials: 'include',
             });
 
             const data = await res.json();
 
             if (res.ok) {
-                // No need to store token in localStorage - it's in the HTTP-only cookie
-                // Just redirect to admin page
+                // Dispatch event to notify other components (like navbar)
+                window.dispatchEvent(new Event('loginStateChanged'));
+                
+                // Then redirect
                 router.push("/admin");
             } else {
                 alert("Login failed: " + data.message);
-                router.push("/"); // Redirect to home on failure
+                router.push("/");
             }
         } catch (err) {
             console.error(err);

@@ -241,12 +241,6 @@ function Home(){
                             <div className="cube"></div>
                             <div className="cube"></div>
                             <div className="cube"></div>
-                            <div className="cube"></div>
-                            <div className="cube"></div>
-                            <div className="cube"></div>
-                            <div className="cube"></div>
-                            <div className="cube"></div>
-                            <div className="cube"></div>
                         </div>
                     </div>
 

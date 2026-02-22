@@ -20,7 +20,7 @@ function Navbar(){
 
     const isActive = (path) => pathname === path;
 
-    // Check login status on mount and listen for changes
+    // Check login status on mount and when pathname changes
     useEffect(() => {
         checkAuthStatus();
 
@@ -30,19 +30,22 @@ function Navbar(){
         return () => {
             window.removeEventListener('loginStateChanged', checkAuthStatus);
         };
-    }, []);
+    }, [pathname]); // ✅ Add pathname to dependencies
 
     const checkAuthStatus = async () => {
         try {
+            console.log("Checking auth status..."); // Debug log
             const response = await fetch('http://localhost:5000/api/auth/me', {
                 credentials: 'include',
             });
 
             if (response.ok) {
                 const data = await response.json();
+                console.log("User is logged in:", data); // Debug log
                 setIsLoggedIn(true);
                 setUserRole(data.user.role);
             } else {
+                console.log("User is not logged in"); // Debug log
                 setIsLoggedIn(false);
                 setUserRole(null);
             }
@@ -59,7 +62,7 @@ function Navbar(){
 
     const handleLogout = async () => {
         try {
-            await fetch('http://localhost:5000/logout', {
+            await fetch('http://localhost:5000/api/auth/logout', {
                 method: 'POST',
                 credentials: 'include',
             });
