@@ -5,10 +5,14 @@ import { OAuth2Client } from 'google-auth-library';
 import User from '@/models/User';
 import { cookies } from 'next/headers';
 
+const redirectUri = process.env.NODE_ENV === 'production' 
+  ?  process.env.GOOGLE_REDIRECT_URI
+  : 'http://localhost:3000/oauth-callback';
+
 const client = new OAuth2Client(
   process.env.GOOGLE_CLIENT_ID,
   process.env.GOOGLE_CLIENT_SECRET,
-  process.env.GOOGLE_REDIRECT_URI,
+  redirectUri,
 );
 
 export async function googleLogin(request) {
