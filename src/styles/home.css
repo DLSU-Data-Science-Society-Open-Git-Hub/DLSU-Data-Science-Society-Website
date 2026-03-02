@@ -1433,6 +1433,8 @@ button:disabled {
 
     .introduction {
         margin-bottom: -20px;
+        padding-left: 5px;
+        padding-right: 40px;
     }
 
     .introduction-slogan {
@@ -1441,12 +1443,14 @@ button:disabled {
 
     .introduction-description {
         font-size: 0.75rem;
+        text-align: justify;
+        width: 95%;
     }
 
     .community {
         height: 575px;
         width: 90%;
-        padding-top: 160px;
+        padding-top: 150px;
     }
 
     .community-label {
@@ -1542,39 +1546,39 @@ button:disabled {
         margin-bottom: 10px;
     }
 
-    .polygon4 {
+    .polygon1 {
         position: absolute;
         top: 0;
         left: 0;
         width: 100%;
         height: 70px;
-        background-color: #F0BE49;
-        clip-path: polygon(100% 100%, 70% 0, 0 100%);
+        background-color: #133020;
+        clip-path: polygon(0 100%, 30% 0, 100% 100%);
         z-index: -1;
         margin: 0;
         padding: 0;
     }
 
-    .polygon5 {
+    .polygon2 {
         position: absolute;
         top: 69px; /* Changed from 70px to 69px to eliminate gap */
         left: 0;
         width: 100%;
         height: calc(100% - 138px); /* Account for top and bottom polygons */
-        background-color: #F0BE49;
+        background-color: #133020;
         z-index: -1;
         margin: 0;
         padding: 0;
     }
 
-    .polygon6 {
+    .polygon3 {
         position: absolute;
         bottom: 0;
         left: 0;
         width: 100%;
         height: 70px;
-        background-color: #F0BE49;
-        clip-path: polygon(0 0, 30% 100%, 100% 0);
+        background-color: #133020;
+        clip-path: polygon(100% 0, 70% 100%, 0 0);
         z-index: -1;
         margin: 0;
         padding: 0;
@@ -1654,8 +1658,8 @@ button:disabled {
     /* Reduce gap between pubs button and cards */
     .pubs {
         height: 600px;
-        margin-top: 0px;
-        padding-top: 0px;
+        margin-top: 10px;
+        padding-top: 10px;
         padding-bottom: 0px;
         
     }
