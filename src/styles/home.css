@@ -1435,6 +1435,7 @@ button:disabled {
         margin-bottom: -20px;
         padding-left: 5px;
         padding-right: 40px;
+        height: 100vh;
     }
 
     .introduction-slogan {
@@ -1450,8 +1451,8 @@ button:disabled {
     .community {
         height: 575px;
         width: 90%;
-        padding-top: 140px;
-        padding-bottom: 50px;
+        padding-top: 120px;
+        padding-bottom: 30px;
     }
 
     .community-label {
