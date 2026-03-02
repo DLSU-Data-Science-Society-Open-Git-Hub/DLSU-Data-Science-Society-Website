@@ -1194,8 +1194,74 @@ button:disabled {
     }
 }
 
+/* ============================================================
+   RESPONSIVE DESIGN
+   Breakpoints: 1200px | 768px | 480px
+   ============================================================ */
+
+/* ============================================================
+   1200px — Tablet / Small Laptop
+   ============================================================ */
 @media (max-width: 1200px) {
-    /* Keep overflow hidden on parent layers - carousel uses transforms, not scroll */
+
+    /* --- Introduction --- */
+    .introduction {
+        padding-left: 40px;
+        padding-right: 40px;
+        padding-bottom: 40px;
+        height: auto;
+        min-height: 500px;
+    }
+
+    .introduction-photo img {
+        height: 100%;
+        border-bottom: none;
+    }
+
+    .introduction-slogan {
+        font-size: 2.75rem;
+    }
+
+    .introduction-description {
+        font-size: 1rem;
+    }
+
+    .community {
+        padding-top: 0px;
+        padding-bottom: 0px;
+    }
+
+    /* --- Community --- */
+    .community-count-container {
+        width: 95%;
+    }
+
+    /* --- Services & Events layout --- */
+    .services-and-events {
+        padding: 40px 0;
+    }
+
+    .services {
+        height: auto;
+        padding: 100px 30px 80px 30px;
+        position: relative;
+    }
+
+    .events, .pubs, .officers {
+        height: auto;
+        padding: 100px 0 80px 0;
+        position: relative;
+    }
+
+    .services-label,
+    .events-label,
+    .pubs-title,
+    .officers-title {
+        margin-top: 0;
+        font-size: 2.25rem;
+    }
+
+    /* --- Carousels --- */
     .events-container,
     .pubs-container {
         padding: 0;
@@ -1210,28 +1276,26 @@ button:disabled {
     }
 
     .pubs-container {
-        height: 500px;
-    }
-    
-    .carousel-btn {
-        display: none; /* Hide buttons on mobile, rely on swipe */
+        height: 480px;
     }
 
-    /* Carousel uses transform-based positioning for infinite looping */
+    .carousel-btn {
+        display: none;
+    }
+
     .events-carousel,
     .pubs-carousel {
         overflow: hidden;
-        touch-action: pan-y; /* Allow vertical scroll, capture horizontal */
+        touch-action: pan-y;
     }
 
-    /* Uniform card sizing for mobile */
     .carousel-card {
-        width: 260px;
+        width: 270px;
         height: auto;
         margin-inline: 10px;
     }
 
-    /* Reset card overlapping positional transforms on mobile */
+    /* Reset any desktop card-offset transforms */
     .carousel-card.card--2,
     .carousel-card.card--1,
     .carousel-card.card-0,
@@ -1242,7 +1306,7 @@ button:disabled {
 
     .event-card {
         height: auto;
-        padding: 15px;
+        padding: 14px;
     }
 
     .event-photo {
@@ -1250,21 +1314,21 @@ button:disabled {
     }
 
     .pubs-card {
-        width: 100%;
+        width: 270px;
         height: 420px;
-        margin-inline: 0;
+        margin-inline: 10px;
         display: flex;
         flex-direction: column;
     }
 
-    /* Disable hover effects on touch devices to prevent "sticky hover" */
+    /* Disable sticky hover on touch */
     .event-card:hover,
     .pubs-card:hover {
         transform: none;
         box-shadow: none;
     }
 
-    /* Truncate long text so cards don't need to stretch */
+    /* Clamp long text */
     .pubs-title-text {
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -1285,90 +1349,138 @@ button:disabled {
         height: 120px;
     }
 
-    /* Refined polygon scaling for Services, Events, Officers on mobile */
+    /* Carousel animation keyframes adjusted for card width */
+    @keyframes slideRight {
+        0%   { transform: translateX(-50%); }
+        100% { transform: translateX(calc(-50% - 290px)); }
+    }
+
+    @keyframes slideLeft {
+        0%   { transform: translateX(-50%); }
+        100% { transform: translateX(calc(-50% + 290px)); }
+    }
+
+    /* --- Polygon backgrounds (tablet scale) --- */
     .polygon1 {
         display: block;
-        height: 60px; /* Smaller peaks for mobile */
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 70px;
         clip-path: polygon(0 100%, 30% 0, 100% 100%);
+        margin: 0;
+        padding: 0;
     }
-    
+
     .polygon4, .polygon7 {
         display: block;
-        height: 60px; /* Smaller peaks for mobile */
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 70px;
         clip-path: polygon(100% 100%, 70% 0, 0 100%);
+        margin: 0;
+        padding: 0;
     }
 
     .polygon2, .polygon5 {
-        top: 60px; /* Start right below the top triangle */
-        height: auto; 
-        bottom: 60px; /* Leave room for bottom triangle */
+        position: absolute;
+        top: 69px;
+        left: 0;
+        width: 100%;
+        height: calc(100% - 138px);
         clip-path: none;
+        margin: 0;
+        padding: 0;
     }
 
     .polygon8 {
-        top: 60px;
-        height: auto; 
-        bottom: 0; /* No bottom triangle for officers section */
+        position: absolute;
+        top: 69px;
+        left: 0;
+        width: 100%;
+        height: calc(100% - 69px);
         clip-path: none;
+        margin: 0;
+        padding: 0;
     }
 
     .polygon3 {
         display: block;
-        height: 60px;
-        bottom: 0;
+        position: absolute;
+        bottom: 1;
+        left: 0;
+        width: 100%;
+        height: 70px;
         top: auto;
         clip-path: polygon(100% 0, 70% 100%, 0 0);
+        margin: 0;
+        padding: 0;
     }
 
     .polygon6 {
         display: block;
-        height: 60px;
+        position: absolute;
         bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 70px;
         top: auto;
-        clip-path: polygon(0 0, 30% 100%, 100% 0); 
+        clip-path: polygon(0 0, 30% 100%, 100% 0);
+        margin: 0;
+        padding: 0;
     }
-    
+
     .polygon1-filler {
         display: block;
-        height: 150px;
-        top: -60px;
+        height: 175px;
+        top: -70px;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
     }
 
-    .services {
-        height: auto;
-        padding: 100px 20px 80px 20px;
-        position: relative;
+    /* --- Officers --- */
+    .officer-photos {
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
     }
 
-    .events, .pubs, .officers {
-        height: auto;
-        padding: 100px 0 80px 0; 
-        position: relative;
+    .officer-card1,
+    .officer-card2,
+    .officer-card3 {
+        width: 280px;
+        padding: 10px;
     }
 
-    .services-label, .events-label, .pubs-title, .officers-title {
-        margin-top: 0;
+    .officer1-photo,
+    .officer3-photo {
+        width: 185px;
+        height: 185px;
+    }
+
+    .officer2-photo {
+        width: 210px;
+        height: 210px;
+    }
+
+    .filler {
+        height: 175px;
+        background-color: transparent;
+    }
+
+    .polygon1-filler {
+        height: 250%;
     }
 }
 
+/* ============================================================
+   768px — Large Phone / Small Tablet
+   ============================================================ */
 @media (max-width: 768px) {
-    .services-and-events {
-        padding: 40px 0; /* Remove side padding */
-    }
-    
-    .services {
-        padding: 40px 20px;
-    }
 
-    .carousel-card {
-        width: 260px;
-    }
-    
-    .services-label,
-    .events-label {
-        font-size: 2rem;
-    }
-    
+    /* --- Introduction --- */
     .introduction {
         padding-left: 20px;
         padding-right: 20px;
@@ -1377,35 +1489,38 @@ button:disabled {
     }
 
     .introduction-photo img {
-        height: 100%; /* Stretch to match content height instead of fixed 620px */
-        border-bottom: none; /* Not visible on desktop, so remove on mobile too */
+        height: 100%;
+        border-bottom: none;
     }
-    
+
     .introduction-slogan {
-        font-size: 1.9rem;
+        font-size: 2rem;
     }
 
     .introduction-description {
-        font-size: 0.75rem;
+        font-size: 0.85rem;
     }
 
+    /* --- Community --- */
     .community {
         height: 615px;
         width: 90%;
+        padding-top: 0px;
+        padding-bottom: 0px;
     }
 
     .community-label {
-        font-size: 1.9rem;
+        font-size: 2rem;
         margin-bottom: 20px;
     }
 
     .community-description {
-        font-size: 0.75rem;
+        font-size: 0.8rem;
         margin-bottom: 20px;
     }
 
     .button-join-as-member,
-    .button-join-as-officer{
+    .button-join-as-officer {
         width: 40%;
         height: 75%;
         font-size: 10px;
@@ -1416,16 +1531,323 @@ button:disabled {
     .follower-count {
         font-size: 1.25rem;
         z-index: 3;
-        position: relative; /* Keep text above the shape */
+        position: relative;
     }
 
     .polygon-green,
     .polygon-orange,
     .polygon-yellow {
-        width: 150px; /* Slightly narrower on tablet-sized displays */
+        width: 140px;
+    }
+
+    /* --- Services & Events layout --- */
+    .services-and-events {
+        padding: 40px 0;
+    }
+
+    .services {
+        height: auto;
+        padding: 80px 20px 70px 20px;
+        position: relative;
+        margin-top: 10px;
+    }
+
+    .events, .pubs, .officers {
+        height: auto;
+        padding: 80px 0 70px 0;
+        position: relative;
+    }
+
+    .services-label,
+    .events-label,
+    .pubs-title,
+    .officers-title {
+        font-size: 1.9rem;
+        margin-top: 0;
+        margin-bottom: 15px;
+    }
+
+    .services-description {
+        font-size: 0.85rem;
+        line-height: 1.5;
+        margin-bottom: 20px;
+    }
+
+    /* --- Carousels --- */
+    .events-container {
+        height: 300px;
+        overflow: hidden;
+        justify-content: center;
+        align-items: center;
+        max-width: 100%;
+    }
+
+    .pubs-container {
+        height: 420px;
+        overflow: hidden;
+        justify-content: center;
+        align-items: center;
+        max-width: 100%;
+    }
+
+    .carousel-btn {
+        display: none;
+    }
+
+    .events-carousel,
+    .pubs-carousel {
+        overflow: hidden;
+        touch-action: pan-y;
+    }
+
+    .carousel-card {
+        width: 260px;
+        height: auto;
+        margin-inline: 120px;
+    }
+
+    .carousel-card.card--2,
+    .carousel-card.card--1,
+    .carousel-card.card-0,
+    .carousel-card.card-1,
+    .carousel-card.card-2 {
+        transform: none !important;
+    }
+
+    .event-card {
+        height: auto;
+        padding: 12px;
+    }
+
+    .event-photo {
+        height: 140px;
+    }
+
+    .pubs-card {
+        width: 260px;
+        height: 390px;
+        margin-inline: 10px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .event-card:hover,
+    .pubs-card:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .pubs-title-text {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .pubs-description {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .pubs-photo {
+        height: 110px;
+    }
+
+    .event-title,
+    .pubs-title-text {
+        font-size: 1rem;
+    }
+
+    .event-date,
+    .pubs-postedby,
+    .pubs-date,
+    .pubs-description {
+        font-size: 0.75rem;
+    }
+
+    /* --- Buttons --- */
+    .button-aboutus,
+    .button-services,
+    .button-events,
+    .button-pubs,
+    .button-officers {
+        padding: 10px 22px;
+        font-size: 0.95rem;
+    }
+
+    .button-services {
+        margin-top: 15px;
+        margin-bottom: 10px;
+    }
+
+    .button-events {
+        margin-top: 10px;
+        margin-bottom: 10px;
+    }
+
+    .button-pubs {
+        margin-top: 5px;
+    }
+
+    /* --- Polygon backgrounds (768px scale) --- */
+    .polygon1 {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 65px;
+        clip-path: polygon(0 100%, 30% 0, 100% 100%);
+        margin: 0;
+        padding: 0;
+    }
+
+    .polygon4, .polygon7 {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 65px;
+        clip-path: polygon(100% 100%, 70% 0, 0 100%);
+        margin: 0;
+        padding: 0;
+    }
+
+    .polygon2, .polygon5 {
+        position: absolute;
+        top: 64px;
+        left: 0;
+        width: 100%;
+        height: calc(100% - 128px);
+        clip-path: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .polygon8 {
+        position: absolute;
+        top: 64px;
+        left: 0;
+        width: 100%;
+        height: calc(100% - 64px);
+        clip-path: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .polygon3 {
+        display: block;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 65px;
+        top: auto;
+        clip-path: polygon(100% 0, 70% 100%, 0 0);
+        margin: 0;
+        padding: 0;
+    }
+
+    .polygon6 {
+        display: block;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 65px;
+        top: auto;
+        clip-path: polygon(0 0, 30% 100%, 100% 0);
+        margin: 0;
+        padding: 0;
+    }
+
+    .polygon1-filler {
+        display: block;
+        height: 175px;
+        top: -65px;
+        background-size: cover;
+        background-position: center;
+    }
+
+    /* --- Filler between sections --- */
+    .filler {
+        height: 175px;
+        margin-top: -50px;
+    }
+
+    /* --- Pubs section --- */
+    .pubs {
+        height: auto;
+        margin-top: 10px;
+        padding-top: 80px;
+        padding-bottom: 70px;
+    }
+
+    /* --- Officers --- */
+    .officers {
+        margin-top: 0;
+    }
+
+    .officers-title {
+        font-size: 1.9rem;
+        margin-bottom: 15px;
+    }
+
+    .officer-photos {
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .officer-card1,
+    .officer-card2,
+    .officer-card3 {
+        width: 260px;
+        padding: 8px;
+        margin-bottom: 10px;
+    }
+
+    .officer1-photo,
+    .officer3-photo {
+        width: 175px;
+        height: 175px;
+    }
+
+    .officer2-photo {
+        width: 200px;
+        height: 200px;
+    }
+
+    .officer1-name,
+    .officer2-name,
+    .officer3-name {
+        font-size: 1rem;
+    }
+
+    .officer1-position,
+    .officer2-position,
+    .officer3-position {
+        font-size: 0.8rem;
+    }
+
+    .filler {
+        height: 175px;
+        background-color: transparent;
+    }
+
+    .polygon1-filler {
+        height: 250%;
     }
 }
 
+/* ============================================================
+   480px — Mobile  (DO NOT MODIFY)
+   ============================================================ */
 @media (max-width: 480px) {
     .page {
         margin-top: 60px;
