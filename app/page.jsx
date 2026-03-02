@@ -249,8 +249,8 @@ function Home(){
                         <p className="community-description">We believe in the power of collaboration and shared growth. Join a community where everyone learns, teaches, and thrives together.</p>
                     </div>
                     <div className="button-community">
-                        <button className="button-join-as-member">Join As Member</button>
-                        <button className="button-join-as-officer">Join As Officer</button>
+                        <a href=" https://bit.ly/DSSMembershipForm" target="_blank"><button className="button-join-as-member">Join As Member</button></a>
+                        <a href="https://bit.ly/DSSOfficerApplication" target="_blank"><button className="button-join-as-officer">Join As Officer</button></a>
                     </div>
                     <div className="community-count-container">
                         <div className="total-members">
