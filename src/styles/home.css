@@ -251,7 +251,6 @@
     padding: 12px 25px;
     border: none;
     border-radius: 8px;
-    font-size: 1rem;
     cursor: pointer;
     color: #133020;
     font-weight: bold;
@@ -1309,7 +1308,7 @@ button:disabled {
     .polygon8 {
         top: 60px;
         height: auto; 
-        bottom: 0; /* No bottom triangle for officers sectizon */
+        bottom: 0; /* No bottom triangle for officers section */
         clip-path: none;
     }
 
@@ -1374,6 +1373,7 @@ button:disabled {
         padding-left: 20px;
         padding-right: 20px;
         padding-bottom: 40px;
+        height: 525px;
     }
 
     .introduction-photo img {
@@ -1382,11 +1382,33 @@ button:disabled {
     }
     
     .introduction-slogan {
-        font-size: 2.5rem;
+        font-size: 1.9rem;
     }
 
     .introduction-description {
-        font-size: 1rem;
+        font-size: 0.75rem;
+    }
+
+    .community {
+        height: 615px;
+        width: 90%;
+    }
+
+    .community-label {
+        font-size: 1.9rem;
+        margin-bottom: 20px;
+    }
+
+    .community-description {
+        font-size: 0.75rem;
+        margin-bottom: 20px;
+    }
+
+    .button-join-as-member,
+    .button-join-as-officer{
+        width: 40%;
+        height: 75%;
+        font-size: 10px;
     }
 
     .total-member-count,
@@ -1405,29 +1427,257 @@ button:disabled {
 }
 
 @media (max-width: 480px) {
+    .page {
+        margin-top: 60px;
+    }
+
+    .introduction {
+        margin-bottom: -20px;
+    }
+
+    .introduction-slogan {
+        font-size: 1.9rem;
+    }
+
+    .introduction-description {
+        font-size: 0.75rem;
+    }
+
+    .community {
+        height: 575px;
+        width: 90%;
+    }
+
+    .community-label {
+        font-size: 1.75rem;
+        margin-bottom: 20px;
+    }
+
+    .community-description {
+        font-size: 0.85rem;
+        margin-bottom: 10px;
+    }
+
+    .button-join-as-member,
+    .button-join-as-officer{
+        width: 150px;
+        height: 40px;
+        font-size: 14px;
+        padding: 10px;
+    }
+
+    /* Make community container narrower */
     .community-count-container {
-        width: 95%;
+        width: 100%;
+        margin-top: 30px;
+    }
+
+    .total-members,
+    .active-members,
+    .followers {
+        padding: 15px;
+        min-height: 80px;
+    }
+
+    .group-icon,
+    .person-icon,
+    .cellphone-icon {
+        width: 32px;
+        margin-right: 15px;
     }
     
     .total-member-count,
     .active-member-count,
     .follower-count {
-        font-size: 1.15rem; /* Slightly smaller for mobile */
+        font-size: 1rem;
         z-index: 3;
-        position: relative; /* Ensure text sits above the background shape */
+        position: relative;
     }
 
     /* Shrink and shift the community decorative polygons on mobile */
     .polygon-green,
     .polygon-orange,
     .polygon-yellow {
-        width: 120px;
+        width: 100px;
         clip-path: polygon(
             35% 0%,
             100% 0%,
             100% 100%,
             35% 100%,
-            50% 50%
+            45% 50%
         );
+    }
+
+    /* Reduce gap between services and community */
+    .services {
+        margin-top: 30px;
+        height: 400px;
+        margin-bottom: 0;
+    }
+
+    .services-label {
+        font-size: 1.75rem;
+        margin-bottom: 20px;
+    }
+
+    /* Smaller font for services description on mobile */
+    .services-description {
+        font-size: 0.8rem;
+        line-height: 1.5;
+        margin-bottom: 25px;
+    }
+
+    /* Reduce gap between services button and cards */
+    .button-services {
+        margin-top: 15px;
+        margin-bottom: 10px;
+    }
+
+    /* Fix filler connection between sections */
+    .filler {
+        height: 100px;
+        margin-top: -50px;
+    }
+
+    .polygon1-filler {
+        height: 300px;
+        top: -30px;
+        background-size: cover;
+        background-position: center;
+    }
+
+    .events {
+        padding-top: 80px;
+    }
+
+    .events-label {
+        font-size: 1.75rem;
+        margin-bottom: 20px;
+    }
+
+    .button-events {
+        margin-top: 10px;
+        margin-bottom: 10px;
+    }
+
+    /* Adjust events container height and spacing */
+    .events-container {
+        height: 275px;
+        margin-bottom: 20px;
+    }
+
+    /* Reduce gap between pubs button and cards */
+    .pubs {
+        height: 600px;
+        margin-top: 0px;
+        padding-top: 0px;
+        padding-bottom: 0px;
+        
+    }
+
+    .pubs-title {
+        font-size: 1.75rem;
+        margin-bottom: 20px;
+    }
+
+    .pubs-container {
+        height: 380px;
+        margin-bottom: 0px;
+    }
+
+    .button-pubs {
+        margin-top: 0px;
+    }
+
+    /* Make cards slightly smaller on mobile */
+    .carousel-card {
+        width: 300px;
+        margin-inline: 50px;
+    }
+
+    .event-card {
+        padding: 12px;
+    }
+
+    .event-photo {
+        height: 180px;
+    }
+
+    .pubs-card {
+        height: 350px;
+        padding: 15px;
+    }
+
+    .pubs-photo {
+        height: 100px;
+    }
+
+    .event-title,
+    .pubs-title-text {
+        font-size: 1rem;
+    }
+
+    .event-date,
+    .pubs-postedby,
+    .pubs-date,
+    .pubs-description {
+        font-size: 0.75rem;
+    }
+
+    /* Adjust officers section */
+    .officers {
+        margin-top: -70px;
+    }
+
+    .officers-title {
+        font-size: 1.75rem;
+        margin-bottom: 20px;
+    }
+
+    .officer-card1,
+    .officer-card2,
+    .officer-card3 {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 10px;
+    }
+
+    .officer1-photo,
+    .officer3-photo {
+        width: 225px;
+        height: 225px;
+    }
+    
+    .officer2-photo {
+        width: 225px;
+        height: 225px;
+    }
+
+    .officer1-name,
+    .officer2-name,
+    .officer3-name {
+        font-size: 1rem;
+    }
+
+    .officer1-position,
+    .officer2-position,
+    .officer3-position {
+        font-size: 0.75rem;
+    }
+
+    /* Adjust button sizes */
+    .button-aboutus,
+    .button-services,
+    .button-events,
+    .button-pubs,
+    .button-officers {
+        padding: 10px 24px;
+        font-size: 1rem;
+    }
+
+    /* Adjust community buttons */
+    .button-community {
+        margin-top: 20px;
+        gap: 15px;
     }
 }
