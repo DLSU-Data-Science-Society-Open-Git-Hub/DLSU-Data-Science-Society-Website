@@ -213,8 +213,8 @@
 @media (max-width: 1024px) {
     .container-events {
         grid-template-columns: repeat(2, 300px);
-        gap: 5px;
-        row-gap: 25px;
+        gap: 40px;
+        row-gap: 40px;
     }
 }
 
@@ -328,8 +328,8 @@
 @media (max-width: 1024px) {
     .container-publications {
         grid-template-columns: repeat(2, 300px);
-        gap: 5px;
-        row-gap: 25px;
+        gap: 40px;
+        row-gap: 40px;
     }
 }
 

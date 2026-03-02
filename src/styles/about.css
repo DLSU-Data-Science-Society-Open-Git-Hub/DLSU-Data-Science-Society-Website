@@ -271,3 +271,219 @@
     background-color: #F0BE49;
     z-index: -1;
 }
+
+/* Responsive About Page Styles */
+@media (max-width: 1200px) {
+    .about-description {
+        width: 80%;
+    }
+
+    .mission-and-vision-container {
+        gap: 40px;
+    }
+
+    .mission,
+    .vision {
+        width: 40%;
+    }
+
+    .CCS-description,
+    .ALTDSI-description {
+        width: 60%;
+    }
+}
+
+@media (max-width: 900px) {
+    .about-title {
+        font-size: 2.2rem;
+        margin-bottom: 30px;
+    }
+
+    .about-description {
+        width: 90%;
+        font-size: 1.1rem;
+    }
+
+    .about-image-background {
+        height: auto;
+        min-height: 300px;
+        margin-top: 50px;
+        margin-bottom: 50px;
+    }
+
+    .aboutus-image {
+        padding: 30px 20px;
+    }
+
+    .mission-and-vision-container {
+        flex-direction: column;
+        height: auto;
+        gap: 40px;
+        margin-bottom: 50px;
+        align-items: center;
+    }
+
+    .mission,
+    .vision {
+        width: 90%;
+        height: auto;
+        padding-bottom: 30px;
+    }
+
+    .mission-title,
+    .vision-title {
+        font-size: 2rem;
+        margin-top: 25px;
+        margin-bottom: 25px;
+    }
+
+    .CCS {
+        height: auto;
+        padding: 140px 20px 140px 20px; /* Room for both top and bottom polygon angles */
+    }
+
+    .ALTDSI {
+        height: auto;
+        padding: 140px 20px 80px 20px; 
+    }
+
+    .CCS-image-description-container,
+    .ALTDSI-image-description-container {
+        flex-direction: column;
+        gap: 30px;
+        margin-top: 20px;
+    }
+
+    .CCS-logo {
+        width: 180px;
+        height: 180px;
+    }
+
+    .ALTDSI-logo {
+        width: 250px;
+        height: auto;
+    }
+
+    .CCS-description,
+    .ALTDSI-description {
+        width: 90%;
+        font-size: 1.1rem;
+    }
+
+    .affiliations-title {
+        font-size: 2.2rem;
+        text-align: center;
+        position: relative;
+        z-index: 2; /* Ensure text sits above any background shapes */
+    }
+
+    /* Adjust background polygons for mobile */
+    .polygon1, .polygon3, .polygon4 {
+        height: 180px; /* Restore full angles */
+    }
+
+    /* Restore ALTDSI overflow so its top angle isn't clipped and can overlap the filler */
+    .ALTDSI {
+        overflow: visible;
+    }
+
+    .polygon2 {
+        top: 107px; 
+        bottom: 108px; /* Use robust bottom pinning instead of calc height */
+        height: auto; 
+    }
+
+    /* Restore the bottom-angled green polygon */
+    .polygon3 {
+        display: block;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        width: 100%; /* Prevent horizontal overflow */
+        z-index: -1; /* Keep it behind text */
+        clip-path: polygon(100% 40%, 70% 100%, 0 40%, 0 40%); /* Desktop shape, fitting container */
+    }
+
+    /* Move polygon4 (yellow angle) up so it overlaps the bottom of the black filler */
+    .polygon4 {
+        top: -60px; 
+    }
+
+    .polygon5 {
+        top: 47px; /* Must meet bottom of shifted polygon4 */
+        bottom: 0;
+        height: auto; /* Use bottom pinning instead of calc height */
+    }
+
+    /* Restore the spacer */
+    .filler {
+        height: 120px; 
+    }
+
+    /* Restore the black gradient */
+    .polygon1-filler {
+        top: -200px; /* Pull it much higher to cover the transparent sides of the green V-shape */
+        height: 600px; /* Reach far safely behind ALTDSI */
+        display: block; 
+    }
+}
+
+@media (max-width: 768px) {
+    .container-about {
+        margin-top: 80px;
+    }
+
+    .about-title {
+        font-size: 2rem;
+        margin-bottom: 20px;
+    }
+
+    .mission-body,
+    .vision-body {
+        font-size: 1rem;
+        width: 90%;
+    }
+
+    .CCS-logo {
+        width: 150px;
+        height: 150px;
+    }
+
+    .ALTDSI-logo {
+        width: 200px;
+    }
+
+    .CCS-description,
+    .ALTDSI-description {
+        width: 100%;
+        font-size: 1rem;
+    }
+
+    .affiliations-title {
+        font-size: 1.8rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .container-about {
+        margin-top: 60px;
+    }
+
+    .about-title {
+        font-size: 1.8rem;
+    }
+
+    .mission-title,
+    .vision-title {
+        font-size: 1.6rem;
+    }
+
+    .CCS, .ALTDSI {
+        /* Keep the top padding large to clear polygon, reduce side padding */
+        padding: 120px 10px 40px 10px;
+    }
+    
+    .affiliations-title {
+        font-size: 1.5rem;
+    }
+}

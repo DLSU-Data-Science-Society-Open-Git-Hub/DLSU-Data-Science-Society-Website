@@ -9,6 +9,7 @@ function Navbar(){
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
     const [userRole, setUserRole] = useState(null);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const pathname = usePathname();
     const router = useRouter();
 
@@ -20,6 +21,9 @@ function Navbar(){
 
     const isActive = (path) => pathname === path;
 
+    const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
+    const closeMobileMenu = () => setIsMobileMenuOpen(false);
+
     // Check login status on mount and when pathname changes
     useEffect(() => {
         checkAuthStatus();
@@ -30,7 +34,7 @@ function Navbar(){
         return () => {
             window.removeEventListener('loginStateChanged', checkAuthStatus);
         };
-    }, [pathname]); // ✅ Add pathname to dependencies
+    }, [pathname]);
 
     const checkAuthStatus = async () => {
         try {
@@ -75,6 +79,7 @@ function Navbar(){
             window.dispatchEvent(new Event('loginStateChanged'));
             
             router.push("/");
+            closeMobileMenu();
         } catch (error) {
             console.error('Logout failed:', error);
         }
@@ -86,29 +91,39 @@ function Navbar(){
 
     const handleAdminClick = () => {
         router.push("/admin");
+        closeMobileMenu();
     };
 
     return (
         <>
             <div className="navbar">
                 <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769156563/DSS_Logo_mpuujv.png" alt="DSS Logo"></img>
-                <div className="navbar-buttons">
-                    <a href="/" className={`navbar-link ${isActive("/") ? "active" : ""}`}><button className="home-button">Home</button></a>
-                    <a href="/about" className={`navbar-link ${isActive("/about") ? "active" : ""}`}><button className="about-button">About</button></a>
-                    <a href="/services" className={`navbar-link ${isActive("/services") ? "active" : ""}`}><button className="services-button">Services</button></a>
-                    <a href="/our-work" className={`navbar-link ${isActive("/our-work") ? "active" : ""}`}><button className="our-work-button">Our Work</button></a>
-                    <a href="/officers" className={`navbar-link ${isActive("/officers") ? "active" : ""}`}><button className="offciers-button">Officers</button></a>
-                    <a href="/contact-us" className={`navbar-link ${isActive("/contact-us") ? "active" : ""}`}><button className="contact-us-button">Contact Us</button></a>
+                
+                <div className={`navbar-menu ${isMobileMenuOpen ? "open" : ""}`}>
+                    <div className="navbar-buttons">
+                        <a href="/" className={`navbar-link ${isActive("/") ? "active" : ""}`} onClick={closeMobileMenu}><button className="home-button">Home</button></a>
+                        <a href="/about" className={`navbar-link ${isActive("/about") ? "active" : ""}`} onClick={closeMobileMenu}><button className="about-button">About</button></a>
+                        <a href="/services" className={`navbar-link ${isActive("/services") ? "active" : ""}`} onClick={closeMobileMenu}><button className="services-button">Services</button></a>
+                        <a href="/our-work" className={`navbar-link ${isActive("/our-work") ? "active" : ""}`} onClick={closeMobileMenu}><button className="our-work-button">Our Work</button></a>
+                        <a href="/officers" className={`navbar-link ${isActive("/officers") ? "active" : ""}`} onClick={closeMobileMenu}><button className="offciers-button">Officers</button></a>
+                        <a href="/contact-us" className={`navbar-link ${isActive("/contact-us") ? "active" : ""}`} onClick={closeMobileMenu}><button className="contact-us-button">Contact Us</button></a>
+                    </div>
+                    <div className="auth-buttons">
+                        {isLoggedIn ? (
+                            <>
+                                <button className="admin-button" onClick={handleAdminClick}>Admin Page</button>
+                                <button className="logout-button" onClick={confirmLogout}>Logout</button>
+                            </>
+                        ) : (
+                            <button className="officer-login" onClick={() => { officerLogin(); closeMobileMenu(); }}>Admin Login</button>
+                        )}
+                    </div>
                 </div>
-                <div className="auth-buttons">
-                    {isLoggedIn ? (
-                        <>
-                            <button className="admin-button" onClick={handleAdminClick}>Admin Page</button>
-                            <button className="logout-button" onClick={confirmLogout}>Logout</button>
-                        </>
-                    ) : (
-                        <button className="officer-login" onClick={() => officerLogin()}>Admin Login</button>
-                    )}
+
+                <div className={`hamburger ${isMobileMenuOpen ? "open" : ""}`} onClick={toggleMobileMenu}>
+                    <span className="bar"></span>
+                    <span className="bar"></span>
+                    <span className="bar"></span>
                 </div>
             </div>
 
