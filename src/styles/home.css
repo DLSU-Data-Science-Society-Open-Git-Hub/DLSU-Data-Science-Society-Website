@@ -1446,7 +1446,7 @@ button:disabled {
     .community {
         height: 575px;
         width: 90%;
-        padding-top: 180px;
+        padding-top: 160px;
     }
 
     .community-label {
@@ -1542,6 +1542,44 @@ button:disabled {
         margin-bottom: 10px;
     }
 
+    .polygon4 {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 70px;
+        background-color: #F0BE49;
+        clip-path: polygon(100% 100%, 70% 0, 0 100%);
+        z-index: -1;
+        margin: 0;
+        padding: 0;
+    }
+
+    .polygon5 {
+        position: absolute;
+        top: 69px; /* Changed from 70px to 69px to eliminate gap */
+        left: 0;
+        width: 100%;
+        height: calc(100% - 138px); /* Account for top and bottom polygons */
+        background-color: #F0BE49;
+        z-index: -1;
+        margin: 0;
+        padding: 0;
+    }
+
+    .polygon6 {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 70px;
+        background-color: #F0BE49;
+        clip-path: polygon(0 0, 30% 100%, 100% 0);
+        z-index: -1;
+        margin: 0;
+        padding: 0;
+    }
+
     /* Fix filler connection between sections */
     .filler {
         height: 175px;
@@ -1573,6 +1611,44 @@ button:disabled {
     .events-container {
         height: 275px;
         margin-bottom: 20px;
+    }
+
+    .polygon4 {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 70px;
+        background-color: #F0BE49;
+        clip-path: polygon(100% 100%, 70% 0, 0 100%);
+        z-index: -1;
+        margin: 0;
+        padding: 0;
+    }
+
+    .polygon5 {
+        position: absolute;
+        top: 69px; /* Changed from 70px to 69px to eliminate gap */
+        left: 0;
+        width: 100%;
+        height: calc(100% - 138px); /* Account for top and bottom polygons */
+        background-color: #F0BE49;
+        z-index: -1;
+        margin: 0;
+        padding: 0;
+    }
+
+    .polygon6 {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 70px;
+        background-color: #F0BE49;
+        clip-path: polygon(0 0, 30% 100%, 100% 0);
+        z-index: -1;
+        margin: 0;
+        padding: 0;
     }
 
     /* Reduce gap between pubs button and cards */
