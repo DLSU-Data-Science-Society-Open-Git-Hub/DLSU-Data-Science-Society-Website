@@ -1446,7 +1446,7 @@ button:disabled {
     .community {
         height: 575px;
         width: 90%;
-        padding-top: 200px;
+        padding-top: 180px;
     }
 
     .community-label {
@@ -1509,6 +1509,10 @@ button:disabled {
         );
     }
 
+    .cube {
+        display: none;
+    }
+
     /* Reduce gap between services and community */
     .services-and-events {
         padding-top: 10px;
@@ -1540,7 +1544,7 @@ button:disabled {
 
     /* Fix filler connection between sections */
     .filler {
-        height: 100px;
+        height: 175px;
         margin-top: -50px;
     }
 
