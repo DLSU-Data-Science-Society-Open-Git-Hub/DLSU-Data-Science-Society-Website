@@ -1601,7 +1601,7 @@ button:disabled {
     }
 
     .carousel-card {
-        width: 260px;
+        width: 280px;
         height: auto;
         margin-inline: 120px;
     }
@@ -2105,7 +2105,7 @@ button:disabled {
 
     /* Make cards slightly smaller on mobile */
     .carousel-card {
-        width: 300px;
+        width: 280px;
         margin-inline: 50px;
     }
 
