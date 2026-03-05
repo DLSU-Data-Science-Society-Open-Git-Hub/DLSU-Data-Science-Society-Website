@@ -361,7 +361,7 @@ function UpdateUser(){
                             )}
                             
                             <div className="form-group">
-                                <label htmlFor="fullName" className="form-label">Full Name <span className="required">*</span></label>
+                                <label htmlFor="fullName" className="form-label">Full Name (max 50 Characters)<span className="required">*</span></label>
                                 <input
                                     type="text"
                                     id="fullName"
@@ -372,6 +372,7 @@ function UpdateUser(){
                                     placeholder="Enter full name"
                                     required
                                     disabled={loading || uploadingImage}
+                                    maxLength="50"
                                 />
                             </div>
 

@@ -39,11 +39,11 @@ const userSchema = new mongoose.Schema({
     },
     image: {
         type: String,
-        required: false
+        required: true
     },
     cloudinary_id: {
         type: String,       // Cloudinary public ID for deletion
-        required: false
+        required: true
     },
 }, {timestamps: true});
 

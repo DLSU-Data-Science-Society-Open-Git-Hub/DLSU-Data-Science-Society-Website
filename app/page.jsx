@@ -324,7 +324,6 @@ function Home(){
                                                             alt={event.title} 
                                                             className="event-photo"
                                                             onError={(e) => {
-                                                                e.target.src = "/default-event.jpg";
                                                                 e.target.onerror = null;
                                                             }}
                                                         />
@@ -352,7 +351,6 @@ function Home(){
                                                                 alt={event.title} 
                                                                 className="event-photo"
                                                                 onError={(e) => {
-                                                                    e.target.src = "/default-event.jpg";
                                                                     e.target.onerror = null;
                                                                 }}
                                                             />
@@ -432,7 +430,6 @@ function Home(){
                                                         alt={pub.title} 
                                                         className="pubs-photo"
                                                         onError={(e) => {
-                                                            e.target.src = "/default-pub.jpg";
                                                             e.target.onerror = null;
                                                         }}
                                                     />
@@ -473,7 +470,6 @@ function Home(){
                                                             alt={pub.title} 
                                                             className="pubs-photo"
                                                             onError={(e) => {
-                                                                e.target.src = "/default-pub.jpg";
                                                                 e.target.onerror = null;
                                                             }}
                                                         />

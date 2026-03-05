@@ -307,7 +307,7 @@ function UpdatePubs() {
                             </div>
 
                             <div className="form-group">
-                                <label htmlFor="postedBy" className="form-label">Posted By</label>
+                                <label htmlFor="postedBy" className="form-label">Posted By (max 50 Characters)</label>
                                 <input
                                     type="text"
                                     id="postedBy"
@@ -318,11 +318,12 @@ function UpdatePubs() {
                                     placeholder="Enter author or publisher name"
                                     required
                                     disabled={loading}
+                                    maxLength="50"
                                 />
                             </div>
 
                             <div className="form-group">
-                                <label htmlFor="title" className="form-label">Title</label>
+                                <label htmlFor="title" className="form-label">Title (max 30 Characters)</label>
                                 <input
                                     type="text"
                                     id="title"
@@ -333,6 +334,7 @@ function UpdatePubs() {
                                     placeholder="Enter publication title"
                                     required
                                     disabled={loading}
+                                    maxLength="30"
                                 />
                             </div>
 
@@ -351,7 +353,7 @@ function UpdatePubs() {
                             </div>
 
                             <div className="form-group">
-                                <label htmlFor="description" className="form-label">Description</label>
+                                <label htmlFor="description" className="form-label">Description (max 250 Characters)</label>
                                 <textarea
                                     id="description"
                                     name="description"
@@ -362,6 +364,7 @@ function UpdatePubs() {
                                     rows="5"
                                     required
                                     disabled={loading}
+                                    maxLength="250"
                                 />
                             </div>
 

@@ -260,7 +260,7 @@ function AddPubs() {
 
                     <div className="form-group">
                         <label htmlFor="postedBy" className="form-label">
-                            Posted By
+                            Posted By (max 50 Characters)
                         </label>
                         <input
                             type="text"
@@ -271,12 +271,13 @@ function AddPubs() {
                             className="form-input"
                             required
                             disabled={loading}
+                            maxLength="50"
                         />
                     </div>
 
                     <div className="form-group">
                         <label htmlFor="title" className="form-label">
-                            Title
+                            Title (max 30 Characters)
                         </label>
                         <input
                             type="text"
@@ -287,6 +288,7 @@ function AddPubs() {
                             className="form-input"
                             required
                             disabled={loading}
+                            maxLength="30"
                         />
                     </div>
 
@@ -307,7 +309,7 @@ function AddPubs() {
 
                     <div className="form-group">
                         <label htmlFor="description" className="form-label">
-                            Description
+                            Description (max 250 Characters)
                         </label>
                         <textarea
                             id="description"
@@ -318,6 +320,7 @@ function AddPubs() {
                             rows="5"
                             required
                             disabled={loading}
+                            maxLength="250"
                         />
                     </div>
 

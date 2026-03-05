@@ -189,7 +189,7 @@ function AddEvents() {
 
                     <div className="form-group">
                         <label htmlFor="title" className="form-label">
-                            Event Title
+                            Event Title (max 30 Characters)
                         </label>
                         <input
                             type="text"
@@ -201,6 +201,7 @@ function AddEvents() {
                             placeholder="Enter event title"
                             required
                             disabled={loading}
+                            maxLength="30"
                         />
                     </div>
 
@@ -241,7 +242,7 @@ function AddEvents() {
 
                     <div className="form-group">
                         <label htmlFor="description" className="form-label">
-                            Description
+                            Description (max 250 Characters)
                         </label>
                         <textarea
                             id="description"
@@ -253,6 +254,7 @@ function AddEvents() {
                             rows="5"
                             required
                             disabled={loading}
+                            maxLength="250"
                         />
                     </div>
 
