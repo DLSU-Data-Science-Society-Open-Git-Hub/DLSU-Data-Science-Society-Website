@@ -275,6 +275,8 @@ function Home(){
                 </div>
 
                 <div className="services-and-events">
+                    <div className="polygon0-33"></div>
+                    <div className="polygon0-66"></div>
                     <div className="services">
                         <h1 className="services-label">Services</h1>
                         <p className="services-description">We offer comprehensive data services to help you turn raw information into actionable insights. Our team specializes in data analysis and visualization, transforming complex datasets into clear, meaningful stories. Partner with us to make smarter, data-driven decisions.</p>
@@ -283,10 +285,14 @@ function Home(){
                         <div className="polygon2"></div>
                         <div className="polygon3"></div>
                     </div>
+                    <div className="polygon3-20"></div>
+                    <div className="polygon3-40"></div>
                     <div className="filler">
                         <div className="polygon1-filler"></div>
                         <div className="polygon2-filler"></div>
                     </div>
+                    <div className="polygon3-60"></div>
+                    <div className="polygon3-80"></div>
                     <div className="events">
                         <h1 className="events-label">Events</h1>
                         <div className="events-container">
@@ -381,6 +387,8 @@ function Home(){
                         <div className="polygon5"></div>
                         <div className="polygon6"></div>
                     </div>
+                    <div className="polygon6-20"></div>
+                    <div className="polygon6-40"></div>
                 </div>
 
                 <div className="pubs">
@@ -425,25 +433,27 @@ function Home(){
                                                 className="carousel-card"
                                             >
                                                 <div className="pubs-card">
-                                                    <img 
-                                                        src={pub.image} 
-                                                        alt={pub.title} 
-                                                        className="pubs-photo"
-                                                        onError={(e) => {
-                                                            e.target.onerror = null;
-                                                        }}
-                                                    />
-                                                    <p className="pubs-title-text">{pub.title}</p>
-                                                    <br />
-                                                    <p className="pubs-postedby">{pub.postedBy}</p>
-                                                    <br />
-                                                    <p className="pubs-date">{formatDate(pub.postedAt)}</p>
-                                                    <br />
-                                                    <p className="pubs-description">
-                                                        {pub.description.length > 100 
-                                                            ? `${pub.description.substring(0, 100)}...` 
-                                                            : pub.description}
-                                                    </p>
+                                                    <div className="pub-details-container">
+                                                        <img 
+                                                            src={pub.image} 
+                                                            alt={pub.title} 
+                                                            className="pubs-photo"
+                                                            onError={(e) => {
+                                                                e.target.onerror = null;
+                                                            }}
+                                                        />
+                                                        <p className="pubs-title-text">{pub.title}</p>
+                                                        <br />
+                                                        <p className="pubs-postedby">Posted By: {pub.postedBy}</p>
+                                                        <br />
+                                                        <p className="pubs-date">{formatDate(pub.postedAt)}</p>
+                                                        <br />
+                                                        <p className="pubs-description">
+                                                            {pub.description.length > 200 
+                                                                ? `${pub.description.substring(0, 200)}...` 
+                                                                : pub.description}
+                                                        </p>
+                                                    </div>
                                                     <div className="pubs-button-place">
                                                         <a href={pub.link} target="_blank" rel="noopener noreferrer">
                                                             <button className="pubs-button">Read More</button>
@@ -473,17 +483,19 @@ function Home(){
                                                                 e.target.onerror = null;
                                                             }}
                                                         />
-                                                        <p className="pubs-title-text">{pub.title}</p>
-                                                        <br />
-                                                        <p className="pubs-postedby">{pub.postedBy}</p>
-                                                        <br />
-                                                        <p className="pubs-date">{formatDate(pub.postedAt)}</p>
-                                                        <br />
-                                                        <p className="pubs-description">
-                                                            {pub.description.length > 100 
-                                                                ? `${pub.description.substring(0, 100)}...` 
-                                                                : pub.description}
-                                                        </p>
+                                                        <div className="pub-details-container">
+                                                            <p className="pubs-title-text">{pub.title}</p>
+                                                            <br />
+                                                            <p className="pubs-postedby"><b>Posted By:</b> {pub.postedBy}</p>
+                                                            <br />
+                                                            <p className="pubs-date">{formatDate(pub.postedAt)}</p>
+                                                            <br />
+                                                            <p className="pubs-description">
+                                                                {pub.description.length > 150 
+                                                                    ? `${pub.description.substring(0, 150)}...` 
+                                                                    : pub.description}
+                                                            </p>
+                                                        </div>
                                                         <div className="pubs-button-place">
                                                             <a href={pub.link} target="_blank" rel="noopener noreferrer">
                                                                 <button className="pubs-button">Read More</button>
@@ -512,6 +524,18 @@ function Home(){
 
                 <div className="officers">
                     <h1 className="officers-title">OFFICERS</h1>
+
+                    <div className="officers-cube-bg">
+                        <div className="officer-cube"></div>
+                        <div className="officer-cube"></div>
+                        <div className="officer-cube"></div>
+                        <div className="officer-cube"></div>
+                        <div className="officer-cube"></div>
+                        <div className="officer-cube"></div>
+                        <div className="officer-cube"></div>
+                        <div className="officer-cube"></div>
+                    </div>
+
                     <div className="officer-photos">
                         {loading ? (
                             // Loading placeholders
@@ -602,6 +626,9 @@ function Home(){
                     <a href="officers" className="home-link">
                         <button className="button-officers">See the Rest</button>
                     </a>
+                    <div className="polygon6-60"></div>
+                    <div className="polygon6-80"></div>
+
                     <div className="polygon7"></div>
                     <div className="polygon8"></div>
                 </div>

@@ -246,7 +246,7 @@ function UpdateEvents() {
 
                         <div className="form-group">
                             <label htmlFor="title" className="form-label">
-                                Event Title (max 30 Characters)
+                                Event Title (max 50 Characters)
                             </label>
                             <input
                                 type="text"

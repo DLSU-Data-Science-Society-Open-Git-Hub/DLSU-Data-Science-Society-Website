@@ -326,7 +326,6 @@ textarea {
 /* for mobile devices */
 @media (max-width: 600px) {
     .container-contact-us {
-        margin-top: 80px; 
         padding: 0 15px; /* Reduce horizontal margin padding */
     }
 
@@ -405,10 +404,6 @@ textarea {
 
 
 @media (max-width: 900px) {
-    .container-contact-us {
-        margin-top: 100px;
-    }
-
     .page-title {
         font-size: 2rem;
         margin-bottom: 30px;

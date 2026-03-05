@@ -202,6 +202,7 @@ function Work() {
                                         <a
                                             href={pub.link}
                                             className="publication-read-more"
+                                            target='_blank'
                                         >
                                             Read More
                                         </a>

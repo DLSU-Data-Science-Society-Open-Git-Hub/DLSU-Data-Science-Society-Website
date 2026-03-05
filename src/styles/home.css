@@ -386,6 +386,28 @@
     display: flex;
     justify-content: center;
     flex-direction: column;
+    position: relative;
+}
+
+.polygon0-33 {
+    position: absolute;
+    top: -15px;
+    left: 0;
+    width: 100%;
+    height: 180px;
+    background-color: #327039;
+    clip-path: polygon(0 60%, 30% 0, 100% 60%, 100% 60%);
+    z-index: -1;
+}
+
+.polygon0-66 {
+    position: absolute;
+    top: 90px;
+    left: 0;
+    width: 100%;
+    height: 275px;
+    background-color: #327039;
+    z-index: -1;
 }
 
 .services {
@@ -433,6 +455,27 @@
     background-color: #133020;
     clip-path: polygon(100% 40%, 70% 100%, 0 40%, 0 40%);
     z-index: -1;
+}
+
+.polygon3-20 {
+    position: absolute;
+    top: 120px;
+    left: 0;
+    width: 100%;
+    height: 275px;
+    background-color: #327039;
+    z-index: -2;
+}
+
+.polygon3-40 {
+    position: absolute;
+    top: 322px;
+    left: 0;
+    width: 100%;
+    height: 180px;
+    background-color: #327039;
+    clip-path: polygon(100% 40%, 70% 100%, 0 40%, 0 40%);
+    z-index: -2;
 }
 
 .services-label {
@@ -490,7 +533,7 @@
     background-size: cover;
     background-color: transparent;
     clip-path: polygon(0 0, 100% 0, 100% 100%,0 100%);
-    z-index: -2;
+    z-index: -3;
 }
 
 /* EVENTS */
@@ -646,6 +689,27 @@
     background-color: #DD5C36;
 }
 
+.polygon3-60 {
+    position: absolute;
+    top: 609px;
+    left: 0;
+    width: 100%;
+    height: 180px;
+    background-color: #DD5C36;
+    clip-path: polygon(100% 60%, 70% 0, 0 60%, 0 60%);
+    z-index: -2;
+}
+
+.polygon3-80 {
+    position: absolute;
+    top: 714px;
+    left: 0;
+    width: 100%;
+    height: 275px;
+    background-color: #DD5C36;
+    z-index: -2;
+}
+
 .polygon4 {
     position: absolute;
     top: 0;
@@ -676,6 +740,27 @@
     background-color: #F0BE49;
     clip-path: polygon(0 40%, 30% 100%, 100% 40%, 100% 40%);
     z-index: -1;
+}
+
+.polygon6-20 {
+    position: absolute;
+    top: 1022px;
+    left: 0;
+    width: 100%;
+    height: 275px;
+    background-color: #DD5C36;
+    z-index: -2;
+}
+
+.polygon6-40 {
+    position: absolute;
+    top: 1235px;
+    left: 0;
+    width: 100%;
+    height: 150px;
+    background-color: #DD5C36;
+    clip-path: polygon(0 40%, 30% 100%, 100% 40%, 100% 40%);
+    z-index: -2;
 }
 
 /* PUBS */
@@ -745,6 +830,21 @@
     box-shadow: 0 5px 15px rgba(0,0,0,0.2);
 }
 
+.pubs-card {
+    width: 100%;
+    height: 450px;
+    background: white;
+    border-radius: 14px;
+    padding: 0;
+    text-align: left;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(19,48,32,0.10);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1.5px solid rgba(240,190,73,0.18);
+}
+
 .pubs-photo {
     width: 100%;
     height: 140px;
@@ -758,6 +858,12 @@
     font-size: 0.9rem;
     padding: 0;
     object-fit: cover;
+    margin-top: 0;
+}
+
+.pub-details-container {
+    padding: 0px 20px 0px 20px;
+    margin-bottom: 0px;
 }
 
 .pubs-postedby,
@@ -770,7 +876,7 @@
 .pubs-description {
     color: #333;
     font-size: 0.9rem;
-    text-align: left;
+    text-align: justify;
     margin-bottom: 15px;
     flex-grow: 1;
 }
@@ -889,7 +995,6 @@
     background-color: #DD5C36
 }
 
-/* OFFICERS */
 .officers {
     width: 100%;
     padding: 80px 40px;
@@ -1012,10 +1117,9 @@
     background-color: #DD5C36;
 }
 
-/* Polygon backgrounds - similar to events */
-.polygon7 {
+.polygon6-60 {
     position: absolute;
-    top: 0;
+    top: 15px;
     left: 0;
     width: 100%;
     height: 180px;
@@ -1024,14 +1128,37 @@
     z-index: 1;
 }
 
+.polygon6-80 {
+    position: absolute;
+    top: 122px;
+    left: 0;
+    width: 100%;
+    height: 660px;
+    background-color: #F0BE49;
+    z-index: 1;
+}
+
+
+/* Polygon backgrounds - similar to events */
+.polygon7 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 180px;
+    background-color: #DD5C36;
+    clip-path: polygon(100% 60%, 70% 0, 0 60%, 0 60%);
+    z-index: 0;
+}
+
 .polygon8 {
     position: absolute;
     top: 107px;
     left: 0;
     width: 100%;
     height: 660px;
-    background-color: #F0BE49;
-    z-index: 1;
+    background-color: #DD5C36;
+    z-index: 0;
 }
 
 /* Loading state */
@@ -1057,6 +1184,76 @@ button:disabled {
     color: #666;
     font-size: 1.1rem;
     width: 100%;
+}
+
+.officers-cube-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 2;
+}
+
+.officer-cube {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border: solid 1px #DD5C36;
+    transform-origin: top left;
+    transform: scale(0) rotate(0deg) translate(-50%, -50%);
+    animation: cube 7s ease-in forwards infinite;
+}
+
+.officer-cube:nth-child(1) {
+    left: 10vw;
+    top: 20%;
+    animation-delay: 0s;
+}
+
+.officer-cube:nth-child(2) {
+    left: 25vw;
+    top: 60%;
+    animation-delay: 1s;
+}
+
+.officer-cube:nth-child(3) {
+    left: 75vw;
+    top: 30%;
+    animation-delay: 2s;
+}
+
+.officer-cube:nth-child(4) {
+    left: 55vw;
+    top: 75%;
+    animation-delay: 3s;
+}
+
+.officer-cube:nth-child(5) {
+    left: 85vw;
+    top: 15%;
+    animation-delay: 4s;
+}
+
+.officer-cube:nth-child(6) {
+    left: 40vw;
+    top: 85%;
+    animation-delay: 5s;
+}
+
+.officer-cube:nth-child(7) {
+    left: 15vw;
+    top: 80%;
+    animation-delay: 6s;
+}
+
+.officer-cube:nth-child(8) {
+    left: 90vw;
+    top: 50%;
+    animation-delay: 7s;
 }
 
 /* Responsive design */
@@ -1128,7 +1325,7 @@ button:disabled {
         clip-path: polygon(0 100%, 30% 0, 100% 100%); 
     }
 
-    .polygon4, .polygon7 {
+    .polygon4, .polygon6-60 {
         display: block;
         height: 80px; 
         clip-path: polygon(100% 100%, 70% 0, 0 100%); 
@@ -1141,7 +1338,7 @@ button:disabled {
         clip-path: none;
     }
 
-    .polygon8 {
+    .polygon6-60 {
         top: 80px;
         height: auto; 
         bottom: 0; 
@@ -1374,7 +1571,7 @@ button:disabled {
         padding: 0;
     }
 
-    .polygon4, .polygon7 {
+    .polygon4, .polygon6-60 {
         display: block;
         position: absolute;
         top: 0;
@@ -1397,7 +1594,7 @@ button:disabled {
         padding: 0;
     }
 
-    .polygon8 {
+    .polygon6-60 {
         position: absolute;
         top: 69px;
         left: 0;
@@ -1473,6 +1670,19 @@ button:disabled {
 
     .polygon1-filler {
         height: 250%;
+    }
+
+    .polygon0-33,
+    .polygon0-66,
+    .polygon3-20,
+    .polygon3-40,
+    .polygon3-60,
+    .polygon3-80, 
+    .polygon6-20,
+    .polygon6-40,
+    .polygon7,
+    .polygon8 {
+        display: none;
     }
 }
 
@@ -1707,7 +1917,7 @@ button:disabled {
         padding: 0;
     }
 
-    .polygon4, .polygon7 {
+    .polygon4, .polygon6-60 {
         display: block;
         position: absolute;
         top: 0;
@@ -1730,7 +1940,7 @@ button:disabled {
         padding: 0;
     }
 
-    .polygon8 {
+    .polygon6-80 {
         position: absolute;
         top: 64px;
         left: 0;
@@ -1843,6 +2053,14 @@ button:disabled {
 
     .polygon1-filler {
         height: 250%;
+    }
+
+    .button-join-as-member,
+    .button-join-as-officer{
+        width: 150px;
+        height: 40px;
+        font-size: 14px;
+        padding: 10px;
     }
 }
 
@@ -2040,7 +2258,7 @@ button:disabled {
 
     /* Adjust events container height and spacing */
     .events-container {
-        height: 275px;
+        height: 310px;
         margin-bottom: 20px;
     }
 
@@ -2084,7 +2302,7 @@ button:disabled {
 
     /* Reduce gap between pubs button and cards */
     .pubs {
-        height: 600px;
+        height: 650px;
         margin-top: 10px;
         padding-top: 10px;
         padding-bottom: 10px;
@@ -2096,7 +2314,7 @@ button:disabled {
     }
 
     .pubs-container {
-        height: 380px;
+        height: 425px;
         margin-bottom: 0px;
     }
 
@@ -2119,7 +2337,7 @@ button:disabled {
     }
 
     .pubs-card {
-        height: 350px;
+        height: 400px;
         padding: 15px;
     }
 
@@ -2181,7 +2399,7 @@ button:disabled {
     }
 
     /* Fix polygon stacking in Officers */
-    .polygon7 {
+    .polygon6-60 {
         position: absolute;
         top: 2;
         left: 0;
@@ -2194,7 +2412,7 @@ button:disabled {
         padding: 0;
     }
 
-    .polygon8 {
+    .polygon6-80 {
         position: absolute;
         top: 70px; /* Changed from 70px to 69px to eliminate gap */
         left: 0;
@@ -2220,5 +2438,57 @@ button:disabled {
     .button-community {
         margin-top: 20px;
         gap: 15px;
+    }
+}
+
+/* ── Show carousel buttons on ≤1200px ── */
+@media (max-width: 1200px) {
+    .carousel-btn {
+        display: flex;
+        width: 38px;
+        height: 38px;
+        font-size: 1.5rem;
+        z-index: 10;
+    }
+
+    .events-container,
+    .pubs-container {
+        padding: 0 50px;
+    }
+}
+
+@media (max-width: 768px) {
+    .carousel-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 1.3rem;
+    }
+
+    .carousel-card {
+        width: 280px;
+        margin-inline: 30px; /* tighter gap = 300px step per slide */
+    }
+
+    .events-container,
+    .pubs-container {
+        padding: 0 200px;
+    }
+}
+
+@media (max-width: 480px) {
+    .carousel-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 1.1rem;
+    }
+
+    .carousel-card {
+        width: 280px;
+        margin-inline: 30px; /* tighter gap = 300px step per slide */
+    }
+
+    .events-container,
+    .pubs-container {
+        padding: 0 36px; /* controls how much side cards peek in */
     }
 }

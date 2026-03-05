@@ -3,362 +3,424 @@
     box-sizing: border-box;
 }
 
-/* OFFICERS BACKGROUND ANIMATION - Added from home page */
+/* ── Background animation ── */
 .container-fluid {
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: -1;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
 }
 
 .background {
-  background-size: 400% 400%;
-  animation: Gradient 15s ease infinite;
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 100%;
-  overflow: hidden;
-  padding: 0;
-  margin: 0;
-  z-index: -1;
+    background-size: 400% 400%;
+    animation: Gradient 15s ease infinite;
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    padding: 0;
+    margin: 0;
+    z-index: -1;
 }
 
-/* Animated cubes */
 .cube {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border: solid 1px #F0BE49;
-  transform-origin: top left;
-  transform: scale(0) rotate(0deg) translate(-50%, -50%);
-  animation: cube 7s ease-in forwards infinite;
-}
-
-.cube:nth-child(2n) {
-  border-color: #FFF;
-}
-
-.cube:nth-child(2) {
-  animation-delay: 1s;
-  left: 25vw;
-  top: 40vh;
-  border-color: #F0BE49;
-}
-
-.cube:nth-child(3) {
-  animation-delay: 2s;
-  left: 75vw;
-  top: 50vh;
-  border-color: #F0BE49;
-}
-
-.cube:nth-child(4) {
-  animation-delay: 3s;
-  left: 55vw;
-  top: 15vh;
-  border-color: #F0BE49;
-}
-
-.cube:nth-child(5) {
-  animation-delay: 4s;
-  left: 10vw;
-  top: 85vh;
-  border-color: #F0BE49;
-}
-
-.cube:nth-child(6) {
-  animation-delay: 5s;
-  left: 85vw;
-  top: 100vh;
-  border-color: #F0BE49;
-}
-
-.cube:nth-child(7) {
-  animation-delay: 6s;
-  top: 80vh;
-  left: 50vw;
-  border-color: #F0BE49;
-}
-
-.cube:nth-child(8) {
-  animation-delay: 7s;
-  left: 85vw;
-  top: 75vh;
-  border-color: #F0BE49;
-}
-
-.cube:nth-child(9) {
-  animation-delay: 8s;
-  left: 10vw;
-  top: 30vh;
-  border-color: #F0BE49;
-}
-
-.cube:nth-child(10) {
-  animation-delay: 9s;
-  left: 90vw;
-  top: 20vh;
-  border-color: #F0BE49;
-}
-
-.cube:nth-child(11) {
-  animation-delay: 10s;
-  left: 30vw;
-  top: 115vh;
-  border-color: #F0BE49;
-}
-
-/* Cube animation keyframes */
-@keyframes cube {
-  from {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border: solid 1px #F0BE49;
+    transform-origin: top left;
     transform: scale(0) rotate(0deg) translate(-50%, -50%);
-    opacity: 0.75;
-  }
-  to {
-    transform: scale(20) rotate(960deg) translate(-50%, -50%);
-    opacity: 0;
-  }
+    animation: cube 7s ease-in forwards infinite;
 }
 
-/* Gradient animation keyframes - if needed for future use */
-@keyframes Gradient {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+.cube:nth-child(2n) { border-color: #FFF; }
+.cube:nth-child(2)  { animation-delay: 1s;  left: 25vw; top: 40vh;  border-color: #F0BE49; }
+.cube:nth-child(3)  { animation-delay: 2s;  left: 75vw; top: 50vh;  border-color: #F0BE49; }
+.cube:nth-child(4)  { animation-delay: 3s;  left: 55vw; top: 15vh;  border-color: #F0BE49; }
+.cube:nth-child(5)  { animation-delay: 4s;  left: 10vw; top: 85vh;  border-color: #F0BE49; }
+.cube:nth-child(6)  { animation-delay: 5s;  left: 85vw; top: 100vh; border-color: #F0BE49; }
+.cube:nth-child(7)  { animation-delay: 6s;  left: 50vw; top: 80vh;  border-color: #F0BE49; }
+.cube:nth-child(8)  { animation-delay: 7s;  left: 85vw; top: 75vh;  border-color: #F0BE49; }
+.cube:nth-child(9)  { animation-delay: 8s;  left: 10vw; top: 30vh;  border-color: #F0BE49; }
+.cube:nth-child(10) { animation-delay: 9s;  left: 90vw; top: 20vh;  border-color: #F0BE49; }
+.cube:nth-child(11) { animation-delay: 10s; left: 30vw; top: 115vh; border-color: #F0BE49; }
+
+@keyframes cube {
+    from { transform: scale(0)  rotate(0deg)   translate(-50%, -50%); opacity: 0.75; }
+    to   { transform: scale(20) rotate(960deg) translate(-50%, -50%); opacity: 0; }
 }
+@keyframes Gradient {
+    0%   { background-position: 0%   50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0%   50%; }
+}
+
+/* ══════════════════════════════════
+   PAGE CONTAINER
+   ══════════════════════════════════ */
 
 .container-officers {
-    margin-top: 125px; /* Further reduced from 95px */
+    margin-top: 125px;
     display: flex;
     justify-content: center;
     flex-direction: column;
     font-family: 'Montserrat', sans-serif;
-    position: relative; /* Added to establish stacking context */
-    min-height: 100vh; /* Ensure container takes full height */
-    z-index: 1; /* Ensure content appears above background */
+    position: relative;
+    min-height: 100vh;
+    z-index: 1;
 }
 
-.officers-header{
+/* ══════════════════════════════════
+   HEADER
+   ══════════════════════════════════ */
+
+.officers-header {
     display: flex;
     flex-direction: column;
     align-items: center;
-    font-size: 22px; /* Reduced from 25px */
     margin-bottom: 50px;
+    padding: 0 24px;
 }
 
 .officers-header h1 {
-    color: #F0BE49; /* Changed from black */
-    font-size: 3rem; /* Reduced from 48px */
+    color: #F0BE49;
+    font-size: clamp(1.9rem, 4vw, 3rem);
     font-weight: 700;
     text-align: center;
 }
 
+/* "DSS" span is dark green, rest is gold */
 .officers-header h1 span {
-    color: #133020; /* Changed from gold */
-}
-
-.committee-section h2 { 
-    color: #133020; /* Changed from black */
-    font-size: 40px; /* Reduced from 50px */
-    font-weight: 650;
-    text-align: center;
-    margin-bottom: 30px; /* Reduced from 15px */
-}
-
-.committee-section h2 span {
-    color: #F0BE49; /* Changed from gold */
-    display: block;
+    color: #133020;
 }
 
 .officers-header p {
-    font-size: 1.1rem;
-    line-height: 1.6;
+    font-size: clamp(0.9rem, 1.4vw, 1.1rem);
     color: #333;
     max-width: 950px;
     text-align: center;
-    line-height: 1.5; /* Reduced from 1.6 */
-    margin-top: 60px; /* Reduced from 20px */
-    margin-bottom: 60px;
+    line-height: 1.6;
+    margin-top: 40px;
+    margin-bottom: 40px;
 }
 
+/* ══════════════════════════════════
+   CORE EXEC BANNER
+   ══════════════════════════════════ */
 
 .core-exec-cards {
     background-image: url('https://res.cloudinary.com/diiodpdtz/image/upload/v1769155856/Color_Background_jjb36v.png');
     background-position: center;
     background-size: cover;
-    margin-bottom: 100px; /* Reduced from 20px */
-    min-height: 600px; /* Reduced from 670px */
+    margin-bottom: 100px;
+    padding-bottom: 50px;
 }
 
+/* h2 inside .core-exec-cards (the "Core Executive Board" title) */
 .core-exec-cards h2 {
-    color: #F0BE49; /* Changed from gold */
-    font-size: 40px; /* Reduced from 60px */
+    color: #F0BE49;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
     font-weight: 700;
     text-align: center;
-    margin-bottom: 50px; /* Reduced from 40px */
-    margin-top: 50px; /* Reduced from 40px */
+    padding-top: 50px;
+    margin-bottom: 40px;
 }
 
-.officer-cards, .committee-cards{
+/* ══════════════════════════════════
+   CARD ROWS
+   ══════════════════════════════════ */
+
+.officer-cards,
+.committee-cards {
     display: flex;
     justify-content: center;
-    gap: 50px; /* Reduced from 30px */
+    gap: 30px;
     flex-wrap: wrap;
-    padding: 20px 50px 35px 40px; /* Reduced bottom padding from 50px */
+    padding: 10px 40px 20px;
 }
 
-.core-exec-cards .card-section {
-  background: white;
-  border-radius: 15px; /* Reduced from 20px */
-  overflow: hidden;
-  width: 325px; /* Reduced from 300px */
-  height: 400px; /* Reduced from 490px */
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Slightly reduced shadow */
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.committee-cards .card-section{
+/* ── card-section is used in BOTH officer-cards and committee-cards ── */
+.card-section {
     background: white;
-    border-radius: 15px; /* Reduced from 20px */
+    border-radius: 15px;
     overflow: hidden;
-    width: 350px; /* Reduced from 300px */
-    height: 380px; /* Reduced from 440px */
-    margin-bottom: -20px; /* Adjusted from -25px */
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Slightly reduced shadow */
+    width: clamp(200px, 22vw, 325px);
+    aspect-ratio: 4 / 5;   /* height always 125% of width at every screen size */
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .card-section:hover {
-  transform: translateY(-3px); /* Reduced from -5px */
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15); /* Reduced shadow */
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
 }
 
+/* ── Officer photo ── */
 .officer-image {
-  width: 100%;
-  height: 250px; /* Reduced from 290px */
-  background: #D3D3D3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+    width: 100%;
+    flex: 1;               /* fills whatever height remains after text */
+    min-height: 0;
+    background: #D3D3D3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
 }
 
 .officer-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
-.core-exec-cards .officer-name {
-    color: #F0BE49; /* Changed from gold */
-    text-align: center;
-    font-size: 22px; /* Reduced from 25px */
-    margin-top: 5px; /* Reduced from 7px */
-    min-height: 50px; /* Reduced from 60px */      
-    display: flex;         
-    align-items: center;   
+/* Initials placeholder when no image */
+.placeholder-image {
+    width: 100%;
+    height: 100%;
+    background: #c0c0c0;
+    display: flex;
+    align-items: center;
     justify-content: center;
 }
 
-.core-exec-cards .officer-position {
-    color: #133020; /* Changed from black */
-    text-align: center;
-    font-size: 20px; /* Reduced from 23px */
-    margin-top: 2px; /* Reduced from 3px */
+.placeholder-image span {
+    font-size: clamp(2rem, 5vw, 3.5rem);
     font-weight: 700;
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
 }
 
-.committee-cards .officer-name{
-    color: #F0BE49; /* Changed from gold */
+/* ── Name (gold) ── */
+.officer-name {
+    color: #F0BE49;
     text-align: center;
-    font-size: 20px; /* Reduced from 25px */
-    margin-top: 5px; /* Reduced from 7px */
-    margin-bottom: 3px; /* Reduced from 5px */
-    min-height: 50px; /* Reduced from 60px */      
-    display: flex;         
-    align-items: center;   
-    justify-content: center;
-}
-
-.committee-cards .officer-position{
-    color: #133020; /* Changed from black */
-    text-align: center;
-    font-size: 20px; /* Reduced from 23px */
-    margin-top: 0px; /* Reduced from 1px */
+    font-size: clamp(13px, 1.4vw, 21px);
     font-weight: 700;
+    padding: 8px 10px 3px;
+    word-break: break-word;
+    line-height: 1.3;
 }
 
+/* ── Role title (dark green, bold) ── */
+.officer-position {
+    color: #133020;
+    text-align: center;
+    font-size: clamp(12px, 1.2vw, 19px);
+    font-weight: 700;
+    padding: 0 10px 4px;
+    word-break: break-word;
+}
+
+/* ── Committee head role label (grey) ── */
 .officer-role {
-   text-transform: capitalize;
-   color: #999;
-   font-weight: 500;
-   font-size: 1.1rem;
-   text-align: center;
+    text-transform: capitalize;
+    color: #888;
+    font-weight: 500;
+    font-size: clamp(11px, 1vw, 16px);
+    text-align: center;
+    padding: 0 10px 8px;
+    word-break: break-word;
 }
 
+/* ── Quote / subtitle line ── */
 .officer-quote {
     color: #4f4f4f;
     text-align: center;
-    font-size: 14px; /* Reduced from 16px */
-    margin: 3px 12px 0 12px; /* Reduced margins */
+    font-size: clamp(11px, 0.95vw, 14px);
+    margin: 2px 12px 10px;
     font-style: italic;
-    line-height: 1.4; /* Added for better spacing with smaller text */
+    line-height: 1.4;
+    word-break: break-word;
 }
 
+/* ══════════════════════════════════
+   COMMITTEE SECTION
+   ══════════════════════════════════ */
+
+.committee-section h2 {
+    color: #133020;
+    font-size: clamp(1.4rem, 3vw, 2.5rem);
+    font-weight: 650;
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 0 16px;
+}
+
+/* "Committee" word drops to its own line */
+.committee-section h2 span {
+    color: #F0BE49;
+    display: block;
+}
+
+/* ── Associates block ── */
 .associates-section {
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
-    margin-bottom: 75px;
+    margin-bottom: 40px;
+    padding: 0 24px;
 }
 
-.associates-section h3 {
-    color: #133020; /* Changed from black */
-    font-size: 35px; /* Reduced from 40px */
+/* "Associates" heading — matches JSX class .assocs */
+.assocs {
+    color: #133020;
+    font-size: clamp(1.1rem, 2vw, 1.8rem);
     font-weight: 700;
     text-align: center;
-    margin-bottom: 35px; /* Reduced from 20px */
-    margin-top: 35px;
+    margin-top: 30px;
+    margin-bottom: 20px;
 }
 
-.associates-section .assocs-list {
-  display: grid;
-  grid-template-columns: repeat(2, 350px);
-  row-gap: 20px; /* Reduced from 10px */
-  column-gap: 100px;
-  margin-bottom: 30px; /* Reduced from 40px */
+/*
+  Fluid 2-col grid that auto-collapses to 1 col
+  when screen is too narrow — no breakpoint needed
+*/
+.assocs-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 320px));
+    justify-content: center;
+    row-gap: 14px;
+    column-gap: 60px;
+    width: 100%;
+    max-width: 780px;
+    margin-bottom: 10px;
 }
 
-.associates-section .assocs-list p {
+/* Individual associate name — matches JSX class .assoc-name */
+.assoc-name {
     color: #4f4f4f;
-    font-size: 19px; /* Reduced from 25px */
+    font-size: clamp(13px, 1.3vw, 18px);
     font-weight: 600;
     text-align: center;
-    margin-bottom: 3px; /* Reduced from 5px */
+    word-break: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.4;
 }
 
-.committee-section .committee-divider {
-    color: #133020;
-    height: 10px; /* Reduced from 12px */
+/* ── Divider between committees ── */
+.committee-divider {
+    border: none;
+    height: 10px;
     background-color: #133020;
-    border-radius: 8%; /* Slightly reduced */
-    border-style: dashed;
-    margin-top: 75px; /* Reduced from 30px */
-    margin-bottom: 75px; /* Reduced from 30px */
+    border-radius: 8px;
+    margin: 60px auto;
     width: 85%;
-    margin-left: auto;
-    margin-right: auto;
+    display: block;
+}
+
+/* ══════════════════════════════════
+   ERROR STATE
+   ══════════════════════════════════ */
+
+.error-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 60vh;
+    color: #333;
+    font-size: 1.1rem;
+}
+
+/* ══════════════════════════════════
+   1200px — slightly tighter
+   ══════════════════════════════════ */
+@media (max-width: 1200px) {
+    .officer-cards,
+    .committee-cards {
+        gap: 22px;
+        padding: 10px 28px 20px;
+    }
+
+    .assocs-list {
+        column-gap: 40px;
+    }
+}
+
+/* ══════════════════════════════════
+   768px — 2-col cards
+   ══════════════════════════════════ */
+@media (max-width: 768px) {
+    .core-exec-cards {
+        margin-bottom: 60px;
+    }
+
+    .officer-cards,
+    .committee-cards {
+        gap: 18px;
+        padding: 10px 18px 20px;
+    }
+
+    /* 2 per row */
+    .card-section {
+        width: calc(50% - 9px);
+        min-width: 160px;
+    }
+
+    .committee-divider {
+        margin: 45px auto;
+        width: 90%;
+    }
+
+    .assocs-list {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 260px));
+        column-gap: 20px;
+    }
+}
+
+/* ══════════════════════════════════
+   480px — single col, full width
+   ══════════════════════════════════ */
+@media (max-width: 480px) {
+    .officers-header {
+        margin-bottom: 24px;
+        padding: 0 14px;
+    }
+
+    .officers-header p {
+        margin-top: 20px;
+        margin-bottom: 20px;
+    }
+
+    .officer-cards,
+    .committee-cards {
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        padding: 10px 14px 16px;
+    }
+
+    /* full-width single card */
+    .card-section {
+        width: min(100%, 360px);
+    }
+
+    .core-exec-cards {
+        margin-bottom: 40px;
+    }
+
+    .associates-section {
+        padding: 0 14px;
+        margin-bottom: 30px;
+    }
+
+    /* 1 col names list */
+    .assocs-list {
+        grid-template-columns: 1fr;
+        column-gap: 0;
+        row-gap: 10px;
+        max-width: 280px;
+    }
+
+    .committee-divider {
+        margin: 36px auto;
+        width: 88%;
+    }
 }
