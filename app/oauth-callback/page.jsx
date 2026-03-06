@@ -49,7 +49,7 @@ function OAuthCallbackContent() {
       display: "flex", 
       justifyContent: "center", 
       alignItems: "center", 
-      minHeight: "200px",
+      height: "100vh",
       fontFamily: "system-ui, -apple-system, sans-serif"
     }}>
       <div style={{
