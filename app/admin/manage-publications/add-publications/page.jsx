@@ -277,7 +277,7 @@ function AddPubs() {
 
                     <div className="form-group">
                         <label htmlFor="title" className="form-label">
-                            Title (max 30 Characters)
+                            Title (max 25 Characters)
                         </label>
                         <input
                             type="text"
@@ -288,7 +288,7 @@ function AddPubs() {
                             className="form-input"
                             required
                             disabled={loading}
-                            maxLength="30"
+                            maxLength="25"
                         />
                     </div>
 

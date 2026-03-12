@@ -189,7 +189,7 @@ export async function createRequest(request) {
                 To respond to this message, contact the email that will attend your concern.
               </p>
               <p style="color: #bdc3c7; font-size: 10px; margin-top: 15px;">
-                © ${new Date().getFullYear()} DSS Website | Data Science Society
+                © DLSU Data Science Society ${new Date().getFullYear()}. All rights reserved.
               </p>
             </div>
           </div>

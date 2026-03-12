@@ -20,7 +20,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
             const date = new Date(dateString);
             return date.toLocaleDateString('en-US', {
                 year: 'numeric',
-                month: '2-digit',
+                month: 'long',
                 day: '2-digit'
             });
         } catch (error) {
@@ -330,9 +330,9 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                                                         />
                                                         <p className="pubs-title-text">{pub.title}</p>
                                                         <br />
-                                                        <p className="pubs-postedby">Posted By: {pub.postedBy}</p>
-                                                        <br />
                                                         <p className="pubs-date">{formatDate(pub.postedAt)}</p>
+                                                        <br />
+                                                        <p className="pubs-postedby"><b>Posted By:</b> {pub.postedBy}</p>
                                                         <br />
                                                         <p className="pubs-description">
                                                             {pub.description.length > 200
@@ -369,9 +369,9 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                                                         <div className="pub-details-container">
                                                             <p className="pubs-title-text">{pub.title}</p>
                                                             <br />
-                                                            <p className="pubs-postedby"><b>Posted By:</b> {pub.postedBy}</p>
-                                                            <br />
                                                             <p className="pubs-date">{formatDate(pub.postedAt)}</p>
+                                                            <br />
+                                                            <p className="pubs-postedby"><b>Posted By:</b> {pub.postedBy}</p>
                                                             <br />
                                                             <p className="pubs-description">
                                                                 {pub.description.length > 150

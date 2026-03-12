@@ -110,6 +110,43 @@ function About(){
                         <div className="polygon5"></div>
                     </div>
                 </div>
+
+                <div className="developed-by-section">
+                    <p className="developed-by-eyebrow">Credits</p>
+                    <h2 className="developed-by-title">Developed By</h2>
+                    <div className="developed-by-divider"></div>
+
+                    <div className="developed-by-inner">
+                        <div className="dev-group dev-group--leads">
+                            <span className="dev-group-label">Project Heads &amp; Lead Developers</span>
+                            <ul className="dev-names-list">
+                                <li>Alain Zuriel Marcos</li>
+                                <li>Dalrianne Francesca Togado</li>
+                            </ul>
+                        </div>
+
+                        <div className="dev-group">
+                            <span className="dev-group-label">Developers</span>
+                            <ul className="dev-names-list">
+                                <li>Rafael Prince Naif E. Alip</li>
+                                <li>Nicholas Matthew B. Ramos</li>
+                                <li>Yuan Miguel A. Panlilio</li>
+                                <li>Patrick Kyle W. Ang Ngo Ching</li>
+                                <li>Ryu Kisen P. Unisan</li>
+                                <li>Lance Krystofer A. Galicia</li>
+                                <li>Ramuel Sean M. Cordero</li>
+                                <li>Andre Benedict M. Chu</li>
+                                <li>Derrick M. Valdellon</li>
+                                <li>Gerardo Miguel P. Velasquez</li>
+                                <li>Renee Angeli J. Guerra</li>
+                                <li>Laura Mae D. Guerrero</li>
+                                <li>John Kirbie G. Mendoza</li>
+                                <li>Anja Gabrielle N. Gonzales</li>
+                                <li>Darryl Ty</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
             </div>
         </>
     );

@@ -12,6 +12,9 @@ const montserrat = Montserrat({
 
 export const metadata = {
     title: "Data Science Society - DLSU",
+    icons: {
+        icon: "/images/DSS_favicon.PNG"
+    }
 };
 
 export default function RootLayout({ children }) {

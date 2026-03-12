@@ -201,7 +201,7 @@
 /* Community container */
 .community {
     width: 100%;
-    padding: 220px 0 140px 0;
+    padding: 230px 0 130px 0;
     text-align: center;
     font-family: 'Montserrat', sans-serif;
     position: relative;
@@ -548,7 +548,7 @@
     background-color: transparent;
     overflow: hidden;
     font-family: 'Montserrat', sans-serif;
-    height: 780px;
+    height: 790px;
 }
 
 .events-label {
@@ -781,7 +781,7 @@
     font-family: 'Montserrat', sans-serif;
     font-size: 2.5rem;
     font-weight: bold;
-    margin-bottom: 30px;
+    margin-bottom: 10px;
     margin-top: 40px;
 }
 
@@ -801,7 +801,7 @@
     width: 100%;
     max-width: 1200px;
     margin-bottom: 40px;
-    height: 500px;
+    height: 550px;
     overflow: hidden;
 }
 
@@ -810,6 +810,7 @@
     height: 100%;
     position: relative;
     overflow: hidden;
+    padding: 15px;
 }
 
 .pubs-card {
@@ -882,7 +883,7 @@
 }
 
 .pubs-title-text {
-    color: #F0BE49;
+    color: #133020;
     font-size: 1.1rem;
     line-height: 1.4;
     font-weight: bold;

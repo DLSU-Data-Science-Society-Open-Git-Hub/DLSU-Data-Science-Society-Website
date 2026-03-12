@@ -323,7 +323,7 @@ function UpdatePubs() {
                             </div>
 
                             <div className="form-group">
-                                <label htmlFor="title" className="form-label">Title (max 30 Characters)</label>
+                                <label htmlFor="title" className="form-label">Title (max 25 Characters)</label>
                                 <input
                                     type="text"
                                     id="title"
@@ -334,7 +334,7 @@ function UpdatePubs() {
                                     placeholder="Enter publication title"
                                     required
                                     disabled={loading}
-                                    maxLength="30"
+                                    maxLength="25"
                                 />
                             </div>
 
