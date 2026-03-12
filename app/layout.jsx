@@ -13,7 +13,7 @@ const montserrat = Montserrat({
 export const metadata = {
     title: "Data Science Society - DLSU",
     icons: {
-        icon: "/images/DSS_favicon.PNG"
+        icon: "https://res.cloudinary.com/diiodpdtz/image/upload/v1773328749/DSS_favicon_zaqrdn.png"
     }
 };
 
