@@ -566,7 +566,7 @@
     justify-content: center;
     position: relative;
     width: 100%;
-    max-width: 95%;
+    max-width: 1200px;
     margin-bottom: 10px;
     height: 400px;
     overflow: hidden;
@@ -733,7 +733,7 @@
 
 .polygon6 {
     position: absolute;
-    top: 600px;
+    top: 599px;
     left: 0;
     width: 100%;
     height: 150px;
@@ -744,7 +744,7 @@
 
 .polygon6-20 {
     position: absolute;
-    top: 1022px;
+    top: 1021px;
     left: 0;
     width: 100%;
     height: 275px;
@@ -1120,7 +1120,7 @@
 
 .polygon6-60 {
     position: absolute;
-    top: 15px;
+    top: 16px;
     left: 0;
     width: 100%;
     height: 180px;
@@ -1143,7 +1143,7 @@
 /* Polygon backgrounds - similar to events */
 .polygon7 {
     position: absolute;
-    top: 0;
+    top: 1;
     left: 0;
     width: 100%;
     height: 180px;
