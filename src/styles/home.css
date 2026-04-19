@@ -2513,7 +2513,7 @@ button:disabled {
     }
 
     /* IMPLEMENTED RESPONSIVE DESIGN */
-    
+
     .introduction {
         padding-left: 40px;
         padding-bottom: 40px;
@@ -3706,6 +3706,11 @@ button:disabled {
         z-index: 10;
     }
 
+    .carousel-card {
+        width: 280px;
+        margin-inline: 53px; /* tighter gap = 300px step per slide */
+    }
+
     .events-container,
     .pubs-container {
         padding: 0 50px;
@@ -3721,7 +3726,7 @@ button:disabled {
 
     .carousel-card {
         width: 280px;
-        margin-inline: 30px; /* tighter gap = 300px step per slide */
+        margin-inline: 53px; /* tighter gap = 300px step per slide */
     }
 
     .events-container,
@@ -3739,7 +3744,7 @@ button:disabled {
 
     .carousel-card {
         width: 280px;
-        margin-inline: 30px; /* tighter gap = 300px step per slide */
+        margin-inline: 53px; /* tighter gap = 300px step per slide */
     }
 
     .events-container,
