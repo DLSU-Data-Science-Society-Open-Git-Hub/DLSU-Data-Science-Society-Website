@@ -56,7 +56,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
 
             if (eventTrackRef.current) {
                 eventTrackRef.current.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
-                eventTrackRef.current.style.transform = 'translateX(calc(-50% - 340px))';
+                eventTrackRef.current.style.transform = 'translateX(calc(-50% - 385px))';
             }
 
             setTimeout(() => {
@@ -81,7 +81,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
 
             if (eventTrackRef.current) {
                 eventTrackRef.current.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
-                eventTrackRef.current.style.transform = 'translateX(calc(-50% + 340px))';
+                eventTrackRef.current.style.transform = 'translateX(calc(-50% + 385px))';
             }
 
             setTimeout(() => {
@@ -107,7 +107,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
 
             if (pubTrackRef.current) {
                 pubTrackRef.current.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
-                pubTrackRef.current.style.transform = 'translateX(calc(-50% - 340px))';
+                pubTrackRef.current.style.transform = 'translateX(calc(-50% - 385px))';
             }
 
             setTimeout(() => {
@@ -132,7 +132,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
 
             if (pubTrackRef.current) {
                 pubTrackRef.current.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
-                pubTrackRef.current.style.transform = 'translateX(calc(-50% + 340px))';
+                pubTrackRef.current.style.transform = 'translateX(calc(-50% + 385px))';
             }
 
             setTimeout(() => {
@@ -159,8 +159,8 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                         <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769156375/DSS_Introduction_Photo_ari1qz.png" alt="DSS Introduction Photo"></img>
                     </div>
                     <div className="introduction-text">
-                        <h1 className="introduction-slogan">Building a diverse community to transform data into action.</h1>
-                        <p className="introduction-description">The DLSU Data Science Society is the premier data science organization at De La Salle University. It is dedicated to fostering a strong data science community by connecting students, faculty, and industry professionals.</p>
+                        <h1 className="introduction-slogan">Building a diverse community to transform <span>data into action</span></h1>
+                        <p className="introduction-description">The <span>DLSU Data Science Society</span> is the premier data science organization at De La Salle University. It is dedicated to fostering a strong data science community by connecting students, faculty, and industry professionals.</p>
                         <a href="about" className="home-link"><button className="button-aboutus">About Us</button></a>
                     </div>
                 </div>
@@ -304,6 +304,19 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                 </div>
 
                 <div className="pubs">
+                    <div className="container-fluid">
+                        <div className="background">
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                            <div className="cube"></div>
+                        </div>
+                    </div>
+                    
                     <div className="pubs-title">
                         <span className="pubs-title1">DSS </span>
                         <span className="pubs-title2">Publications</span>
