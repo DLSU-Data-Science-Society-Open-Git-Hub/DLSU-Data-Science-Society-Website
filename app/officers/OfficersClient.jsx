@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useRef, useEffect } from "react";
 import "../../src/styles/officers.css";
 
 /* ================= CONSTANTS ================= */
@@ -52,6 +52,86 @@ const getInitials = (user) => {
     return user.email?.[0]?.toUpperCase() || "?";
 };
 
+/* ================= ANIMATED CARD ================= */
+
+// Wraps each card in an observer so they cascade as they enter the viewport
+function AnimatedCard({ children, className, delay = 0 }) {
+    const ref = useRef(null);
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => el.classList.add("animate"), delay);
+                    observer.unobserve(el);
+                }
+            },
+            { threshold: 0.1 }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [delay]);
+
+    return (
+        <div ref={ref} className={className}>
+            {children}
+        </div>
+    );
+}
+
+/* ================= ANIMATED SECTION HEADING ================= */
+
+function AnimatedHeading({ tag: Tag = "h2", className, children }) {
+    const ref = useRef(null);
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    el.classList.add("animate");
+                    observer.unobserve(el);
+                }
+            },
+            { threshold: 0.15 }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    return <Tag ref={ref} className={className}>{children}</Tag>;
+}
+
+/* ================= ANIMATED ASSOC NAME ================= */
+
+function AnimatedAssocName({ children, className, delay = 0 }) {
+    const ref = useRef(null);
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => el.classList.add("animate"), delay);
+                    observer.unobserve(el);
+                }
+            },
+            { threshold: 0.1 }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [delay]);
+
+    return <p ref={ref} className={className}>{children}</p>;
+}
+
+/* ================= MAIN COMPONENT ================= */
+
 function OfficersClient({ users = [] }) {
     const grouped = useMemo(() => {
         const result = {
@@ -78,7 +158,6 @@ function OfficersClient({ users = [] }) {
                 if (role === `${committee} head`) {
                     result.committees[committee].heads.push(user);
                 }
-
                 if (role === `${committee} officer`) {
                     result.committees[committee].associates.push(user);
                 }
@@ -87,8 +166,6 @@ function OfficersClient({ users = [] }) {
 
         return result;
     }, [users]);
-
-    /* ===== RENDER ===== */
 
     return (
         <div className="container-officers">
@@ -103,6 +180,7 @@ function OfficersClient({ users = [] }) {
                 </div>
             </div>
 
+            {/* Header animates on load via CSS (no observer needed) */}
             <div className="officers-header">
                 <h1>
                     <span>DSS</span> OFFICERS
@@ -123,11 +201,17 @@ function OfficersClient({ users = [] }) {
             {/* Core Executive Board */}
             {grouped.executive.length > 0 && (
                 <div className="core-exec-cards">
-                    <h2 className="core-exec-title">Core Executive Board</h2>
+                    <AnimatedHeading tag="h2" className="core-exec-title">
+                        Core Executive Board
+                    </AnimatedHeading>
 
                     <div className="officer-cards">
-                        {grouped.executive.map((officer) => (
-                            <div key={officer._id} className="card-section">
+                        {grouped.executive.map((officer, i) => (
+                            <AnimatedCard
+                                key={officer._id}
+                                className="card-section"
+                                delay={i * 80}
+                            >
                                 <div className="officer-image">
                                     {officer.image ? (
                                         <img
@@ -144,19 +228,10 @@ function OfficersClient({ users = [] }) {
                                         </div>
                                     )}
                                 </div>
-
-                                <h3 className="officer-name">
-                                    {getDisplayName(officer)}
-                                </h3>
-
-                                <p className="officer-position">
-                                    {capitalizeWords(officer.role)}
-                                </p>
-
-                                <p className="officer-quote">
-                                    DSS Core Executive Board Member
-                                </p>
-                            </div>
+                                <h3 className="officer-name">{getDisplayName(officer)}</h3>
+                                <p className="officer-position">{capitalizeWords(officer.role)}</p>
+                                <p className="officer-quote">DSS Core Executive Board Member</p>
+                            </AnimatedCard>
                         ))}
                     </div>
                 </div>
@@ -165,26 +240,24 @@ function OfficersClient({ users = [] }) {
             {/* Committees */}
             {COMMITTEES.map((committee) => {
                 const data = grouped.committees[committee];
-
-                if (data.heads.length === 0 && data.associates.length === 0)
-                    return null;
+                if (data.heads.length === 0 && data.associates.length === 0) return null;
 
                 return (
                     <div key={committee} className="committee-section">
-                        <h2
+                        <AnimatedHeading
+                            tag="h2"
                             className={`${committee.replace(/\s+/g, "-")}-title`}
                         >
-                            {capitalizeWords(committee)}{" "}
-                            <span>Committee</span>
-                        </h2>
+                            {capitalizeWords(committee)} <span>Committee</span>
+                        </AnimatedHeading>
 
-                        {/* Heads */}
                         {data.heads.length > 0 && (
                             <div className="committee-cards">
-                                {data.heads.map((head) => (
-                                    <div
+                                {data.heads.map((head, i) => (
+                                    <AnimatedCard
                                         key={head._id}
                                         className="card-section"
+                                        delay={i * 80}
                                     >
                                         <div className="officer-image">
                                             {head.image ? (
@@ -198,37 +271,31 @@ function OfficersClient({ users = [] }) {
                                                 />
                                             ) : (
                                                 <div className="placeholder-image">
-                                                    <span>
-                                                        {getInitials(head)}
-                                                    </span>
+                                                    <span>{getInitials(head)}</span>
                                                 </div>
                                             )}
                                         </div>
-
-                                        <h3 className="officer-name">
-                                            {getDisplayName(head)}
-                                        </h3>
-
-                                        <p className="officer-role">
-                                            {capitalizeWords(head.role)}
-                                        </p>
-                                    </div>
+                                        <h3 className="officer-name">{getDisplayName(head)}</h3>
+                                        <p className="officer-role">{capitalizeWords(head.role)}</p>
+                                    </AnimatedCard>
                                 ))}
                             </div>
                         )}
 
-                        {/* Associates */}
                         {data.associates.length > 0 && (
                             <div className="associates-section">
-                                <h3 className="assocs">Associates</h3>
+                                <AnimatedHeading tag="h3" className="assocs">
+                                    Associates
+                                </AnimatedHeading>
                                 <div className="assocs-list">
-                                    {data.associates.map((assoc) => (
-                                        <p
+                                    {data.associates.map((assoc, i) => (
+                                        <AnimatedAssocName
                                             key={assoc._id}
                                             className="assoc-name"
+                                            delay={i * 40}
                                         >
                                             {getDisplayName(assoc)}
-                                        </p>
+                                        </AnimatedAssocName>
                                     ))}
                                 </div>
                             </div>

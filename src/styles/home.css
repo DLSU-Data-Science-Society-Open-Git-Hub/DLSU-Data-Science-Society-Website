@@ -43,6 +43,17 @@
     border-bottom: #133020 10px solid;
 }
 
+.introduction::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.75) 0%, rgba(6, 46, 12, 0.4) 100%);
+    z-index: 1;
+}
+
 .introduction-text {
     position: relative;
     z-index: 2;
@@ -60,6 +71,25 @@
 
 .introduction-slogan span {
     color: #F0BE49;
+    position: relative;
+    display: inline-block;
+}
+
+.introduction-slogan span::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: #F0BE49;
+    animation: underlineExpand 1s ease-out 0.8s forwards;
+}
+
+@keyframes underlineExpand {
+    to {
+        width: 100%;
+    }
 }
 
 .introduction-description {
@@ -73,6 +103,50 @@
 .introduction-description span {
     font-weight: bold;
     opacity: 1.0;
+    color: #F0BE49;
+}
+
+/* Button styles - improved design */
+.button-aboutus,
+.button-services,
+.button-events,
+.button-pubs,
+.button-officers,
+.button-join-as-member,
+.button-join-as-officer {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.button-aboutus::before,
+.button-services::before,
+.button-events::before,
+.button-pubs::before,
+.button-officers::before,
+.button-join-as-member::before,
+.button-join-as-officer::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.button-aboutus:hover::before,
+.button-services:hover::before,
+.button-events:hover::before,
+.button-pubs:hover::before,
+.button-officers:hover::before,
+.button-join-as-member:hover::before,
+.button-join-as-officer:hover::before {
+    width: 300px;
+    height: 300px;
 }
 
 .button-aboutus {
@@ -83,7 +157,6 @@
     font-size: 1.5rem;
     cursor: pointer;
     border-radius: 6px;
-    transition: all 0.3s ease;
     z-index: 2;
     font-family: 'Montserrat', sans-serif;
     margin-top: 15px;
@@ -93,6 +166,86 @@
 .button-aboutus:hover {
     background-color: rgba(255, 255, 255, 1);
     color: #333;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.button-services {
+    background: linear-gradient(135deg, #F0BE49, #DD5C36);
+    color: white;
+    border: none;
+    padding: 15px 50px;
+    font-size: 1.25rem;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 600;
+    font-family: 'Montserrat', sans-serif;
+    margin-top: 25px;
+}
+
+.button-services:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(240, 190, 73, 0.4);
+}
+
+.button-events {
+    background: linear-gradient(135deg, #133020, #1a4a2a);
+    color: white;
+    border: none;
+    padding: 20px 35px;
+    font-size: 1.2rem;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 600;
+    font-family: 'Montserrat', sans-serif;
+    z-index: 2;
+    position: relative;
+    margin-top: 30px;
+}
+
+.button-events:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(19, 48, 32, 0.4);
+}
+
+.button-pubs {
+    background: linear-gradient(135deg, #F0BE49, #DD5C36);
+    color: white;
+    border: none;
+    padding: 20px 50px;
+    font-size: 1.2rem;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 600;
+    font-family: 'Montserrat', sans-serif;
+    display: block;
+    margin: auto;
+    margin-bottom: 50px;
+}
+
+.button-pubs:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(240, 190, 73, 0.4);
+}
+
+.button-officers {
+    background: linear-gradient(135deg, #133020, #1a4a2a);
+    color: white;
+    border: none;
+    padding: 20px 50px;
+    font-size: 1.3rem;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 600;
+    font-family: 'Montserrat', sans-serif;
+    z-index: 2;
+    position: relative;
+    display: block;
+}
+
+.button-officers:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(19, 48, 32, 0.4);
 }
 
 /* COMMUNITY  */
@@ -260,40 +413,38 @@
     background-color: #F0BE49;
     padding: 20px 35px;
     border: none;
-    border-radius: 8px;
+    border-radius: 50px;
     font-size: 1.25rem;
     cursor: pointer;
     color: #133020;
     font-weight: bold;
     font-family: 'Montserrat', sans-serif;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
     position: relative;
     z-index: 2;
 }
 
 .button-join-as-member:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(240, 190, 73, 0.4);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(240, 190, 73, 0.4);
 }
 
 .button-join-as-officer {
     background-color: #133020;
     padding: 20px 35px;
     border: none;
-    border-radius: 8px;
+    border-radius: 50px;
     font-size: 1.25rem;
     cursor: pointer;
     color: white;
     font-weight: bold;
     font-family: 'Montserrat', sans-serif;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
     position: relative;
     z-index: 2;
 }
 
 .button-join-as-officer:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(19, 48, 32, 0.4);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(19, 48, 32, 0.4);
 }
 
 .community-count-container {
@@ -514,24 +665,6 @@
     font-size: 1.2rem;
 }
 
-.button-services {
-    background-color: #F0BE49;
-    color: white;
-    border: none;
-    padding: 15px 50px;
-    font-size: 1.25rem;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-    transition: 0.3s ease;
-    font-family: 'Montserrat', sans-serif;
-    margin-top: 25px;
-}
-
-.button-services:hover {
-    background-color: #DD5C36;
-}
-
 .filler {
     height: 120px;
     background-color: transparent;
@@ -682,25 +815,6 @@
     font-size: 1.1rem;
     line-height: 1.4;
     font-weight: bold;
-}
-
-.button-events {
-    background-color: #133020;
-    color: white;
-    border: none;
-    padding: 20px 35px;
-    font-size: 1.2rem;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-    transition: 0.3s ease;
-    font-family: 'Montserrat', sans-serif;
-    z-index: 2;
-    position: relative;
-}
-
-.button-events:hover {
-    background-color: #DD5C36;
 }
 
 .polygon3-60 {
@@ -928,28 +1042,6 @@
     background-color: #DD5C36;
 }
 
-.button-pubs {
-    background-color: #F0BE49;
-    color: white;
-    border: none;
-    padding: 20px 50px;
-    font-size: 1.2rem;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-    transition: 0.3s ease;
-    font-family: 'Montserrat', sans-serif;
-    z-index: 2;
-    position: relative;
-    display: block;
-    margin: auto;
-    margin-bottom: 50px;
-}
-
-.button-pubs:hover {
-    background-color: #DD5C36;
-}
-
 .events-carousel .carousel-track,
 .pubs-carousel .carousel-track {
     transition: transform 0.5s cubic-bezier(0.4, 0, 0.1, 1);
@@ -1110,26 +1202,6 @@
     font-size: 1rem;
     line-height: 1.4;
     font-weight: bold;
-}
-
-.button-officers {
-    background-color: #133020;
-    color: white;
-    border: none;
-    padding: 20px 50px;
-    font-size: 1.3rem;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-    transition: 0.3s ease;
-    font-family: 'Montserrat', sans-serif;
-    z-index: 2;
-    position: relative;
-    display: block;
-}
-
-.button-officers:hover {
-    background-color: #DD5C36;
 }
 
 .polygon6-60 {
@@ -3752,3 +3824,139 @@ button:disabled {
         padding: 0 36px; /* controls how much side cards peek in */
     }
 }
+
+/* ====== ENTRANCE ANIMATIONS ====== */
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Introduction section */
+.introduction-slogan {
+    animation: fadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 0.15s;
+}
+
+.introduction-description {
+    animation: fadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 0.35s;
+}
+
+.button-aboutus {
+    animation: fadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 0.55s;
+}
+
+.introduction-photo img {
+    animation: fadeIn 1.2s ease both;
+    animation-delay: 0s;
+}
+
+/* Community section — triggered by .animate class added via IntersectionObserver */
+.community-label,
+.community-description,
+.button-community,
+.community-count-container {
+    opacity: 0;
+    transform: translateY(35px);
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.community-label.animate        { opacity: 1; transform: translateY(0); transition-delay: 0s;     }
+.community-description.animate  { opacity: 1; transform: translateY(0); transition-delay: 0.15s;  }
+.button-community.animate       { opacity: 1; transform: translateY(0); transition-delay: 0.3s;   }
+.community-count-container.animate { opacity: 1; transform: translateY(0); transition-delay: 0.45s; }
+
+/* Services section */
+.services-label,
+.services-description,
+.button-services {
+    opacity: 0;
+    transform: translateY(35px);
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.services-label.animate        { opacity: 1; transform: translateY(0); transition-delay: 0s;    }
+.services-description.animate  { opacity: 1; transform: translateY(0); transition-delay: 0.15s; }
+.button-services.animate       { opacity: 1; transform: translateY(0); transition-delay: 0.15s;  }
+
+/* Events section */
+.events-label,
+.events-container,
+.button-events {
+    opacity: 0;
+    transform: translateY(35px);
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.events-label.animate     { opacity: 1; transform: translateY(0); transition-delay: 0s;    }
+.events-container.animate { opacity: 1; transform: translateY(0); transition-delay: 0.15s; }
+.button-events.animate    { opacity: 1; transform: translateY(0); transition-delay: 0.15s;  }
+
+/* Publications section */
+.pubs-title,
+.pubs-container,
+.button-pubs {
+    opacity: 0;
+    transform: translateY(35px);
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pubs-title.animate     { opacity: 1; transform: translateY(0); transition-delay: 0s;    }
+.pubs-container.animate { opacity: 1; transform: translateY(0); transition-delay: 0.15s; }
+.button-pubs.animate    { opacity: 1; transform: translateY(0); transition-delay: 0.15s;  }
+
+/* Officers section */
+.officers-title,
+.officer-photos,
+.button-officers {
+    opacity: 0;
+    transform: translateY(35px);
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.officers-title.animate   { opacity: 1; transform: translateY(0); transition-delay: 0s;    }
+.officer-photos.animate   { opacity: 1; transform: translateY(0); transition-delay: 0.15s; }
+.button-officers.animate  { opacity: 1; transform: translateY(0); transition-delay: 0.15s;  }
+
+/* Individual stat cards stagger */
+.total-members,
+.active-members,
+.followers {
+    opacity: 0;
+    transform: translateY(25px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.total-members.animate  { opacity: 1; transform: translateY(0); transition-delay: 0.3s; }
+.active-members.animate { opacity: 1; transform: translateY(0); transition-delay: 0.3s;  }
+.followers.animate      { opacity: 1; transform: translateY(0); transition-delay: 0.3s; }

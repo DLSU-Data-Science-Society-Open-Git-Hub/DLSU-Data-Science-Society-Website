@@ -1,7 +1,30 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import "../src/styles/home.css";
+
+// Hook: adds .animate class to each ref'd element when it enters the viewport
+function useScrollAnimation(refs) {
+    useEffect(() => {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("animate");
+                        observer.unobserve(entry.target); // fire once
+                    }
+                });
+            },
+            { threshold: 0.15 }
+        );
+
+        refs.forEach((ref) => {
+            if (ref.current) observer.observe(ref.current);
+        });
+
+        return () => observer.disconnect();
+    }, [refs]);
+}
 
 function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] }) {
     const [currentEventIndex, setCurrentEventIndex] = useState(0);
@@ -13,6 +36,40 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
     const pubTrackRef = useRef(null);
     const eventCardsRef = useRef([]);
     const pubCardsRef = useRef([]);
+
+    // Scroll animation refs
+    const communityLabelRef      = useRef(null);
+    const communityDescRef       = useRef(null);
+    const communityBtnRef        = useRef(null);
+    const communityCountRef      = useRef(null);
+    const totalMembersRef        = useRef(null);
+    const activeMembersRef       = useRef(null);
+    const followersRef           = useRef(null);
+
+    const servicesLabelRef       = useRef(null);
+    const servicesDescRef        = useRef(null);
+    const servicesBtnRef         = useRef(null);
+
+    const eventsLabelRef         = useRef(null);
+    const eventsContainerRef     = useRef(null);
+    const eventsBtnRef           = useRef(null);
+
+    const pubsTitleRef           = useRef(null);
+    const pubsContainerRef       = useRef(null);
+    const pubsBtnRef             = useRef(null);
+
+    const officersTitleRef       = useRef(null);
+    const officerPhotosRef       = useRef(null);
+    const officersBtnRef         = useRef(null);
+
+    useScrollAnimation([
+        communityLabelRef, communityDescRef, communityBtnRef, communityCountRef,
+        totalMembersRef, activeMembersRef, followersRef,
+        servicesLabelRef, servicesDescRef, servicesBtnRef,
+        eventsLabelRef, eventsContainerRef, eventsBtnRef,
+        pubsTitleRef, pubsContainerRef, pubsBtnRef,
+        officersTitleRef, officerPhotosRef, officersBtnRef,
+    ]);
 
     // Format date function
     const formatDate = (dateString) => {
@@ -28,47 +85,38 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
         }
     };
 
-    // Helper function to get circular index
     const getCircularIndex = (index, arrayLength) => {
         if (arrayLength === 0) return 0;
         return ((index % arrayLength) + arrayLength) % arrayLength;
     };
 
-    // Helper function to get display name
     const getDisplayName = (officer) => {
-        if (officer.fullName && officer.fullName.trim() !== '') {
-            return officer.fullName;
-        }
+        if (officer.fullName && officer.fullName.trim() !== '') return officer.fullName;
         return officer.email.split('@')[0];
     };
 
-    // Helper function to format role
     const formatRole = (role) => {
         return role.split(' ').map(word =>
             word.charAt(0).toUpperCase() + word.slice(1)
         ).join(' ');
     };
 
-    // Event carousel functions
+    // Event carousel
     const nextEvent = () => {
         if (eventsData.length > 0 && !isEventAnimating) {
             setIsEventAnimating(true);
-
             if (eventTrackRef.current) {
                 eventTrackRef.current.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
                 eventTrackRef.current.style.transform = 'translateX(calc(-50% - 385px))';
             }
-
             setTimeout(() => {
                 const newIndex = getCircularIndex(currentEventIndex + 1, eventsData.length);
-
                 if (eventTrackRef.current) {
                     eventTrackRef.current.style.transition = 'none';
                     eventTrackRef.current.style.transform = 'translateX(-50%)';
                     eventTrackRef.current.offsetHeight;
                     eventTrackRef.current.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
                 }
-
                 setCurrentEventIndex(newIndex);
                 setIsEventAnimating(false);
             }, 500);
@@ -78,48 +126,40 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
     const prevEvent = () => {
         if (eventsData.length > 0 && !isEventAnimating) {
             setIsEventAnimating(true);
-
             if (eventTrackRef.current) {
                 eventTrackRef.current.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
                 eventTrackRef.current.style.transform = 'translateX(calc(-50% + 385px))';
             }
-
             setTimeout(() => {
                 const newIndex = getCircularIndex(currentEventIndex - 1, eventsData.length);
-
                 if (eventTrackRef.current) {
                     eventTrackRef.current.style.transition = 'none';
                     eventTrackRef.current.style.transform = 'translateX(-50%)';
                     eventTrackRef.current.offsetHeight;
                     eventTrackRef.current.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
                 }
-
                 setCurrentEventIndex(newIndex);
                 setIsEventAnimating(false);
             }, 500);
         }
     };
 
-    // Publications carousel functions
+    // Publications carousel
     const nextPub = () => {
         if (publicationsData.length > 0 && !isPubAnimating) {
             setIsPubAnimating(true);
-
             if (pubTrackRef.current) {
                 pubTrackRef.current.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
                 pubTrackRef.current.style.transform = 'translateX(calc(-50% - 385px))';
             }
-
             setTimeout(() => {
                 const newIndex = getCircularIndex(currentPubIndex + 1, publicationsData.length);
-
                 if (pubTrackRef.current) {
                     pubTrackRef.current.style.transition = 'none';
                     pubTrackRef.current.style.transform = 'translateX(-50%)';
                     pubTrackRef.current.offsetHeight;
                     pubTrackRef.current.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
                 }
-
                 setCurrentPubIndex(newIndex);
                 setIsPubAnimating(false);
             }, 500);
@@ -129,22 +169,18 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
     const prevPub = () => {
         if (publicationsData.length > 0 && !isPubAnimating) {
             setIsPubAnimating(true);
-
             if (pubTrackRef.current) {
                 pubTrackRef.current.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
                 pubTrackRef.current.style.transform = 'translateX(calc(-50% + 385px))';
             }
-
             setTimeout(() => {
                 const newIndex = getCircularIndex(currentPubIndex - 1, publicationsData.length);
-
                 if (pubTrackRef.current) {
                     pubTrackRef.current.style.transition = 'none';
                     pubTrackRef.current.style.transform = 'translateX(-50%)';
                     pubTrackRef.current.offsetHeight;
                     pubTrackRef.current.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
                 }
-
                 setCurrentPubIndex(newIndex);
                 setIsPubAnimating(false);
             }, 500);
@@ -154,17 +190,27 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
     return (
         <>
             <div className="page">
+                {/* INTRODUCTION */}
                 <div className="introduction">
                     <div className="introduction-photo">
-                        <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769156375/DSS_Introduction_Photo_ari1qz.png" alt="DSS Introduction Photo"></img>
+                        <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769156375/DSS_Introduction_Photo_ari1qz.png" alt="DSS Introduction Photo" />
                     </div>
                     <div className="introduction-text">
-                        <h1 className="introduction-slogan">Building a diverse community to transform <span>data into action</span></h1>
-                        <p className="introduction-description">The <span>DLSU Data Science Society</span> is the premier data science organization at De La Salle University. It is dedicated to fostering a strong data science community by connecting students, faculty, and industry professionals.</p>
-                        <a href="about" className="home-link"><button className="button-aboutus">About Us</button></a>
+                        <h1 className="introduction-slogan">
+                            Building a diverse community to transform <span>data into action</span>
+                        </h1>
+                        <p className="introduction-description">
+                            The <span>DLSU Data Science Society</span> is the premier data science organization at De La Salle University. It is dedicated to fostering a strong data science community by connecting students, faculty, and industry professionals.
+                        </p>
+                        <a href="about" className="home-link">
+                            <button className="button-aboutus">About Us</button>
+                        </a>
                     </div>
                 </div>
+
                 <div className="spacer"></div>
+
+                {/* COMMUNITY */}
                 <div className="community">
                     <div className="container-fluid">
                         <div className="background">
@@ -180,28 +226,30 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                     </div>
 
                     <div className="community-text">
-                        <h1 className="community-label">COMMUNITY</h1>
-                        <p className="community-description">We believe in the power of collaboration and shared growth. Join a community where everyone learns, teaches, and thrives together.</p>
+                        <h1 className="community-label" ref={communityLabelRef}>COMMUNITY</h1>
+                        <p className="community-description" ref={communityDescRef}>
+                            We believe in the power of collaboration and shared growth. Join a community where everyone learns, teaches, and thrives together.
+                        </p>
                     </div>
-                    <div className="button-community">
+                    <div className="button-community" ref={communityBtnRef}>
                         <a href=" https://bit.ly/DSSMembershipForm" target="_blank"><button className="button-join-as-member">Join As Member</button></a>
                         <a href="https://bit.ly/DSSOfficerApplication" target="_blank"><button className="button-join-as-officer">Join As Officer</button></a>
                     </div>
-                    <div className="community-count-container">
-                        <div className="total-members">
-                            <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158070/Group_Icon_knsaqi.png" alt="Group Icon" className="group-icon"></img>
+                    <div className="community-count-container" ref={communityCountRef}>
+                        <div className="total-members" ref={totalMembersRef}>
+                            <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158070/Group_Icon_knsaqi.png" alt="Group Icon" className="group-icon" />
                             <p className="total-member-count">321 Total Members</p>
                             <div className="polygon-green"></div>
                             <div className="polygon-pointy-green"></div>
                         </div>
-                        <div className="active-members">
-                            <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158231/Person_Icon_itanil.png" alt="Person Icon" className="person-icon"></img>
+                        <div className="active-members" ref={activeMembersRef}>
+                            <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158231/Person_Icon_itanil.png" alt="Person Icon" className="person-icon" />
                             <p className="active-member-count">321 Active Members</p>
                             <div className="polygon-orange"></div>
                             <div className="polygon-pointy-orange"></div>
                         </div>
-                        <div className="followers">
-                            <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769155794/Cellphone_Icon_a15okw.png" alt="Cellphone Icon" className="cellphone-icon"></img>
+                        <div className="followers" ref={followersRef}>
+                            <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769155794/Cellphone_Icon_a15okw.png" alt="Cellphone Icon" className="cellphone-icon" />
                             <p className="follower-count">884 Followers</p>
                             <div className="polygon-yellow"></div>
                             <div className="polygon-pointy-yellow"></div>
@@ -209,13 +257,18 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                     </div>
                 </div>
 
+                {/* SERVICES & EVENTS */}
                 <div className="services-and-events">
                     <div className="polygon0-33"></div>
                     <div className="polygon0-66"></div>
                     <div className="services">
-                        <h1 className="services-label">Services</h1>
-                        <p className="services-description">We offer comprehensive data services to help you turn raw information into actionable insights. Our team specializes in data analysis and visualization, transforming complex datasets into clear, meaningful stories. Partner with us to make smarter, data-driven decisions.</p>
-                        <a href="services" className="home-link"><button className="button-services">Learn More</button></a>
+                        <h1 className="services-label" ref={servicesLabelRef}>Services</h1>
+                        <p className="services-description" ref={servicesDescRef}>
+                            We offer comprehensive data services to help you turn raw information into actionable insights. Our team specializes in data analysis and visualization, transforming complex datasets into clear, meaningful stories. Partner with us to make smarter, data-driven decisions.
+                        </p>
+                        <a href="services" className="home-link">
+                            <button className="button-services" ref={servicesBtnRef}>Learn More</button>
+                        </a>
                         <div className="polygon1"></div>
                         <div className="polygon2"></div>
                         <div className="polygon3"></div>
@@ -229,8 +282,8 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                     <div className="polygon3-60"></div>
                     <div className="polygon3-80"></div>
                     <div className="events">
-                        <h1 className="events-label">Events</h1>
-                        <div className="events-container">
+                        <h1 className="events-label" ref={eventsLabelRef}>Events</h1>
+                        <div className="events-container" ref={eventsContainerRef}>
                             {eventsData.length > 3 && (
                                 <button className="carousel-btn prev-btn" onClick={prevEvent} disabled={isEventAnimating}>
                                     <span>&#8249;</span>
@@ -243,12 +296,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                                             eventsData.map((event) => (
                                                 <div key={event._id} className="carousel-card">
                                                     <div className="event-card">
-                                                        <img
-                                                            src={event.image}
-                                                            alt={event.title}
-                                                            className="event-photo"
-                                                            onError={(e) => { e.target.onerror = null; }}
-                                                        />
+                                                        <img src={event.image} alt={event.title} className="event-photo" onError={(e) => { e.target.onerror = null; }} />
                                                         <p className="event-title">{event.title}</p>
                                                         <br />
                                                         <p className="event-date">{formatDate(event.date)}</p>
@@ -259,7 +307,6 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                                             [-2, -1, 0, 1, 2].map((relativeIndex) => {
                                                 const actualIndex = getCircularIndex(currentEventIndex + relativeIndex, eventsData.length);
                                                 const event = eventsData[actualIndex];
-
                                                 return event ? (
                                                     <div
                                                         key={`${event._id}-${relativeIndex}-${currentEventIndex}`}
@@ -267,12 +314,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                                                         ref={el => eventCardsRef.current[relativeIndex + 2] = el}
                                                     >
                                                         <div className="event-card">
-                                                            <img
-                                                                src={event.image}
-                                                                alt={event.title}
-                                                                className="event-photo"
-                                                                onError={(e) => { e.target.onerror = null; }}
-                                                            />
+                                                            <img src={event.image} alt={event.title} className="event-photo" onError={(e) => { e.target.onerror = null; }} />
                                                             <p className="event-title">{event.title}</p>
                                                             <br />
                                                             <p className="event-date">{formatDate(event.date)}</p>
@@ -294,7 +336,9 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                                 </button>
                             )}
                         </div>
-                        <a href="our-work" className="home-link"><button className="button-events">See More Events</button></a>
+                        <a href="our-work" className="home-link">
+                            <button className="button-events" ref={eventsBtnRef}>See More Events</button>
+                        </a>
                         <div className="polygon4"></div>
                         <div className="polygon5"></div>
                         <div className="polygon6"></div>
@@ -303,6 +347,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                     <div className="polygon6-40"></div>
                 </div>
 
+                {/* PUBLICATIONS */}
                 <div className="pubs">
                     <div className="container-fluid">
                         <div className="background">
@@ -316,12 +361,12 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                             <div className="cube"></div>
                         </div>
                     </div>
-                    
-                    <div className="pubs-title">
+
+                    <div className="pubs-title" ref={pubsTitleRef}>
                         <span className="pubs-title1">DSS </span>
                         <span className="pubs-title2">Publications</span>
                     </div>
-                    <div className="pubs-container">
+                    <div className="pubs-container" ref={pubsContainerRef}>
                         {publicationsData.length > 3 && (
                             <button className="carousel-btn prev-btn" onClick={prevPub} disabled={isPubAnimating}>
                                 <span>&#8249;</span>
@@ -335,12 +380,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                                             <div key={pub._id} className="carousel-card">
                                                 <div className="pubs-card">
                                                     <div className="pub-details-container">
-                                                        <img
-                                                            src={pub.image}
-                                                            alt={pub.title}
-                                                            className="pubs-photo"
-                                                            onError={(e) => { e.target.onerror = null; }}
-                                                        />
+                                                        <img src={pub.image} alt={pub.title} className="pubs-photo" onError={(e) => { e.target.onerror = null; }} />
                                                         <p className="pubs-title-text">{pub.title}</p>
                                                         <br />
                                                         <p className="pubs-date">{formatDate(pub.postedAt)}</p>
@@ -348,9 +388,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                                                         <p className="pubs-postedby"><b>Posted By:</b> {pub.postedBy}</p>
                                                         <br />
                                                         <p className="pubs-description">
-                                                            {pub.description.length > 200
-                                                                ? `${pub.description.substring(0, 200)}...`
-                                                                : pub.description}
+                                                            {pub.description.length > 200 ? `${pub.description.substring(0, 200)}...` : pub.description}
                                                         </p>
                                                     </div>
                                                     <div className="pubs-button-place">
@@ -365,7 +403,6 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                                         [-2, -1, 0, 1, 2].map((relativeIndex) => {
                                             const actualIndex = getCircularIndex(currentPubIndex + relativeIndex, publicationsData.length);
                                             const pub = publicationsData[actualIndex];
-
                                             return pub ? (
                                                 <div
                                                     key={`${pub._id}-${relativeIndex}-${currentPubIndex}`}
@@ -373,12 +410,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                                                     ref={el => pubCardsRef.current[relativeIndex + 2] = el}
                                                 >
                                                     <div className="pubs-card">
-                                                        <img
-                                                            src={pub.image}
-                                                            alt={pub.title}
-                                                            className="pubs-photo"
-                                                            onError={(e) => { e.target.onerror = null; }}
-                                                        />
+                                                        <img src={pub.image} alt={pub.title} className="pubs-photo" onError={(e) => { e.target.onerror = null; }} />
                                                         <div className="pub-details-container">
                                                             <p className="pubs-title-text">{pub.title}</p>
                                                             <br />
@@ -387,9 +419,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                                                             <p className="pubs-postedby"><b>Posted By:</b> {pub.postedBy}</p>
                                                             <br />
                                                             <p className="pubs-description">
-                                                                {pub.description.length > 150
-                                                                    ? `${pub.description.substring(0, 150)}...`
-                                                                    : pub.description}
+                                                                {pub.description.length > 150 ? `${pub.description.substring(0, 150)}...` : pub.description}
                                                             </p>
                                                         </div>
                                                         <div className="pubs-button-place">
@@ -415,11 +445,14 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                             </button>
                         )}
                     </div>
-                    <a href="our-work" className="home-link"><button className="button-pubs">Read More Publications</button></a>
+                    <a href="our-work" className="home-link">
+                        <button className="button-pubs" ref={pubsBtnRef}>Read More Publications</button>
+                    </a>
                 </div>
 
+                {/* OFFICERS */}
                 <div className="officers">
-                    <h1 className="officers-title">OFFICERS</h1>
+                    <h1 className="officers-title" ref={officersTitleRef}>OFFICERS</h1>
 
                     <div className="officers-cube-bg">
                         <div className="officer-cube"></div>
@@ -432,7 +465,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                         <div className="officer-cube"></div>
                     </div>
 
-                    <div className="officer-photos">
+                    <div className="officer-photos" ref={officerPhotosRef}>
                         {coreOfficers.length > 0 ? (
                             <>
                                 {coreOfficers.map(officer => {
@@ -498,7 +531,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                         )}
                     </div>
                     <a href="officers" className="home-link">
-                        <button className="button-officers">See the Rest</button>
+                        <button className="button-officers" ref={officersBtnRef}>See the Rest</button>
                     </a>
                     <div className="polygon6-60"></div>
                     <div className="polygon6-80"></div>

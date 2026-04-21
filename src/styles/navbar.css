@@ -9,20 +9,54 @@
     z-index: 99;
     width: 100vw;
     box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    animation: navSlideDown 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes navSlideDown {
+    from { transform: translateY(-100%); opacity: 0; }
+    to   { transform: translateY(0);     opacity: 1; }
 }
 
 .navbar img {
     height: 45px;
     cursor: pointer;
+    /* Logo fades in after navbar */
+    animation: fadeIn 0.5s ease both;
+    animation-delay: 0.4s;
+    transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.navbar img:hover {
+    transform: scale(1.07) rotate(-2deg);
+    filter: drop-shadow(0 4px 8px rgba(19,48,32,0.18));
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
 }
 
 .navbar-link {
     text-decoration: none;
 }
 
+/* Stagger nav links on load */
+.navbar-buttons a:nth-child(1) button { animation: navLinkFadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both; animation-delay: 0.45s; }
+.navbar-buttons a:nth-child(2) button { animation: navLinkFadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both; animation-delay: 0.55s; }
+.navbar-buttons a:nth-child(3) button { animation: navLinkFadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both; animation-delay: 0.65s; }
+.navbar-buttons a:nth-child(4) button { animation: navLinkFadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both; animation-delay: 0.75s; }
+.navbar-buttons a:nth-child(5) button { animation: navLinkFadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both; animation-delay: 0.85s; }
+.navbar-buttons a:nth-child(6) button { animation: navLinkFadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both; animation-delay: 0.95s; }
+
+@keyframes navLinkFadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Active state ── */
 .navbar-link.active button {
-    font-weight: 550;
-    color: #133020;
+    font-weight: 700;
+    color: #327039;
 }
 
 .navbar-link.active button::after {
@@ -34,8 +68,6 @@
     width: 100%;
     background: #F2C34E;
     border-radius: 2px;
-    font-weight: 600;
-    color: black;
 }
 
 .navbar-buttons {
@@ -55,14 +87,12 @@
     position: relative;
     font-family: 'Montserrat', sans-serif;
     font-weight: 600;
+    transition: color 0.25s ease;
+    /* clip-path for the "wipe" reveal of the underline */
 }
 
-.navbar-buttons button a {
-    text-decoration: none;
-    color: #333;
-}
-
-.navbar-buttons button:hover::after {
+/* Underline: drawn left-to-right on hover, wiped right-to-left on leave */
+.navbar-buttons button::after {
     content: "";
     position: absolute;
     left: 0;
@@ -71,6 +101,34 @@
     width: 100%;
     background: #F2C34E;
     border-radius: 2px;
+    /* Start clipped (invisible), expand to full width on hover */
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.navbar-buttons button:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+}
+
+/* When hovering OUT, wipe from right to left */
+.navbar-buttons button:not(:hover)::after {
+    transform: scaleX(0);
+    transform-origin: right center;
+}
+
+.navbar-buttons button:hover {
+    color: #133020;
+}
+
+/* ── Auth buttons ── */
+.auth-buttons {
+    animation: fadeIn 0.5s ease both;
+    animation-delay: 1.05s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .officer-login,
@@ -83,11 +141,27 @@
     cursor: pointer;
     font-size: 17px;
     font-family: 'Montserrat', sans-serif;
-    transition: background-color 0.2s ease-in-out;
+    position: relative;
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+.officer-login span,
+.admin-button span,
+.officer-login,
+.admin-button {
+    position: relative;
+    z-index: 1;
+}
+
+.officer-login:hover,
+.admin-button:hover {
+    background-color: #F0BE49;
+    box-shadow: 0 4px 14px rgba(242,195,78,0.35);
 }
 
 .logout-button {
-    background: black;
+    background: #1a1a1a;
     color: white;
     padding: 10px 24px;
     border: none;
@@ -95,24 +169,35 @@
     cursor: pointer;
     font-size: 17px;
     font-family: 'Montserrat', sans-serif;
-    margin-left: 10px;
-    transition: background-color 0.2s ease-in-out;
+    position: relative;
+    overflow: hidden;
+    transition: color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.logout-button::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #DD5C36;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 0;
+    border-radius: 8px;
+}
+
+.logout-button:hover::before {
+    transform: scaleX(1);
+}
+
+.logout-button:hover {
+    color: white;
+    box-shadow: 0 4px 14px rgba(221,92,54,0.35);
 }
 
 .officer-login a {
     text-decoration: none;
     color: white;
-}
-
-.officer-login:hover,
-.admin-button:hover {
-    background-color: #F2C34E;
-    cursor: pointer;
-}
-
-.logout-button:hover {
-    background-color: #DD5C36;
-    cursor: pointer;
 }
 
 /* ── Logout popup ── */
@@ -251,12 +336,12 @@
     height: 3px;
     background-color: #333;
     border-radius: 2px;
-    transition: all 0.3s ease;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.hamburger.open .bar:nth-child(1) { transform: translateY(8px) rotate(45deg); }
-.hamburger.open .bar:nth-child(2) { opacity: 0; }
-.hamburger.open .bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+.hamburger.open .bar:nth-child(1) { transform: translateY(8px) rotate(45deg);  background-color: #133020; }
+.hamburger.open .bar:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.hamburger.open .bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); background-color: #133020; }
 
 /* ══════════════════════════════════════
    1200px — tighten spacing, hide auth buttons
@@ -275,7 +360,6 @@
         font-size: 15px;
     }
 
-    /* Hide auth buttons at 1200px and below */
     .officer-login,
     .admin-button,
     .logout-button {
@@ -291,20 +375,15 @@
         display: flex;
     }
 
-    /* 
-      Dropdown panel: slides down from the navbar, 
-      NOT full-screen — just a clean card below the bar 
-    */
     .navbar-menu {
         position: fixed;
-        /* sits right below the navbar (~69px tall) */
         top: 69px;
-        right: -110%;          /* hidden off-screen to the right */
-        width: 260px;          /* compact panel, not full width */
+        right: -110%;
+        width: 260px;
         height: auto;
         max-height: calc(100vh - 69px);
         background: white;
-        border-radius: 0 0 0 16px;   /* rounded bottom-left corner */
+        border-radius: 0 0 0 16px;
         box-shadow: -4px 6px 24px rgba(0,0,0,0.14);
         border-left: 3px solid #F2C34E;
         border-bottom: 3px solid #F2C34E;
@@ -314,12 +393,25 @@
         justify-content: flex-start;
         padding: 24px 28px 32px;
         overflow-y: auto;
-        transition: right 0.3s ease;
+        transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
         z-index: 98;
     }
 
     .navbar-menu.open {
         right: 0;
+    }
+
+    /* Stagger mobile links when panel opens */
+    .navbar-menu.open .navbar-buttons a:nth-child(1) { animation: mobileLinkIn 0.3s ease both; animation-delay: 0.05s; }
+    .navbar-menu.open .navbar-buttons a:nth-child(2) { animation: mobileLinkIn 0.3s ease both; animation-delay: 0.10s; }
+    .navbar-menu.open .navbar-buttons a:nth-child(3) { animation: mobileLinkIn 0.3s ease both; animation-delay: 0.15s; }
+    .navbar-menu.open .navbar-buttons a:nth-child(4) { animation: mobileLinkIn 0.3s ease both; animation-delay: 0.20s; }
+    .navbar-menu.open .navbar-buttons a:nth-child(5) { animation: mobileLinkIn 0.3s ease both; animation-delay: 0.25s; }
+    .navbar-menu.open .navbar-buttons a:nth-child(6) { animation: mobileLinkIn 0.3s ease both; animation-delay: 0.30s; }
+
+    @keyframes mobileLinkIn {
+        from { opacity: 0; transform: translateX(16px); }
+        to   { opacity: 1; transform: translateX(0); }
     }
 
     .navbar-buttons {
@@ -339,10 +431,9 @@
         border-bottom: 1px solid #f0f0f0;
     }
 
-    /* Remove the underline hover effect inside the panel — use bg highlight instead */
-    .navbar-buttons button:hover::after {
-        display: none;
-    }
+    /* Replace underline hover with colour change inside panel */
+    .navbar-buttons button::after { display: none; }
+    .navbar-buttons button:hover::after { display: none; }
 
     .navbar-buttons button:hover {
         color: #133020;
@@ -358,7 +449,6 @@
         display: none;
     }
 
-    /* Auth buttons stay hidden inside mobile menu too */
     .auth-buttons {
         display: none;
     }

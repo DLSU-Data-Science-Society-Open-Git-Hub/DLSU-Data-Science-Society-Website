@@ -4,7 +4,7 @@
 }
 
 .container-about {
-    margin-top: 125px;
+    margin-top: 155px;
     display: flex;
     justify-content: center;
     flex-direction: column;
@@ -104,6 +104,11 @@
     padding: 60px 50px 60px 50px;
     position: relative;
     overflow: hidden;
+    opacity: 0;
+    transform: translateX(-40px);
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: 0.05s;
 }
 
 .mission::before {
@@ -124,6 +129,11 @@
     padding: 60px 50px 60px 50px;
     position: relative;
     overflow: hidden;
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: 0.15s;
 }
 
 .vision::before {
@@ -690,6 +700,16 @@
     .dev-group--leads .dev-names-list li {
         font-size: 1.1rem;
     }
+
+    /* Override mission/vision animation for mobile - switch to fadeUp */
+    .mission,
+    .vision {
+        transform: translateY(35px);
+    }
+    .mission.animate,
+    .vision.animate {
+        transform: translateY(0);
+    }
 }
 
 @media (max-width: 768px) {
@@ -835,4 +855,60 @@
         right: -12px;
         font-size: 1.1rem;
     }
+}
+
+/* ====== ABOUT PAGE — ENTRANCE ANIMATIONS ====== */
+
+/* Shared keyframes */
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Page-load: title fades up immediately ── */
+.about-title {
+    animation: fadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 0.1s;
+}
+
+.about-description {
+    animation: fadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 0.25s;
+}
+
+/* ── Scroll-triggered elements (JS adds .animate) ── */
+.about-image-background,
+.affiliations-title,
+.CCS-image-description-container,
+.ALTDSI-image-description-container,
+.developed-by-eyebrow,
+.developed-by-title,
+.developed-by-divider,
+.dev-group {
+    opacity: 0;
+    transform: translateY(35px);
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-image-background.animate           { opacity: 1; transform: translateY(0); transition-delay: 0s;    }
+
+.affiliations-title.animate               { opacity: 1; transform: translateY(0); transition-delay: 0s;    }
+.CCS-image-description-container.animate  { opacity: 1; transform: translateY(0); transition-delay: 0.15s; }
+.ALTDSI-image-description-container.animate { opacity: 1; transform: translateY(0); transition-delay: 0.15s; }
+
+.developed-by-eyebrow.animate  { opacity: 1; transform: translateY(0); transition-delay: 0s;    }
+.developed-by-title.animate    { opacity: 1; transform: translateY(0); transition-delay: 0.1s;  }
+.developed-by-divider.animate  { opacity: 1; transform: translateY(0); transition-delay: 0.2s;  }
+
+/* Dev groups stagger via nth-child */
+.dev-group.animate                     { opacity: 1; transform: translateY(0); transition-delay: 0.25s; }
+.dev-group:nth-child(2).animate        { transition-delay: 0.35s; }
+.dev-group:nth-child(3).animate        { transition-delay: 0.45s; }
+
+/* Mission & Vision panels - animate individually (not the container) */
+.mission.animate,
+.vision.animate {
+    opacity: 1;
+    transform: translateX(0);
 }

@@ -4,7 +4,7 @@
 }
 
 .container-services {
-    margin-top: 125px;
+    margin-top: 155px;
     max-width: 1200px; 
     margin-left: auto;
     margin-right: auto;
@@ -21,6 +21,10 @@
     font-weight: 700;
     text-align: center;
     width: 100%;
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: 0.1s;
 }
 
 .page-title-1{
@@ -44,6 +48,10 @@
     max-width: 800px;
     margin: 0 auto;
     margin-bottom: 10px;
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: 0.25s;
 }
 
 .services-cards {
@@ -68,13 +76,11 @@
     justify-content: center;
     text-align: center;
     min-height: 300px;
-    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.analysis-card:hover,
-.visualization-card:hover {
-    transform: translateY(-5px);
-    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(-40px);
 }
 
 .analysis-card {
@@ -84,6 +90,7 @@
         #4a3c0a 40%,  
         #111a0f 80%   
     );
+    transition-delay: 0.1s;
 }
 
 .visualization-card {
@@ -93,6 +100,47 @@
         #4a3c0a 40%,  
         #111a0f 80%   
     );
+    transform: translateX(40px);
+    transition-delay: 0.2s;
+}
+
+/* Add shine effect on hover */
+.analysis-card::before,
+.visualization-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.2),
+        transparent
+    );
+    transition: left 0.6s ease;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.analysis-card:hover::before,
+.visualization-card:hover::before {
+    left: 100%;
+}
+
+.analysis-card:hover,
+.visualization-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    cursor: pointer;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+/* Animation when cards come into view */
+.analysis-card.animate,
+.visualization-card.animate {
+    opacity: 1;
+    transform: translateX(0);
 }
 
 .analysis-title,
@@ -100,12 +148,22 @@
     font-size: 2rem;
     margin-bottom: 15px;
     margin-top: 20px;
+    position: relative;
+    z-index: 2;
+    transition: transform 0.3s ease;
+}
+
+.analysis-card:hover .analysis-title,
+.visualization-card:hover .visualization-title {
+    transform: scale(1.05);
 }
 
 .analysis-description,
 .visualization-description {
     font-size: 1rem;
     line-height: 1.5;
+    position: relative;
+    z-index: 2;
 }
 
 .analysis-icon,
@@ -115,6 +173,14 @@
     background-repeat: no-repeat;
     background-position: center;
     background-size: contain;
+    transition: transform 0.3s ease;
+    position: relative;
+    z-index: 2;
+}
+
+.analysis-card:hover .analysis-icon,
+.visualization-card:hover .visualization-icon {
+    transform: scale(1.1);
 }
 
 .analysis-icon {
@@ -135,15 +201,104 @@
     font-weight: bold;
     border-radius: 30px;
     cursor: pointer;
-    transition: 0.3s ease;
+    transition: all 0.3s ease;
     margin-top: 20px;
     margin-bottom: 110px;
-    font-family: 'Montserrat', sans-serifs;
+    font-family: 'Montserrat', sans-serif;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: 0.35s;
+}
+
+.request-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.request-btn:hover::before {
+    width: 300px;
+    height: 300px;
 }
 
 .request-btn:hover {
     background-color: #dd5c36;
     color: white;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.request-btn:active {
+    transform: translateY(0);
+}
+
+/* Add decorative elements */
+.container-services::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: radial-gradient(circle at 10% 20%, rgba(240, 190, 73, 0.03) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Floating animation for icons */
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+/* Keyframe animations */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+/* Add service badges */
+.service-badge {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(5px);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    z-index: 2;
 }
 
 /* Mobile Responsiveness */
@@ -158,6 +313,12 @@
     .visualization-card {
         width: 100%;
         max-width: 500px;
+        transform: translateY(30px);
+    }
+    
+    .analysis-card.animate,
+    .visualization-card.animate {
+        transform: translateY(0);
     }
     
     .page-title {
@@ -168,11 +329,17 @@
     .visualization-title {
         font-size: 1.8rem;
     }
+    
+    .request-btn {
+        padding: 15px 50px;
+        font-size: 1.3rem;
+    }
 }
 
 @media (max-width: 600px) {
     .container-services {
         padding: 0 15px;
+        margin-top: 120px;
     }
     
     .page-title {
@@ -195,4 +362,52 @@
     .visualization-title {
         font-size: 1.6rem;
     }
+    
+    .analysis-description,
+    .visualization-description {
+        font-size: 0.9rem;
+    }
+    
+    .analysis-icon,
+    .visualization-icon {
+        width: 45px;
+        height: 45px;
+    }
+    
+    .request-btn {
+        padding: 12px 40px;
+        font-size: 1.2rem;
+        margin-bottom: 80px;
+    }
+}
+
+/* Add loading animation for cards */
+@keyframes cardGlow {
+    0% {
+        box-shadow: 0 0 0 0 rgba(240, 190, 73, 0.4);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(240, 190, 73, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(240, 190, 73, 0);
+    }
+}
+
+.analysis-card:focus-visible,
+.visualization-card:focus-visible {
+    outline: none;
+    animation: cardGlow 1s ease;
+}
+
+/* Improve text readability */
+.analysis-description,
+.visualization-description {
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* Add a subtle border glow on hover */
+.analysis-card:hover,
+.visualization-card:hover {
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 0 2px rgba(240, 190, 73, 0.3);
 }

@@ -66,7 +66,7 @@
    ══════════════════════════════════ */
 
 .container-officers {
-    margin-top: 125px;
+    margin-top: 155px;
     display: flex;
     justify-content: center;
     flex-direction: column;
@@ -424,3 +424,75 @@
         width: 88%;
     }
 }
+
+/* ====== OFFICERS PAGE — ENTRANCE ANIMATIONS ====== */
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Page-load: header ── */
+.officers-header h1 {
+    animation: fadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 0.1s;
+}
+
+.officers-header p {
+    animation: fadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 0.25s;
+}
+
+/* ── Scroll-triggered: section headings ── */
+.core-exec-cards h2,
+.committee-section h2,
+.assocs,
+.committee-divider {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.core-exec-cards h2.animate    { opacity: 1; transform: translateY(0); transition-delay: 0s;   }
+.committee-section h2.animate  { opacity: 1; transform: translateY(0); transition-delay: 0s;   }
+.assocs.animate                { opacity: 1; transform: translateY(0); transition-delay: 0s;   }
+.committee-divider.animate     { opacity: 1; transform: translateY(0); transition-delay: 0.05s;}
+
+/* ── Officer cards: staggered cascade ── */
+.card-section {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-section.animate { opacity: 1; transform: translateY(0); }
+
+/* Up to 4-col stagger */
+.card-section:nth-child(4n+2).animate { transition-delay: 0.08s;  }
+.card-section:nth-child(4n+3).animate { transition-delay: 0.16s;  }
+.card-section:nth-child(4n+4).animate { transition-delay: 0.24s;  }
+
+/* Keep hover lift intact after animation settles */
+.card-section.animate:hover {
+    transform: translateY(-3px);
+}
+
+/* ── Associate names fade in as a group ── */
+.assoc-name {
+    opacity: 0;
+    transform: translateY(15px);
+    transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.assoc-name.animate { opacity: 1; transform: translateY(0); }
+
+/* Gentle stagger across the name list */
+.assoc-name:nth-child(2).animate  { transition-delay: 0.05s;  }
+.assoc-name:nth-child(3).animate  { transition-delay: 0.10s;  }
+.assoc-name:nth-child(4).animate  { transition-delay: 0.15s;  }
+.assoc-name:nth-child(5).animate  { transition-delay: 0.20s;  }
+.assoc-name:nth-child(6).animate  { transition-delay: 0.25s;  }
+.assoc-name:nth-child(n+7).animate { transition-delay: 0.30s; }

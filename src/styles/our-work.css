@@ -126,7 +126,7 @@
   }
 }
 
-/* Gradient animation keyframes - if needed for future use */
+/* Gradient animation keyframes */
 @keyframes Gradient {
   0% {
     background-position: 0% 50%;
@@ -141,7 +141,7 @@
 
 .container-our-work {
     padding: 10px 40px;
-    margin-top: 125px;
+    margin-top: 155px;
     display: flex;
     justify-content: center;
     flex-direction: column;
@@ -202,11 +202,11 @@
 /* Events Container Styles */
 .container-events {
     display: grid;
-    grid-template-columns: repeat(3, 300px); /* Fixed width for cards */
-    gap: 30px; /* Minimal gap between cards */
-    row-gap: 20px; /* Keep vertical spacing */
+    grid-template-columns: repeat(3, 300px);
+    gap: 30px;
+    row-gap: 20px;
     width: 100%;
-    justify-content: center; /* Center the grid horizontally */
+    justify-content: center;
     margin-bottom: 40px;
 }
 
@@ -220,7 +220,7 @@
 
 @media (max-width: 768px) {
     .container-events {
-        grid-template-columns: 300px; /* Single column with fixed width */
+        grid-template-columns: 300px;
         gap: 30px;
         justify-content: center;
     }
@@ -233,20 +233,21 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    width: 300px; /* Fixed width */
-    height: 500px; /* Fixed height */
-    margin: 0; /* Remove auto margin since grid handles positioning */
+    width: 300px;
+    height: 500px;
+    margin: 0;
     box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-    transition: transform 0.2s ease-in-out;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .event-card:hover {
-    transform: translateY(-3px);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
 }
 
 .event-image-placeholder {
     width: 100%;
-    height: 180px; /* Adjusted for smaller card */
+    height: 180px;
     background-color: #d8d8d8;
 }
 
@@ -261,7 +262,7 @@
     display: flex;
     flex-direction: column;
     flex-grow: 1;
-    height: calc(450px - 180px); /* Calculate remaining height */
+    height: calc(450px - 180px);
     overflow: hidden;
 }
 
@@ -317,11 +318,11 @@
 /* Publications Container Styles */
 .container-publications {
     display: grid;
-    grid-template-columns: repeat(3, 300px); /* Fixed width for cards */
-    gap: 30px; /* Minimal gap between cards */
-    row-gap: 20px; /* Keep vertical spacing */
+    grid-template-columns: repeat(3, 300px);
+    gap: 30px;
+    row-gap: 20px;
     width: 100%;
-    justify-content: center; /* Center the grid horizontally */
+    justify-content: center;
     margin-bottom: 40px;
 }
 
@@ -335,7 +336,7 @@
 
 @media (max-width: 768px) {
     .container-publications {
-        grid-template-columns: 300px; /* Single column with fixed width */
+        grid-template-columns: 300px;
         gap: 30px;
         justify-content: center;
     }
@@ -348,20 +349,21 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    width: 300px; /* Fixed width */
-    height: 500px; /* Fixed height */
-    margin: 0; /* Remove auto margin since grid handles positioning */
+    width: 300px;
+    height: 500px;
+    margin: 0;
     box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-    transition: transform 0.2s ease-in-out;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .publication-card:hover {
-    transform: translateY(-3px);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
 }
 
 .publication-image-placeholder {
     width: 100%;
-    height: 180px; /* Adjusted for smaller card */
+    height: 180px;
     background-color: #d8d8d8;
 }
 
@@ -376,7 +378,7 @@
     display: flex;
     flex-direction: column;
     flex-grow: 1;
-    height: calc(450px - 180px); /* Calculate remaining height */
+    height: calc(450px - 180px);
     overflow: hidden;
 }
 
@@ -479,6 +481,115 @@
     text-align: center;
 }
 
+/* ====== ANIMATIONS ====== */
+
+/* Fade Up Keyframe */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Fade In Keyframe */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Slide In From Left */
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Slide In From Right */
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Scale Up */
+@keyframes scaleUp {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Page-load animations */
+.our-events-title {
+    animation: fadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 0.1s;
+}
+
+.our-publications-title {
+    animation: fadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 0.1s;
+}
+
+.section-divider {
+    animation: scaleUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 0.2s;
+}
+
+/* Scroll-triggered elements (initially hidden) */
+.event-card,
+.publication-card,
+.pagination-container {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* When animate class is added */
+.event-card.animate,
+.publication-card.animate,
+.pagination-container.animate {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Stagger children animations */
+.container-events .event-card.animate:nth-child(1) { transition-delay: 0.05s; }
+.container-events .event-card.animate:nth-child(2) { transition-delay: 0.1s; }
+.container-events .event-card.animate:nth-child(3) { transition-delay: 0.15s; }
+.container-events .event-card.animate:nth-child(4) { transition-delay: 0.2s; }
+.container-events .event-card.animate:nth-child(5) { transition-delay: 0.25s; }
+.container-events .event-card.animate:nth-child(6) { transition-delay: 0.3s; }
+
+.container-publications .publication-card.animate:nth-child(1) { transition-delay: 0.05s; }
+.container-publications .publication-card.animate:nth-child(2) { transition-delay: 0.1s; }
+.container-publications .publication-card.animate:nth-child(3) { transition-delay: 0.15s; }
+.container-publications .publication-card.animate:nth-child(4) { transition-delay: 0.2s; }
+.container-publications .publication-card.animate:nth-child(5) { transition-delay: 0.25s; }
+.container-publications .publication-card.animate:nth-child(6) { transition-delay: 0.3s; }
+
 /* Tablet & Mobile Styles */
 @media (max-width: 1024px) {
     .container-our-work {
@@ -507,6 +618,25 @@
     .pagination-container {
         gap: 15px;
     }
+    
+    /* Adjust stagger for mobile */
+    .container-events .event-card.animate:nth-child(1),
+    .container-events .event-card.animate:nth-child(2),
+    .container-events .event-card.animate:nth-child(3),
+    .container-events .event-card.animate:nth-child(4),
+    .container-events .event-card.animate:nth-child(5),
+    .container-events .event-card.animate:nth-child(6) {
+        transition-delay: 0s;
+    }
+    
+    .container-publications .publication-card.animate:nth-child(1),
+    .container-publications .publication-card.animate:nth-child(2),
+    .container-publications .publication-card.animate:nth-child(3),
+    .container-publications .publication-card.animate:nth-child(4),
+    .container-publications .publication-card.animate:nth-child(5),
+    .container-publications .publication-card.animate:nth-child(6) {
+        transition-delay: 0s;
+    }
 }
 
 @media (max-width: 480px) {
@@ -518,24 +648,24 @@
 
     .container-events,
     .container-publications {
-        grid-template-columns: 300px; /* Keep fixed width on mobile */
+        grid-template-columns: 300px;
     }
 
     .event-card,
     .publication-card {
-        max-width: 300px; /* Keep fixed width */
-        height: 420px; /* Slightly shorter on mobile */
+        max-width: 300px;
+        height: 420px;
     }
 
     .event-image-placeholder,
     .publication-image-placeholder {
-        height: 160px; /* Adjusted for mobile */
+        height: 160px;
     }
 
     .event-content,
     .publication-content {
         padding: 15px;
-        height: calc(420px - 160px); /* Adjusted for mobile */
+        height: calc(420px - 160px);
     }
 
     .event-title,
@@ -557,7 +687,7 @@
 @media (max-width: 350px) {
     .container-events,
     .container-publications {
-        grid-template-columns: 280px; /* Slightly smaller for very small screens */
+        grid-template-columns: 280px;
     }
 
     .event-card,
