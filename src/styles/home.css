@@ -732,7 +732,6 @@
     position: absolute;
     display: flex;
     height: 100%;
-    width: max-content;
     left: 50%;
     transform: translateX(-50%);
     transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
@@ -741,9 +740,8 @@
     backface-visibility: hidden;
 }
 
-/* Card positions */
 .carousel-card {
-    width: 350px;
+    width: calc((77vw * 0.92) / 3 - 10px);
     height: 250px;
     flex-shrink: 0;
     transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1922,7 +1920,7 @@ button:disabled {
     /* Card positions */
     .carousel-card {
         width: 310px;
-        height: 195px;
+        height: 250px;
         flex-shrink: 0;
         transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
         opacity: 1;
@@ -2612,6 +2610,7 @@ button:disabled {
     /* Events and Pubs Carousels */
     .carousel-card {
         width: 280px;
+        height: 250px;
     }
     
     .pubs-card {
@@ -2816,7 +2815,7 @@ button:disabled {
 
     .carousel-card {
         width: 270px;
-        height: auto;
+        height: 250px;
         margin-inline: 10px;
     }
 
@@ -2830,7 +2829,7 @@ button:disabled {
     }
 
     .event-card {
-        height: auto;
+        height: 300px;
         padding: 14px;
     }
 
@@ -3011,6 +3010,8 @@ button:disabled {
     .polygon8 {
         display: none;
     }
+
+    
 }
 
 /* ============================================================
@@ -3140,7 +3141,7 @@ button:disabled {
 
     .carousel-card {
         width: 280px;
-        height: auto;
+        height: 250px;
         margin-inline: 120px;
     }
 
@@ -3153,12 +3154,12 @@ button:disabled {
     }
 
     .event-card {
-        height: auto;
+        height: 300px;
         padding: 12px;
     }
 
     .event-photo {
-        height: 140px;
+        height: 175px;
     }
 
     .pubs-card {
@@ -3656,6 +3657,7 @@ button:disabled {
     }
 
     .event-card {
+        height: 310px;
         padding: 12px;
     }
 
@@ -3665,7 +3667,7 @@ button:disabled {
 
     .pubs-card {
         height: 400px;
-        padding: 15px;
+        padding: 0px;
     }
 
     .pubs-photo {
