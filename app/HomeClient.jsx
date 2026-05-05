@@ -101,13 +101,31 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
         ).join(' ');
     };
 
-    // Event carousel
+    // Add this helper function before your carousel functions
+    const getCardWidth = () => {
+        const vw = window.innerWidth;
+        if (vw <= 480) {
+            // 280px card + 53px * 2 margin-inline = 386px step
+            return 280 + 53 * 2;
+        } else if (vw <= 768) {
+            // 280px card + 53px * 2 margin-inline = 386px step
+            return 280 + 53 * 2;
+        } else if (vw <= 1200) {
+            // 270px card + 10px * 2 margin-inline = 290px step
+            return 270 + 10 * 2;
+        } else {
+            // desktop: calc((77vw * 0.92) / 3 - 10px) + 10px margins = (77vw * 0.92) / 3
+            return (vw * 0.77) / 3 - 10;
+        }
+    };
+
     const nextEvent = () => {
         if (eventsData.length > 0 && !isEventAnimating) {
             setIsEventAnimating(true);
             if (eventTrackRef.current) {
+                const cardWidth = getCardWidth();
                 eventTrackRef.current.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
-                eventTrackRef.current.style.transform = 'translateX(calc(-50% - 385px))';
+                eventTrackRef.current.style.transform = `translateX(calc(-50% - ${cardWidth}px))`;
             }
             setTimeout(() => {
                 const newIndex = getCircularIndex(currentEventIndex + 1, eventsData.length);
@@ -127,8 +145,9 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
         if (eventsData.length > 0 && !isEventAnimating) {
             setIsEventAnimating(true);
             if (eventTrackRef.current) {
+                const cardWidth = getCardWidth();
                 eventTrackRef.current.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
-                eventTrackRef.current.style.transform = 'translateX(calc(-50% + 385px))';
+                eventTrackRef.current.style.transform = `translateX(calc(-50% + ${cardWidth}px))`;
             }
             setTimeout(() => {
                 const newIndex = getCircularIndex(currentEventIndex - 1, eventsData.length);
@@ -144,13 +163,13 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
         }
     };
 
-    // Publications carousel
     const nextPub = () => {
         if (publicationsData.length > 0 && !isPubAnimating) {
             setIsPubAnimating(true);
             if (pubTrackRef.current) {
+                const cardWidth = getCardWidth();
                 pubTrackRef.current.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
-                pubTrackRef.current.style.transform = 'translateX(calc(-50% - 385px))';
+                pubTrackRef.current.style.transform = `translateX(calc(-50% - ${cardWidth}px))`;
             }
             setTimeout(() => {
                 const newIndex = getCircularIndex(currentPubIndex + 1, publicationsData.length);
@@ -170,8 +189,9 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
         if (publicationsData.length > 0 && !isPubAnimating) {
             setIsPubAnimating(true);
             if (pubTrackRef.current) {
+                const cardWidth = getCardWidth();
                 pubTrackRef.current.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
-                pubTrackRef.current.style.transform = 'translateX(calc(-50% + 385px))';
+                pubTrackRef.current.style.transform = `translateX(calc(-50% + ${cardWidth}px))`;
             }
             setTimeout(() => {
                 const newIndex = getCircularIndex(currentPubIndex - 1, publicationsData.length);
