@@ -16,7 +16,8 @@ export const metadata = {
         icon: [
             { url: "https://res.cloudinary.com/diiodpdtz/image/upload/v1773328749/DSS_favicon_zaqrdn.png" }
         ]
-    }
+    },
+    description: "DLSU Data Science Society - the premier data science organization at De La Salle University",
 };
 
 export default function RootLayout({ children }) {
