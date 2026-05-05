@@ -18,6 +18,9 @@ export const metadata = {
         ]
     },
     description: "DLSU Data Science Society - the premier data science organization at De La Salle University",
+    verification: {
+        google: "wkTOooceEFlLznIkWPVJJdnNvCf58vjFl_hgKiu8YG0"
+    }
 };
 
 export default function RootLayout({ children }) {
