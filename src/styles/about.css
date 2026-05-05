@@ -789,11 +789,11 @@
 
 @media (max-width: 480px) {
     .about-title {
-        font-size: 1.8rem;
+        font-size: 2rem;
     }
 
     .about-description {
-        font-size: 0.8rem;
+        font-size: 1rem;
     }
 
     .mission-headline,
