@@ -14,13 +14,15 @@ export const metadata = {
     title: "Data Science Society - DLSU",
     icons: {
         icon: [
-            { url: "https://res.cloudinary.com/diiodpdtz/image/upload/v1773328749/DSS_favicon_zaqrdn.png" }
+            { url: "https://res.cloudinary.com/diiodpdtz/image/upload/v1778167558/DSS_logo_zrwau2.png" }
         ]
     },
     description: "DLSU Data Science Society - the premier data science organization at De La Salle University",
     verification: {
         google: "wkTOooceEFlLznIkWPVJJdnNvCf58vjFl_hgKiu8YG0"
-    }
+    },
+    keywords: ["DLSU DSS", "dlsu dss", "Data Science Society", "data science society", "De La Salle University DSS", "DLSU data science", "DSS website", "dss website"],
+    siteName: "DLSU Data Science Society"
 };
 
 export default function RootLayout({ children }) {
