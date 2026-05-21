@@ -90,7 +90,7 @@ function Admin() {
 
                 <div className="dashboard-section-container">
                     <h2 className="management-section-label">Go to Dashboard</h2>
-                    <button>Go to Dashboard</button>
+                    <a href="https://dlsu-dss-dashboard.onrender.com/" target="_blank"><button>Go to Dashboard</button></a>
                 </div>
             </div>
         </>
