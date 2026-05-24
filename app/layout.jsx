@@ -10,7 +10,7 @@ const montserrat = Montserrat({
   display: "swap",
 });
 
-const SITE_URL = "https://your-actual-domain.com"; // ← update this
+const SITE_URL = "https://dlsu-dss.vercel.app/";
 const LOGO_URL =
   "https://res.cloudinary.com/diiodpdtz/image/upload/v1778167558/DSS_logo_zrwau2.png";
 const OG_IMAGE_URL =
