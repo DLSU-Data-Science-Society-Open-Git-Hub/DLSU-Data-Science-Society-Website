@@ -10,17 +10,101 @@ const montserrat = Montserrat({
   display: "swap",
 });
 
+const SITE_URL = "https://dlsu-dss.vercel.app/";
 const LOGO_URL =
   "https://res.cloudinary.com/diiodpdtz/image/upload/v1778167558/DSS_logo_zrwau2.png";
 const OG_IMAGE_URL =
-  "https://res.cloudinary.com/diiodpdtz/image/upload/v1769156563/DSS_Logo_mpuujv.png";
+  "https://res.cloudinary.com/diiodpdtz/image/upload/v1769156563/DSS_Logo_mpuujv.png"; // use a wide 1200×630 image ideally
+
+export const metadata = {
+  // ── Base ──────────────────────────────────────────────────
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "DLSU Data Science Society",
+    template: "%s | DLSU Data Science Society", // page titles become e.g. "Events | DLSU DSS"
+  },
+  description:
+    "The premier data science student organization at De La Salle University. Join us for hackathons, datathons, workshops, and research opportunities in Manila, Philippines.",
+
+  // ── Canonical ─────────────────────────────────────────────
+  alternates: {
+    canonical: "/",
+  },
+
+  // ── Indexing ──────────────────────────────────────────────
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+    },
+  },
+
+  // ── Keywords (low value but harmless) ─────────────────────
+  keywords: [
+    "DLSU DSS",
+    "Data Science Society",
+    "De La Salle University data science",
+    "DLSU student organization",
+    "data science Philippines",
+    "hackathon Manila",
+    "datathon",
+    "data science workshops",
+  ],
+
+  // ── Authors ───────────────────────────────────────────────
+  authors: [{ name: "DLSU Data Science Society", url: SITE_URL }],
+  creator: "DLSU Data Science Society",
+  publisher: "DLSU Data Science Society",
+
+  // ── Open Graph ────────────────────────────────────────────
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: "DLSU Data Science Society",
+    title: "DLSU Data Science Society",
+    description:
+      "The premier data science student organization at De La Salle University.",
+    images: [
+      {
+        url: OG_IMAGE_URL,
+        width: 1200,
+        height: 630,
+        alt: "DLSU Data Science Society",
+      },
+    ],
+    locale: "en_PH",
+  },
+
+  // ── Twitter / X Card ──────────────────────────────────────
+  twitter: {
+    card: "summary_large_image",
+    title: "DLSU Data Science Society",
+    description:
+      "The premier data science student organization at De La Salle University.",
+    images: [OG_IMAGE_URL],
+  },
+
+  // ── Icons ─────────────────────────────────────────────────
+  icons: {
+    icon: [{ url: LOGO_URL }],
+    apple: [{ url: LOGO_URL }], // iOS home screen icon
+  },
+
+  // ── Google Search Console ─────────────────────────────────
+  verification: {
+    google: "wkTOooceEFlLznIkWPVJJdnNvCf58vjFl_hgKiu8YG0",
+  },
+};
 
 export default function RootLayout({ children }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "DLSU Data Science Society",
-    url: "https://dlsu-dss.vercel.app/",
+    url: SITE_URL,
     logo: LOGO_URL,
     description:
       "The premier data science student organization at De La Salle University, Manila, Philippines.",
@@ -42,54 +126,11 @@ export default function RootLayout({ children }) {
 
   return (
     <html lang="en">
-      <head>
-        {/* Icons */}
-        <link rel="icon" href={LOGO_URL} />
-        <link rel="apple-touch-icon" href={LOGO_URL} />
-
-        {/* Open Graph */}
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://dlsu-dss.vercel.app/" />
-        <meta property="og:site_name" content="DLSU Data Science Society" />
-        <meta property="og:title" content="DLSU Data Science Society" />
-        <meta
-          property="og:description"
-          content="The premier data science student organization at De La Salle University."
-        />
-        <meta property="og:image" content={OG_IMAGE_URL} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="DLSU Data Science Society" />
-        <meta property="og:locale" content="en_PH" />
-
-        {/* Twitter / X Card */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="DLSU Data Science Society" />
-        <meta
-          name="twitter:description"
-          content="The premier data science student organization at De La Salle University."
-        />
-        <meta name="twitter:image" content={OG_IMAGE_URL} />
-
-        {/* Keywords */}
-        <meta
-          name="keywords"
-          content="DLSU DSS,dlsu dss,Data Science Society,De La Salle University data science,DLSU student organization,data science Philippines,hackathon Manila,datathon,data science workshops, dss dlsu, DSS DLSU"
-        />
-
-        {/* Google Search Console */}
-        <meta
-          name="google-site-verification"
-          content="wkTOooceEFlLznIkWPVJJdnNvCf58vjFl_hgKiu8YG0"
-        />
-
-        {/* JSON-LD Structured Data */}
+      <body className={montserrat.className}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-      </head>
-      <body className={montserrat.className}>
         <GoogleProvider>
           <div className="app">
             <Navbar />
