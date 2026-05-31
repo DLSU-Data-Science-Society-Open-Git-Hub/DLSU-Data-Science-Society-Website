@@ -11,27 +11,21 @@ const montserrat = Montserrat({
 });
 
 const SITE_URL = "https://dlsu-dss.vercel.app/";
-const LOGO_URL =
-  "https://res.cloudinary.com/diiodpdtz/image/upload/v1778167558/DSS_logo_zrwau2.png";
+const LOGO_URL = "/favicon.png";
 const OG_IMAGE_URL =
-  "https://res.cloudinary.com/diiodpdtz/image/upload/v1769156563/DSS_Logo_mpuujv.png"; // use a wide 1200×630 image ideally
+  "https://res.cloudinary.com/diiodpdtz/image/upload/v1769156563/DSS_Logo_mpuujv.png";
 
 export const metadata = {
-  // ── Base ──────────────────────────────────────────────────
   metadataBase: new URL(SITE_URL),
   title: {
     default: "DLSU Data Science Society",
-    template: "%s | DLSU Data Science Society", // page titles become e.g. "Events | DLSU DSS"
+    template: "%s | DLSU Data Science Society",
   },
   description:
     "The premier data science student organization at De La Salle University. Join us for hackathons, datathons, workshops, and research opportunities in Manila, Philippines.",
-
-  // ── Canonical ─────────────────────────────────────────────
   alternates: {
     canonical: "/",
   },
-
-  // ── Indexing ──────────────────────────────────────────────
   robots: {
     index: true,
     follow: true,
@@ -41,8 +35,6 @@ export const metadata = {
       "max-image-preview": "large",
     },
   },
-
-  // ── Keywords (low value but harmless) ─────────────────────
   keywords: [
     "DLSU DSS",
     "Data Science Society",
@@ -53,13 +45,9 @@ export const metadata = {
     "datathon",
     "data science workshops",
   ],
-
-  // ── Authors ───────────────────────────────────────────────
   authors: [{ name: "DLSU Data Science Society", url: SITE_URL }],
   creator: "DLSU Data Science Society",
   publisher: "DLSU Data Science Society",
-
-  // ── Open Graph ────────────────────────────────────────────
   openGraph: {
     type: "website",
     url: SITE_URL,
@@ -77,8 +65,6 @@ export const metadata = {
     ],
     locale: "en_PH",
   },
-
-  // ── Twitter / X Card ──────────────────────────────────────
   twitter: {
     card: "summary_large_image",
     title: "DLSU Data Science Society",
@@ -86,26 +72,22 @@ export const metadata = {
       "The premier data science student organization at De La Salle University.",
     images: [OG_IMAGE_URL],
   },
-
-  // ── Icons ─────────────────────────────────────────────────
   icons: {
-    icon: [{ url: LOGO_URL }],
-    apple: [{ url: LOGO_URL }], // iOS home screen icon
+    icon: [{ url: "/favicon.png", type: "image/png" }],
+    apple: [{ url: "/favicon.png" }],
   },
-
-  // ── Google Search Console ─────────────────────────────────
   verification: {
     google: "wkTOooceEFlLznIkWPVJJdnNvCf58vjFl_hgKiu8YG0",
   },
 };
 
 export default function RootLayout({ children }) {
-  const jsonLd = {
+  const organizationJsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "DLSU Data Science Society",
     url: SITE_URL,
-    logo: LOGO_URL,
+    logo: `${SITE_URL}favicon.png`,
     description:
       "The premier data science student organization at De La Salle University, Manila, Philippines.",
     foundingDate: "2020",
@@ -124,12 +106,28 @@ export default function RootLayout({ children }) {
     ],
   };
 
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "DLSU Data Science Society",
+    alternateName: "DLSU DSS",
+    url: SITE_URL,
+  };
+
   return (
     <html lang="en">
+      <head>
+        <link rel="icon" href="/favicon.png" type="image/png" />
+        <meta property="og:site_name" content="DLSU Data Science Society" />
+      </head>
       <body className={montserrat.className}>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
         <GoogleProvider>
           <div className="app">
