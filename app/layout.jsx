@@ -11,7 +11,6 @@ const montserrat = Montserrat({
 });
 
 const SITE_URL = "https://dlsu-dss.vercel.app/";
-const LOGO_URL = "/favicon.png";
 const OG_IMAGE_URL =
   "https://res.cloudinary.com/diiodpdtz/image/upload/v1769156563/DSS_Logo_mpuujv.png";
 
@@ -73,7 +72,10 @@ export const metadata = {
     images: [OG_IMAGE_URL],
   },
   icons: {
-    icon: [{ url: "/favicon.png", type: "image/png" }],
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.png", type: "image/png" },
+    ],
     apple: [{ url: "/favicon.png" }],
   },
   verification: {
@@ -87,7 +89,7 @@ export default function RootLayout({ children }) {
     "@type": "Organization",
     name: "DLSU Data Science Society",
     url: SITE_URL,
-    logo: `${SITE_URL}favicon.png`,
+    logo: `${SITE_URL}favicon.ico`,
     description:
       "The premier data science student organization at De La Salle University, Manila, Philippines.",
     foundingDate: "2020",
@@ -117,7 +119,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
+        <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/favicon.png" type="image/png" />
+        <link rel="manifest" href="/manifest.webmanifest" />
         <meta property="og:site_name" content="DLSU Data Science Society" />
       </head>
       <body className={montserrat.className}>

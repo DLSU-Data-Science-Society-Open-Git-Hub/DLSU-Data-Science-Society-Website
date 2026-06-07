@@ -1,0 +1,7 @@
+{
+  "name": "DLSU Data Science Society",
+  "short_name": "DLSU DSS",
+  "icons": [{ "src": "/favicon.ico", "sizes": "any" }],
+  "start_url": "/",
+  "display": "standalone"
+}
