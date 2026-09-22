@@ -526,26 +526,8 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                             </>
                         ) : (
                             <>
-                                <div className="officer-card1">
-                                    <div className="officer1-photo">
-                                        <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769155622/BulletFernandez_ytry4p.jpg" alt="Officer 1 Photo" />
-                                    </div>
-                                    <p className="officer1-name">Bullet Andre Fernandez</p>
-                                    <p className="officer1-position">Vice President</p>
-                                </div>
-                                <div className="officer-card2">
-                                    <div className="officer2-photo">
-                                        <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158280/SantosQuintyPic_rdcvaj.jpg" alt="Officer 2 Photo" />
-                                    </div>
-                                    <p className="officer2-name">Quinty Santos</p>
-                                    <p className="officer2-position">President</p>
-                                </div>
-                                <div className="officer-card3">
-                                    <div className="officer3-photo">
-                                        <img src="https://res.cloudinary.com/diiodpdtz/image/upload/v1769158205/Meia_xcwp1n.jpg" alt="Officer 3 Photo" />
-                                    </div>
-                                    <p className="officer3-name">Meia Richelle</p>
-                                    <p className="officer3-position">Secretary</p>
+                                <div>
+                                    <h1>Failed to Fetch Officers</h1>
                                 </div>
                             </>
                         )}

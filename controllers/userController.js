@@ -10,6 +10,7 @@ import {
   isValidObjectId,
   ValidationError,
 } from '@/lib/sanitize';
+import { requireManageAccess } from '@/lib/authz';
 
 // ---------------------------------------------------------------------------
 // Security notes for this controller
@@ -32,6 +33,11 @@ import {
 //     providing defence-in-depth against both injection and enumeration.
 //
 //  5. Type coercion — sanitizeString() / sanitizeEmail() throw on non-strings.
+//
+//  6. Access control — requireManageAccess() restricts create/update/delete
+//     to Executive Board members and the Data and Research Officer. All
+//     read endpoints (getAllUsers, getUserById) remain open to any
+//     authenticated view as before.
 // ---------------------------------------------------------------------------
 
 const validRoles = [
@@ -45,17 +51,6 @@ const validRoles = [
   'external relations officer',
   'human resources officer',
   'marketing officer',
-  'vice president',
-  'president',
-  'secretary',
-];
-
-const executiveBoardRoles = [
-  'data and research head',
-  'events and activities head',
-  'external relations head',
-  'human resources head',
-  'marketing head',
   'vice president',
   'president',
   'secretary',
@@ -104,6 +99,9 @@ export async function getUserById(request, params) {
 
 export async function createUser(request) {
   try {
+    const authError = requireManageAccess(request);
+    if (authError) return authError;
+
     console.log('=== USER CREATION ATTEMPT ===');
     console.log('Authenticated user role:', request.user?.role);
 
@@ -155,14 +153,9 @@ export async function createUser(request) {
       );
     }
 
+    // Photo is optional for all roles — a default image is applied on the
+    // frontend when none is present, so there's no server-side requirement.
     const file = formData.get('image');
-
-    if (executiveBoardRoles.includes(normalizedRole) && !file) {
-      return NextResponse.json(
-        { message: 'Photo is required for Executive Board members' },
-        { status: 400 }
-      );
-    }
 
     // ── Cloudinary upload ─────────────────────────────────────────────────
     let imageUrl     = null;
@@ -225,6 +218,9 @@ export async function createUser(request) {
 
 export async function updateUser(request, params) {
   try {
+    const authError = requireManageAccess(request);
+    if (authError) return authError;
+
     const { id: userId } = await params;
 
     if (!isValidObjectId(userId)) {
@@ -329,6 +325,9 @@ export async function updateUser(request, params) {
 
 export async function deleteUser(request, params) {
   try {
+    const authError = requireManageAccess(request);
+    if (authError) return authError;
+
     const { id: userId } = await params;
 
     if (!isValidObjectId(userId)) {
@@ -367,6 +366,9 @@ export async function deleteUser(request, params) {
 
 export async function deleteUserImage(request, params) {
   try {
+    const authError = requireManageAccess(request);
+    if (authError) return authError;
+
     const { id: userId } = await params;
 
     if (!isValidObjectId(userId)) {

@@ -8,37 +8,31 @@ import {
   isValidObjectId,
   ValidationError,
 } from '@/lib/sanitize';
+import { requireManageAccess } from '@/lib/authz';
 
 // ---------------------------------------------------------------------------
 // Security notes for this controller
 //
-// Attack vectors addressed:
-//
 //  1. NoSQL operator injection via route params
 //     isValidObjectId() enforces a strict 24-hex-char pattern before every
 //     findById / findByIdAndUpdate / findByIdAndDelete call.
-//     Without this, an attacker could pass { $gt: "" } as the id param and
-//     affect unintended documents.
 //
 //  2. XSS via stored text fields (title, description)
-//     sanitizeString() HTML-escapes <, >, &, ", ' so that if the frontend ever
-//     renders stored values as raw HTML the payload is inert.
+//     sanitizeString() HTML-escapes <, >, &, ", ' so stored values can't be
+//     rendered as executable HTML.
 //
 //  3. Type-coercion / prototype pollution via formData
-//     sanitizeString() rejects non-string types (e.g. arrays), preventing
-//     subtle bypasses of validation logic.
+//     sanitizeString() rejects non-string types (e.g. arrays).
 //
 //  4. Date injection
 //     Dates are parsed from the sanitised string with new Date() and then
-//     validated with isNaN() — the same pattern as before, now applied to
-//     a guaranteed-string input.
+//     validated with isNaN().
 //
-// What we do NOT change:
-//  - Mongoose model validation (runValidators: true) remains as a second layer.
-//  - Cloudinary upload / delete logic is unchanged.
+//  5. Access control — requireManageAccess() restricts create/update/delete
+//     to Executive Board members and the Data and Research Officer.
+//     getAllEvents / getEventById remain publicly viewable.
 // ---------------------------------------------------------------------------
 
-// Field length caps (adjust to match your Mongoose schema maxLength values)
 const LIMITS = {
   title:       200,
   description: 5_000,
@@ -58,7 +52,6 @@ export async function getEventById(request, params) {
   try {
     const { id: eventId } = await params;
 
-    // ── Guard: reject non-ObjectId values before they reach the DB ────────
     if (!isValidObjectId(eventId)) {
       return NextResponse.json({ message: 'Invalid event ID format' }, { status: 400 });
     }
@@ -77,9 +70,11 @@ export async function getEventById(request, params) {
 
 export async function createEvent(request) {
   try {
+    const authError = requireManageAccess(request);
+    if (authError) return authError;
+
     const formData = await request.formData();
 
-    // ── Sanitise every text field before validation or DB use ─────────────
     let title, description;
     try {
       title       = sanitizeString(formData.get('title'),       LIMITS.title,       'title');
@@ -91,7 +86,6 @@ export async function createEvent(request) {
       throw err;
     }
 
-    // Date comes from a date-picker — sanitise as raw string then parse
     const rawDate = formData.get('date');
     if (typeof rawDate !== 'string' || !rawDate.trim()) {
       return NextResponse.json({ message: 'date is required' }, { status: 400 });
@@ -142,16 +136,17 @@ export async function createEvent(request) {
 
 export async function updateEvent(request, params) {
   try {
+    const authError = requireManageAccess(request);
+    if (authError) return authError;
+
     const { id: eventId } = await params;
 
-    // ── Guard: validate ObjectId ───────────────────────────────────────────
     if (!isValidObjectId(eventId)) {
       return NextResponse.json({ message: 'Invalid event ID format' }, { status: 400 });
     }
 
     const formData = await request.formData();
 
-    // ── Sanitise text fields ───────────────────────────────────────────────
     let title, description;
     try {
       const rawTitle       = formData.get('title');
@@ -222,6 +217,9 @@ export async function updateEvent(request, params) {
 
 export async function deleteEvent(request, params) {
   try {
+    const authError = requireManageAccess(request);
+    if (authError) return authError;
+
     const { id: eventId } = await params;
 
     if (!isValidObjectId(eventId)) {

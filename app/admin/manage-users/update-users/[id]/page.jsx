@@ -287,18 +287,6 @@ function UpdateUser(){
         }
     };
 
-    // Check if selected role requires image
-    const requiresImage = formData.role && [
-        'president',
-        'vice president',
-        'secretary',
-        'data and research head',
-        'events and activities head',
-        'external relations head',
-        'human resources head',
-        'marketing head'
-    ].includes(formData.role.toLowerCase());
-
     if (loading && !isAuthenticated) {
         return (
             <div style={{
@@ -452,7 +440,7 @@ function UpdateUser(){
                                 )}
 
                                 <label htmlFor="image" className="image-label">
-                                    New Photo {requiresImage && <span className="required-star">*</span>}
+                                    New Photo
                                 </label>
                                 <input
                                     type="file"
@@ -465,7 +453,7 @@ function UpdateUser(){
                                 />
                                 
                                 <small className="form-help">
-                                    Photo is required for Executive Board members (Heads, President, VP, Secretary).
+                                    Optional. If no photo is uploaded, a default DSS photo will be shown.
                                     <br />
                                     Accepted formats: JPG, PNG, GIF (Max 5MB)
                                 </small>

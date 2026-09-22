@@ -12,6 +12,7 @@ import {
   isValidObjectId,
   ValidationError,
 } from '@/lib/sanitize';
+import { requireManageAccess } from '@/lib/authz';
 
 // ---------------------------------------------------------------------------
 // Security notes for this controller
@@ -19,25 +20,24 @@ import {
 //  1. NoSQL operator injection (email field used in findOne queries)
 //     sanitizeEmail() guarantees the value is a plain lowercase string that
 //     matches a strict email regex — it cannot contain $ operators.
-//     Message.findOne({ email: <sanitised> }) is therefore safe.
 //
 //  2. NoSQL operator injection (route :id params)
 //     isValidObjectId() enforces 24-hex-char format before findById calls.
 //
 //  3. XSS via stored content (title, message body)
-//     sanitizeString() HTML-escapes dangerous characters so stored content
-//     cannot be rendered as executable HTML.
+//     sanitizeString() HTML-escapes dangerous characters.
 //
 //  4. Prototype pollution via JSON body
-//     sanitizeObject() strips __proto__, constructor, prototype, and $-keys
-//     from the parsed body before individual fields are extracted.
+//     sanitizeObject() strips __proto__, constructor, prototype, and $-keys.
 //
 //  5. Type-coercion (isDSSOfficerOrMember)
-//     sanitizeBoolean() rejects anything that isn't true/false/"true"/"false",
-//     preventing subtle bypasses (e.g. sending 1, 0, null, or an object).
+//     sanitizeBoolean() rejects anything that isn't true/false.
 //
-//  6. Rate-limit query (twoHoursAgo + email)
-//     Uses the sanitised email — no injection path.
+//  6. Access control — createMessage stays PUBLIC (it's the site's "contact
+//     us" form; visitors are not authenticated). updateMessage and
+//     deleteMessage — which represent admin moderation of submitted
+//     messages — are restricted to Executive Board members and the Data
+//     and Research Officer via requireManageAccess().
 // ---------------------------------------------------------------------------
 
 const LIMITS = {
@@ -49,7 +49,6 @@ const LIMITS = {
 // Helpers
 // ---------------------------------------------------------------------------
 
-/** Verify that the email domain has MX records (unchanged from original). */
 async function verifyMx(email) {
   const domain = email.split('@')[1];
   const mxRecords = await dns.resolveMx(domain);
@@ -66,7 +65,9 @@ async function verifyMx(email) {
 
 export async function createMessage(request) {
   try {
-    // ── 1. Parse JSON body safely ─────────────────────────────────────────
+    // Intentionally NOT gated by requireManageAccess — this is the public
+    // "contact us" form, open to any visitor without an account.
+
     let rawBody;
     try {
       rawBody = await request.json();
@@ -74,10 +75,8 @@ export async function createMessage(request) {
       return NextResponse.json({ message: 'Invalid JSON body' }, { status: 400 });
     }
 
-    // Strip operator keys from the entire payload before touching individual fields
     const body = sanitizeObject(rawBody);
 
-    // ── 2. Sanitise & validate each field ────────────────────────────────
     let email, isDSSOfficerOrMember, title, message;
     try {
       email                = sanitizeEmail(body.email);
@@ -95,7 +94,6 @@ export async function createMessage(request) {
       return NextResponse.json({ message: 'All fields are required' }, { status: 400 });
     }
 
-    // ── 3. DNS / MX domain check ──────────────────────────────────────────
     try {
       await verifyMx(email);
     } catch (err) {
@@ -109,10 +107,9 @@ export async function createMessage(request) {
       );
     }
 
-    // ── 4. Rate-limit check ───────────────────────────────────────────────
     const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
     const recentMessage = await Message.findOne({
-      email,                                    // guaranteed plain string
+      email,
       submittedAt: { $gte: twoHoursAgo },
     });
     if (recentMessage) {
@@ -122,7 +119,6 @@ export async function createMessage(request) {
       );
     }
 
-    // ── 5. Persist ────────────────────────────────────────────────────────
     const newMessage = new Message({
       email,
       isDSSOfficerOrMember,
@@ -132,7 +128,6 @@ export async function createMessage(request) {
     });
     await newMessage.save();
 
-    // ── 6. Email notification (unchanged logic) ───────────────────────────
     const transporter = getTransporter();
     let emailSent = false;
 
@@ -219,14 +214,15 @@ export async function createMessage(request) {
 
 export async function updateMessage(request, params) {
   try {
+    const authError = requireManageAccess(request);
+    if (authError) return authError;
+
     const { id: messageId } = await params;
 
-    // ── Guard ObjectId ─────────────────────────────────────────────────────
     if (!isValidObjectId(messageId)) {
       return NextResponse.json({ message: 'Invalid message ID format' }, { status: 400 });
     }
 
-    // ── Parse + sanitise body ──────────────────────────────────────────────
     let rawBody;
     try {
       rawBody = await request.json();
@@ -253,7 +249,6 @@ export async function updateMessage(request, params) {
       throw err;
     }
 
-    // ── MX check only when email changes ──────────────────────────────────
     if (email && email !== existingMessage.email) {
       try {
         await verifyMx(email);
@@ -300,7 +295,6 @@ export async function updateMessage(request, params) {
 
 export async function checkMessageLimit(request) {
   try {
-    // email comes from route params — sanitise before querying
     let email;
     try {
       email = sanitizeEmail(request.params?.email ?? '');
@@ -356,6 +350,9 @@ export async function getMessageById(request, params) {
 
 export async function deleteMessage(request, params) {
   try {
+    const authError = requireManageAccess(request);
+    if (authError) return authError;
+
     const { id: messageId } = await params;
 
     if (!isValidObjectId(messageId)) {

@@ -119,25 +119,7 @@ function AddUsers() {
             return;
         }
 
-        // Check if photo is required for executive board members
-        const isExecutiveBoard = [
-            'data and research head',
-            'events and activities head',
-            'external relations head',
-            'human resources head',
-            'marketing head',
-            'vice president',
-            'president',
-            'secretary'
-        ].includes(formData.role.toLowerCase());
-
-        // Validate image for executive board members
-        if (isExecutiveBoard && !imageFile) {
-            setMessage({ type: "error", text: "Photo is required for Executive Board members" });
-            return;
-        }
-
-        // Validate image type and size if provided
+        // Validate image type and size if provided (photo is optional for all roles)
         if (imageFile) {
             const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/gif"];
             if (!allowedTypes.includes(imageFile.type)) {
@@ -205,18 +187,6 @@ function AddUsers() {
             setLoading(false);
         }
     };
-
-    // Check if selected role requires image
-    const requiresImage = formData.role && [
-        'data and research head',
-        'events and activities head',
-        'external relations head',
-        'human resources head',
-        'marketing head',
-        'vice president',
-        'president',
-        'secretary'
-    ].includes(formData.role.toLowerCase());
 
     if (loading && !isAuthenticated) {
         return (
@@ -317,7 +287,7 @@ function AddUsers() {
 
                         <div className="form-group">
                             <label htmlFor="image" className="image-label">
-                                Profile Photo {requiresImage && <span className="required-star">*</span>}
+                                Profile Photo
                             </label>
                             <input
                                 type="file"
@@ -327,10 +297,9 @@ function AddUsers() {
                                 className="form-input"
                                 accept="image/jpeg,image/jpg,image/png,image/gif"
                                 disabled={loading}
-                                required={requiresImage}
                             />
                             <small className="form-help">
-                                Photo is required for Executive Board members (Heads, President, VP, Secretary).
+                                Optional. If no photo is uploaded, a default DSS photo will be shown.
                                 <br />
                                 Accepted formats: JPG, PNG, GIF (Max 5MB)
                             </small>

@@ -10,6 +10,7 @@ import {
   isValidObjectId,
   ValidationError,
 } from '@/lib/sanitize';
+import { requireManageAccess } from '@/lib/authz';
 
 // ---------------------------------------------------------------------------
 // Security notes for this controller
@@ -20,15 +21,15 @@ import {
 //     sanitizeEmail() enforces strict regex — no operator chars allowed.
 //
 //  3. XSS via stored text — sanitizeString() escapes HTML entities in
-//     name, title, and message before they reach the DB or email body.
+//     name, title, and message.
 //
-//  4. Type coercion — sanitizeString() throws on non-strings, blocking
-//     array/object injection in formData fields.
+//  4. Type coercion — sanitizeString() throws on non-strings.
 //
-//  5. File metadata — file.name / file.type / file.size come from the
-//     browser's File API; they are stored as metadata only (not executed),
-//     but we still clamp them with sanitizeString() to prevent oversized
-//     values reaching the DB.
+//  5. Access control — createRequest stays PUBLIC (it's the "request a
+//     dataset" form; visitors are not authenticated). updateRequest and
+//     deleteRequest — admin moderation of submitted requests — are
+//     restricted to Executive Board members and the Data and Research
+//     Officer via requireManageAccess().
 // ---------------------------------------------------------------------------
 
 const LIMITS = {
@@ -67,10 +68,12 @@ const formatFileSize = (bytes) => {
 
 export async function createRequest(request) {
   try {
+    // Intentionally NOT gated by requireManageAccess — this is the public
+    // "request a dataset" form, open to any visitor without an account.
+
     const formData   = await request.formData();
     const transporter = getTransporter();
 
-    // ── Sanitise text fields ──────────────────────────────────────────────
     let name, email, title, message;
     try {
       name    = sanitizeString(formData.get('name'),    LIMITS.name,    'name');
@@ -88,7 +91,6 @@ export async function createRequest(request) {
       return NextResponse.json({ message: 'All fields are required' }, { status: 400 });
     }
 
-    // ── MX check ──────────────────────────────────────────────────────────
     try {
       await verifyMx(email);
     } catch (err) {
@@ -102,10 +104,9 @@ export async function createRequest(request) {
       );
     }
 
-    // ── Rate-limit check ──────────────────────────────────────────────────
     const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
     const recentRequest = await DatasetRequest.findOne({
-      email,                                   // guaranteed plain string
+      email,
       submittedAt: { $gte: twoHoursAgo },
     });
     if (recentRequest) {
@@ -115,12 +116,10 @@ export async function createRequest(request) {
       );
     }
 
-    // ── File metadata (optional) ──────────────────────────────────────────
     const file = formData.get('file');
     const requestData = { name, email, title, message, submittedAt: new Date() };
 
     if (file && file.size > 0) {
-      // Sanitise file metadata before storing
       try {
         requestData.fileOriginalName = sanitizeString(file.name, LIMITS.fileName, 'file name');
         requestData.fileType         = sanitizeString(file.type, LIMITS.fileType, 'file type');
@@ -136,7 +135,6 @@ export async function createRequest(request) {
     const newRequest = new DatasetRequest(requestData);
     await newRequest.save();
 
-    // ── Email notification ────────────────────────────────────────────────
     let emailSent  = false;
     let emailError = null;
 
@@ -261,6 +259,9 @@ export async function createRequest(request) {
 
 export async function updateRequest(request, params) {
   try {
+    const authError = requireManageAccess(request);
+    if (authError) return authError;
+
     const { id: requestId } = await params;
 
     if (!isValidObjectId(requestId)) {
@@ -292,7 +293,6 @@ export async function updateRequest(request, params) {
       return NextResponse.json({ message: 'Request not found' }, { status: 404 });
     }
 
-    // MX check only when email changes
     if (email && email !== existingRequest.email) {
       try {
         await verifyMx(email);
@@ -406,6 +406,9 @@ export async function getRequestById(request, params) {
 
 export async function deleteRequest(request, params) {
   try {
+    const authError = requireManageAccess(request);
+    if (authError) return authError;
+
     const { id: requestId } = await params;
 
     if (!isValidObjectId(requestId)) {

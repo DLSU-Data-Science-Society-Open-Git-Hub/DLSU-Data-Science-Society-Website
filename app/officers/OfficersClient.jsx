@@ -15,6 +15,9 @@ const COMMITTEES = [
 
 const EXEC_ROLES = ["president", "vice president", "secretary"];
 
+const DEFAULT_OFFICER_IMAGE =
+    "https://res.cloudinary.com/diiodpdtz/image/upload/v1772681650/DLSU_DSS_default_umqt0n.jpg";
+
 /* ================= HELPERS ================= */
 
 const normalize = (str) => str?.trim().toLowerCase();
@@ -39,17 +42,6 @@ const getDisplayName = (user) => {
         return user.fullName;
     }
     return formatNameFromEmail(user.email);
-};
-
-const getInitials = (user) => {
-    if (user.fullName && user.fullName.trim() !== "") {
-        const names = user.fullName.split(" ");
-        if (names.length >= 2) {
-            return (names[0][0] + names[names.length - 1][0]).toUpperCase();
-        }
-        return user.fullName[0].toUpperCase();
-    }
-    return user.email?.[0]?.toUpperCase() || "?";
 };
 
 /* ================= ANIMATED CARD ================= */
@@ -213,20 +205,14 @@ function OfficersClient({ users = [] }) {
                                 delay={i * 80}
                             >
                                 <div className="officer-image">
-                                    {officer.image ? (
-                                        <img
-                                            src={officer.image}
-                                            alt={getDisplayName(officer)}
-                                            onError={(e) => {
-                                                e.target.src =
-                                                    "https://res.cloudinary.com/diiodpdtz/image/upload/v1769155856/placeholder-image.jpg";
-                                            }}
-                                        />
-                                    ) : (
-                                        <div className="placeholder-image">
-                                            <span>{getInitials(officer)}</span>
-                                        </div>
-                                    )}
+                                    <img
+                                        src={officer.image || DEFAULT_OFFICER_IMAGE}
+                                        alt={getDisplayName(officer)}
+                                        onError={(e) => {
+                                            e.target.onerror = null;
+                                            e.target.src = DEFAULT_OFFICER_IMAGE;
+                                        }}
+                                    />
                                 </div>
                                 <h3 className="officer-name">{getDisplayName(officer)}</h3>
                                 <p className="officer-position">{capitalizeWords(officer.role)}</p>
@@ -260,20 +246,14 @@ function OfficersClient({ users = [] }) {
                                         delay={i * 80}
                                     >
                                         <div className="officer-image">
-                                            {head.image ? (
-                                                <img
-                                                    src={head.image}
-                                                    alt={getDisplayName(head)}
-                                                    onError={(e) => {
-                                                        e.target.src =
-                                                            "https://res.cloudinary.com/diiodpdtz/image/upload/v1769155856/placeholder-image.jpg";
-                                                    }}
-                                                />
-                                            ) : (
-                                                <div className="placeholder-image">
-                                                    <span>{getInitials(head)}</span>
-                                                </div>
-                                            )}
+                                            <img
+                                                src={head.image || DEFAULT_OFFICER_IMAGE}
+                                                alt={getDisplayName(head)}
+                                                onError={(e) => {
+                                                    e.target.onerror = null;
+                                                    e.target.src = DEFAULT_OFFICER_IMAGE;
+                                                }}
+                                            />
                                         </div>
                                         <h3 className="officer-name">{getDisplayName(head)}</h3>
                                         <p className="officer-role">{capitalizeWords(head.role)}</p>

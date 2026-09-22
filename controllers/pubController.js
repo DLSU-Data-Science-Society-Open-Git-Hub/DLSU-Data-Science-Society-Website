@@ -9,6 +9,7 @@ import {
   isValidObjectId,
   ValidationError,
 } from '@/lib/sanitize';
+import { requireManageAccess } from '@/lib/authz';
 
 // ---------------------------------------------------------------------------
 // Security notes for this controller
@@ -23,6 +24,10 @@ import {
 //
 //  4. Type coercion — sanitizeString() and sanitizeUrl() throw when they
 //     receive a non-string, so array/object injection is blocked.
+//
+//  5. Access control — requireManageAccess() restricts create/update/delete
+//     to Executive Board members and the Data and Research Officer.
+//     getAllPubs / getPubById remain publicly viewable.
 // ---------------------------------------------------------------------------
 
 const LIMITS = {
@@ -63,9 +68,11 @@ export async function getPubById(request, params) {
 
 export async function createPub(request) {
   try {
+    const authError = requireManageAccess(request);
+    if (authError) return authError;
+
     const formData = await request.formData();
 
-    // ── Sanitise text & URL fields ────────────────────────────────────────
     let postedBy, title, description, link;
     try {
       postedBy    = sanitizeString(formData.get('postedBy'),    LIMITS.postedBy,    'postedBy');
@@ -88,7 +95,6 @@ export async function createPub(request) {
       return NextResponse.json({ message: 'All fields except date are required' }, { status: 400 });
     }
 
-    // Date is optional — sanitise only if provided
     let postedAt = Date.now();
     const rawDate = formData.get('postedAt');
     if (rawDate) {
@@ -136,6 +142,9 @@ export async function createPub(request) {
 
 export async function updatePub(request, params) {
   try {
+    const authError = requireManageAccess(request);
+    if (authError) return authError;
+
     const { id: pubId } = await params;
 
     if (!isValidObjectId(pubId)) {
@@ -144,7 +153,6 @@ export async function updatePub(request, params) {
 
     const formData = await request.formData();
 
-    // ── Sanitise each optional field only when present ────────────────────
     let postedBy, title, description, link;
     try {
       const rawPostedBy    = formData.get('postedBy');
@@ -222,6 +230,9 @@ export async function updatePub(request, params) {
 
 export async function deletePub(request, params) {
   try {
+    const authError = requireManageAccess(request);
+    if (authError) return authError;
+
     const { id: pubId } = await params;
 
     if (!isValidObjectId(pubId)) {
