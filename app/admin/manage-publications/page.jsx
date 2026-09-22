@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import "../../../src/styles/admin-css/manage-publications.css";
+import { MANAGE_ROLES } from "@/lib/roles";
 
 function ManagePubs() {
     const router = useRouter();
@@ -89,11 +90,12 @@ function ManagePubs() {
                     setPubs((prev) => prev.filter((pub) => pub._id !== pubId));
                     alert("Publication deleted successfully");
                 } else {
-                    throw new Error("Failed to delete publication");
+                    const error = await response.json();
+                    throw new Error(error.message || "Failed to delete publication");
                 }
             } catch (err) {
                 console.error("Error deleting publication:", err);
-                alert("Error deleting publication");
+                alert("Error deleting publication: " + err.message);
             }
         }
     };
@@ -114,6 +116,8 @@ function ManagePubs() {
             day: "numeric",
         });
     };
+
+    const canManage = MANAGE_ROLES.includes(userRole);
 
     if (loading) {
         return (
@@ -145,15 +149,13 @@ function ManagePubs() {
             </div>
 
             <div className="body">
-                <button
-                    className="add-pubs-button"
-                    onClick={handleAddPub}
-                >
-                    Add Publications
-                </button>
-
-                {loading && (
-                    <div className="loading">Loading publications...</div>
+                {canManage && (
+                    <button
+                        className="add-pubs-button"
+                        onClick={handleAddPub}
+                    >
+                        Add Publications
+                    </button>
                 )}
 
                 {error && (
@@ -161,7 +163,7 @@ function ManagePubs() {
                 )}
 
                 <div className="pubs-table-container">
-                    {!loading && !error && pubs.length === 0 ? (
+                    {!error && pubs.length === 0 ? (
                         <div className="no-pubs">
                             No publications found.
                         </div>
@@ -172,7 +174,7 @@ function ManagePubs() {
                                     <th>Title</th>
                                     <th>Posted By</th>
                                     <th>Date Posted</th>
-                                    <th>Actions</th>
+                                    {canManage && <th>Actions</th>}
                                 </tr>
                             </thead>
                             <tbody>
@@ -181,24 +183,26 @@ function ManagePubs() {
                                         <td>{pub.title}</td>
                                         <td>{pub.postedBy}</td>
                                         <td>{formatDate(pub.postedAt)}</td>
-                                        <td className="actions-cell">
-                                            <button
-                                                className="update-pubs-button"
-                                                onClick={() =>
-                                                    handleUpdate(pub._id)
-                                                }
-                                            >
-                                                Update
-                                            </button>
-                                            <button
-                                                className="delete-pubs-button"
-                                                onClick={() =>
-                                                    handleDelete(pub._id)
-                                                }
-                                            >
-                                                Delete
-                                            </button>
-                                        </td>
+                                        {canManage && (
+                                            <td className="actions-cell">
+                                                <button
+                                                    className="update-pubs-button"
+                                                    onClick={() =>
+                                                        handleUpdate(pub._id)
+                                                    }
+                                                >
+                                                    Update
+                                                </button>
+                                                <button
+                                                    className="delete-pubs-button"
+                                                    onClick={() =>
+                                                        handleDelete(pub._id)
+                                                    }
+                                                >
+                                                    Delete
+                                                </button>
+                                            </td>
+                                        )}
                                     </tr>
                                 ))}
                             </tbody>

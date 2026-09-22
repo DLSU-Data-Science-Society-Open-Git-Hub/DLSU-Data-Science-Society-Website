@@ -3,6 +3,7 @@
 import React, {useState, useEffect} from "react";
 import { useParams, useRouter } from "next/navigation";
 import "../../../src/styles/admin-css/view-messages.css";
+import { MANAGE_ROLES } from "@/lib/roles";
 
 function ViewMessages(){
     const router = useRouter();
@@ -76,11 +77,12 @@ function ViewMessages(){
                     setMessages(messages.filter(message => message._id !== messageId));
                     alert('Message deleted successfully');
                 } else {
-                    throw new Error('Failed to delete message');
+                    const error = await response.json();
+                    throw new Error(error.message || 'Failed to delete message');
                 }
             } catch (err) {
                 console.error('Error deleting message:', err);
-                alert('Error deleting message');
+                alert('Error deleting message: ' + err.message);
             }
         }
     };
@@ -105,6 +107,8 @@ function ViewMessages(){
             day: 'numeric'
         });
     };
+
+    const canManage = MANAGE_ROLES.includes(userRole);
 
     if (loading) {
         return (
@@ -169,12 +173,14 @@ function ViewMessages(){
                                                             View
                                                         </button>
                                                     </a>
-                                                    <button 
-                                                        className="delete-message-button"
-                                                        onClick={() => handleDelete(message._id)}
-                                                    >
-                                                        Delete
-                                                    </button>
+                                                    {canManage && (
+                                                        <button 
+                                                            className="delete-message-button"
+                                                            onClick={() => handleDelete(message._id)}
+                                                        >
+                                                            Delete
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>

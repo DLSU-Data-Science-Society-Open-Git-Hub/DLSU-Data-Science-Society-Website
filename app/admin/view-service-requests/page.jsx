@@ -3,6 +3,7 @@
 import React, {useState, useEffect} from "react";
 import { useParams, useRouter } from "next/navigation";
 import "../../../src/styles/admin-css/view-service-requests.css";
+import { MANAGE_ROLES } from "@/lib/roles";
 
 function ViewServiceRequests(){
     const router = useRouter();
@@ -88,11 +89,12 @@ function ViewServiceRequests(){
                     setRequests(requests.filter(request => request._id !== requestId));
                     alert('Service request deleted successfully');
                 } else {
-                    throw new Error('Failed to delete service request');
+                    const error = await response.json();
+                    throw new Error(error.message || 'Failed to delete service request');
                 }
             } catch (err) {
                 console.error('Error deleting service request:', err);
-                alert('Error deleting service request');
+                alert('Error deleting service request: ' + err.message);
             }
         }
     };
@@ -117,6 +119,8 @@ function ViewServiceRequests(){
             day: 'numeric'
         });
     };
+
+    const canManage = MANAGE_ROLES.includes(userRole);
 
     if (loading) {
         return (
@@ -184,12 +188,14 @@ function ViewServiceRequests(){
                                                             View
                                                         </button>
                                                     </a>
-                                                    <button 
-                                                        className="delete-request-button"
-                                                        onClick={() => handleDelete(request._id)}
-                                                    >
-                                                        Delete
-                                                    </button>
+                                                    {canManage && (
+                                                        <button 
+                                                            className="delete-request-button"
+                                                            onClick={() => handleDelete(request._id)}
+                                                        >
+                                                            Delete
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>

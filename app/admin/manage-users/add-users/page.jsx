@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import "../../../../src/styles/admin-css/add-users.css";
+import { MANAGE_ROLES } from "@/lib/roles";
 
 function AddUsers() {
     const router = useRouter();
@@ -34,11 +35,9 @@ function AddUsers() {
                 const data = await response.json();
                 setIsAuthenticated(true);
                 setUserRole(data.user.role);
-                
-                // Check if user has permission to add users
-                const allowedRoles = ['president', 'vice president', 'secretary', 'data and research head'];
-                if (!allowedRoles.includes(data.user.role)) {
-                    router.push('/admin/dashboard');
+
+                if (!MANAGE_ROLES.includes(data.user.role)) {
+                    router.push('/admin/manage-users');
                 }
             } else {
                 router.push('/');
@@ -62,13 +61,11 @@ function AddUsers() {
     const handleImageChange = (e) => {
         const file = e.target.files[0];
         if (file) {
-            // Check file type
             if (!file.type.startsWith('image/')) {
                 setMessage({ type: "error", text: "Please upload an image file" });
                 return;
             }
             
-            // Check file size (max 5MB)
             if (file.size > 5 * 1024 * 1024) {
                 setMessage({ type: "error", text: "Image size should be less than 5MB" });
                 return;
@@ -76,14 +73,12 @@ function AddUsers() {
 
             setImageFile(file);
 
-            // Create preview
             const reader = new FileReader();
             reader.onloadend = () => {
                 setImagePreview(reader.result);
             };
             reader.readAsDataURL(file);
             
-            // Clear any previous error messages
             setMessage({ type: "", text: "" });
         }
     };
@@ -91,7 +86,6 @@ function AddUsers() {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        // Validation
         if (!formData.fullName.trim()) {
             setMessage({ type: "error", text: "Full name is required" });
             return;
@@ -107,7 +101,6 @@ function AddUsers() {
             return;
         }
 
-        // Email validation
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(formData.email)) {
             setMessage({ type: "error", text: "Please enter a valid email address" });
@@ -119,7 +112,6 @@ function AddUsers() {
             return;
         }
 
-        // Validate image type and size if provided (photo is optional for all roles)
         if (imageFile) {
             const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/gif"];
             if (!allowedTypes.includes(imageFile.type)) {
@@ -137,7 +129,6 @@ function AddUsers() {
             setLoading(true);
             setMessage({ type: "", text: "" });
 
-            // Create FormData to send file and data
             const formDataToSend = new FormData();
             formDataToSend.append('email', formData.email.trim());
             formDataToSend.append('fullName', formData.fullName.trim());
@@ -160,7 +151,6 @@ function AddUsers() {
                     type: "success",
                     text: "User added successfully!"
                 });
-                // Reset form
                 setFormData({
                     email: "",
                     fullName: "",
@@ -168,7 +158,6 @@ function AddUsers() {
                 });
                 setImageFile(null);
                 setImagePreview(null);
-                // Reset file input
                 const fileInput = document.getElementById('image');
                 if (fileInput) fileInput.value = '';
             } else {
@@ -203,6 +192,22 @@ function AddUsers() {
 
     if (!isAuthenticated) {
         return null;
+    }
+
+    if (!MANAGE_ROLES.includes(userRole)) {
+        return (
+            <div className="container-add-users">
+                <div className="header">
+                    <h1 className="add-users-title">ACCESS DENIED</h1>
+                    <a href="/admin/manage-users"><button className="back-button">Back</button></a>
+                </div>
+                <div className="body">
+                    <div className="message error">
+                        You are not allowed to add users. Please contact an Executive Board member or the Data and Research Officer.
+                    </div>
+                </div>
+            </div>
+        );
     }
 
     return (

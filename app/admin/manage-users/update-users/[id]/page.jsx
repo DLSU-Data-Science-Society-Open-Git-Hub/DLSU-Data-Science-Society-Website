@@ -3,6 +3,7 @@
 import React, {useState, useEffect} from "react";
 import { useParams, useRouter } from "next/navigation";
 import "../../../../../src/styles/admin-css/update-users.css";
+import { MANAGE_ROLES } from "@/lib/roles";
 
 let previousRole = "None";
 function UpdateUser(){
@@ -50,7 +51,6 @@ function UpdateUser(){
         }
     };
 
-    // Fetch user data when component mounts and id is available
     useEffect(() => {
         if (id && isAuthenticated) {
             fetchUserData();
@@ -79,7 +79,6 @@ function UpdateUser(){
 
             const userData = await response.json();
             
-            // Role is already in lowercase from the API, but we need to format it for display
             const formattedRole = userData.role
                 .split(' ')
                 .map(word => word.charAt(0).toUpperCase() + word.slice(1))
@@ -121,13 +120,11 @@ function UpdateUser(){
     const handleImageChange = (e) => {
         const file = e.target.files[0];
         if (file) {
-            // Check file type
             if (!file.type.startsWith('image/')) {
                 setMessage({ type: "error", text: "Please upload an image file" });
                 return;
             }
             
-            // Check file size (max 5MB)
             if (file.size > 5 * 1024 * 1024) {
                 setMessage({ type: "error", text: "Image size should be less than 5MB" });
                 return;
@@ -138,14 +135,12 @@ function UpdateUser(){
                 image: file
             });
 
-            // Create preview
             const reader = new FileReader();
             reader.onloadend = () => {
                 setImagePreview(reader.result);
             };
             reader.readAsDataURL(file);
             
-            // Clear any previous error messages
             setMessage({ type: "", text: "" });
         }
     };
@@ -153,7 +148,6 @@ function UpdateUser(){
     const handleSubmit = async (e) => {
         e.preventDefault();
         
-        // Validation
         if (!formData.fullName.trim()) {
             setMessage({ type: "error", text: "Full name is required" });
             return;
@@ -169,7 +163,6 @@ function UpdateUser(){
             return;
         }
 
-        // Email validation
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(formData.email)) {
             setMessage({ type: "error", text: "Please enter a valid email address" });
@@ -185,13 +178,11 @@ function UpdateUser(){
             setLoading(true);
             setMessage({ type: "", text: "" });
 
-            // Create FormData for file upload
             const formDataToSend = new FormData();
             formDataToSend.append('email', formData.email.toLowerCase().trim());
             formDataToSend.append('fullName', formData.fullName.trim());
             formDataToSend.append('role', formData.role.toLowerCase().trim());
             
-            // Append image only if a new one is selected
             if (formData.image) {
                 formDataToSend.append('image', formData.image);
             }
@@ -205,7 +196,6 @@ function UpdateUser(){
             const data = await response.json();
 
             if (response.ok) {
-                // Update current image to the new one if image was uploaded
                 if (data.user && data.user.image) {
                     setFormData(prev => ({
                         ...prev,
@@ -225,7 +215,6 @@ function UpdateUser(){
                     text: "User updated successfully!" 
                 });
                 
-                // Reset file input
                 document.getElementById('image').value = '';
             } else {
                 setMessage({ 
@@ -304,9 +293,7 @@ function UpdateUser(){
         return null;
     }
 
-    // Check if user has permission to update users
-    const allowedRoles = ['president', 'vice president', 'secretary', 'data and research head'];
-    if (!allowedRoles.includes(userRole)) {
+    if (!MANAGE_ROLES.includes(userRole)) {
         return (
             <div className="container-update-users">
                 <div className="header">
@@ -315,7 +302,7 @@ function UpdateUser(){
                 </div>
                 <div className="body">
                     <div className="message error">
-                        You do not have permission to update users.
+                        You are not allowed to update users. Please contact an Executive Board member or the Data and Research Officer.
                     </div>
                 </div>
             </div>

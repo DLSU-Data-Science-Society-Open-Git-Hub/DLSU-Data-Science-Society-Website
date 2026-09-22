@@ -3,6 +3,7 @@
 import React, {useState, useEffect} from "react";
 import { useParams, useRouter } from "next/navigation";
 import "../../../../../src/styles/admin-css/request.css";
+import { MANAGE_ROLES } from "@/lib/roles";
 
 function ViewRequestDetail(){
     const router = useRouter();
@@ -139,6 +140,8 @@ function ViewRequestDetail(){
         });
     };
 
+    const canManage = MANAGE_ROLES.includes(userRole);
+
     if (loading && !isAuthenticated) {
         return (
             <div style={{
@@ -230,15 +233,17 @@ function ViewRequestDetail(){
                                     </div>
                                 </div>
 
-                                <div className="action-buttons">
-                                    <button 
-                                        className="delete-request-button"
-                                        onClick={handleDelete}
-                                        disabled={messageAlert.type === "success"}
-                                    >
-                                        Delete Request
-                                    </button>
-                                </div>
+                                {canManage && (
+                                    <div className="action-buttons">
+                                        <button 
+                                            className="delete-request-button"
+                                            onClick={handleDelete}
+                                            disabled={messageAlert.type === "success"}
+                                        >
+                                            Delete Request
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         </>
                     )}

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import "../../../../src/styles/admin-css/add-publications.css";
+import { MANAGE_ROLES } from "@/lib/roles";
 
 function AddPubs() {
     const router = useRouter();
@@ -201,6 +202,22 @@ function AddPubs() {
 
     if (!isAuthenticated) {
         return null;
+    }
+
+    if (!MANAGE_ROLES.includes(userRole)) {
+        return (
+            <div className="container-add-pubs">
+                <div className="header">
+                    <h1 className="add-pubs-title">ACCESS DENIED</h1>
+                    <a href="/admin/manage-publications"><button className="back-button">Back</button></a>
+                </div>
+                <div className="body">
+                    <div className="message error">
+                        You are not allowed to add publications. Please contact an Executive Board member or the Data and Research Officer.
+                    </div>
+                </div>
+            </div>
+        );
     }
 
     return (

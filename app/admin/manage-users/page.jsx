@@ -3,6 +3,7 @@
 import React, {useState, useEffect} from "react";
 import {useRouter} from "next/navigation";
 import "../../../src/styles/admin-css/manage-users.css";
+import { MANAGE_ROLES, EXECUTIVE_BOARD_ROLES, OFFICER_ROLES } from "@/lib/roles";
 
 function ManageUsers(){
     const router = useRouter();
@@ -11,26 +12,6 @@ function ManageUsers(){
     const [userRole, setUserRole] = useState(null);
     const [users, setUsers] = useState([]);
     const [error, setError] = useState(null);
-
-
-    const executiveBoardRoles = [
-        'president',
-        'vice president',     
-        'secretary',
-        'data and research head',
-        'events and activities head',
-        'external relations head',
-        'human resources head',
-        'marketing head'
-    ];
-
-    const officerRoles = [
-        'data and research officer',
-        'events and activities officer',
-        'external relations officer',
-        'human resources officer',
-        'marketing officer'
-    ];
 
     const fetchUsers = async () => {
         try {
@@ -73,15 +54,11 @@ function ManageUsers(){
                 const data = await response.json();
                 setIsAuthenticated(true);
                 setUserRole(data.user.role);
-                
-                // Check if user has permission to view users
-                const allowedRoles = ['president', 'vice president', 'secretary', 'data and research head', 'data and research officer'];
-                if (allowedRoles.includes(data.user.role)) {
-                    await fetchUsers();
-                } else {
-                    setError('You do not have permission to view this page');
-                    setLoading(false);
-                }
+
+                // Everyone who is logged in can VIEW this page.
+                // Add/Update/Delete actions are separately gated by
+                // MANAGE_ROLES further down, both in the UI and on the API.
+                await fetchUsers();
             } else {
                 router.push('/');
             }
@@ -144,18 +121,20 @@ function ManageUsers(){
         ).join(' ');
     };
 
+    const canManage = MANAGE_ROLES.includes(userRole);
+
     // Filter users by role categories
     let executiveBoardUsers = users.filter(user => 
-        executiveBoardRoles.includes(user.role)
+        EXECUTIVE_BOARD_ROLES.includes(user.role)
     );
 
     let officerUsers = users.filter(user => 
-        officerRoles.includes(user.role)
+        OFFICER_ROLES.includes(user.role)
     );
 
     // Sort users by role for consistent display
     const sortByRole = (a, b) => {
-        const roleOrder = [...executiveBoardRoles, ...officerRoles];
+        const roleOrder = [...EXECUTIVE_BOARD_ROLES, ...OFFICER_ROLES];
         return roleOrder.indexOf(a.role) - roleOrder.indexOf(b.role);
     };
 
@@ -184,7 +163,7 @@ function ManageUsers(){
                     <a href="/admin"><button className="back-button">Back</button></a>
                 </div>
                 <div className="body">
-                    {['president', 'vice president', 'secretary', 'data and research head'].includes(userRole) && (
+                    {canManage && (
                         <button 
                             className="add-users-button"
                             onClick={handleAddUser}
@@ -205,7 +184,7 @@ function ManageUsers(){
                                         <tr>
                                             <th>Email</th>
                                             <th>Role</th>
-                                            <th>Actions</th>
+                                            {canManage && <th>Actions</th>}
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -213,24 +192,22 @@ function ManageUsers(){
                                             <tr key={user._id} className="user-row">
                                                 <td>{user.email}</td>
                                                 <td>{formatRole(user.role)}</td>
-                                                <td className="actions-cell">
-                                                    {['president', 'vice president', 'secretary', 'data and research head'].includes(userRole) && (
-                                                        <>
-                                                            <button 
-                                                                className="update-users-button"
-                                                                onClick={() => handleUpdate(user._id)}
-                                                            >
-                                                                Update
-                                                            </button>
-                                                            <button 
-                                                                className="delete-users-button"
-                                                                onClick={() => handleDelete(user._id)}
-                                                            >
-                                                                Delete
-                                                            </button>
-                                                        </>
-                                                    )}
-                                                </td>
+                                                {canManage && (
+                                                    <td className="actions-cell">
+                                                        <button 
+                                                            className="update-users-button"
+                                                            onClick={() => handleUpdate(user._id)}
+                                                        >
+                                                            Update
+                                                        </button>
+                                                        <button 
+                                                            className="delete-users-button"
+                                                            onClick={() => handleDelete(user._id)}
+                                                        >
+                                                            Delete
+                                                        </button>
+                                                    </td>
+                                                )}
                                             </tr>
                                         ))}
                                     </tbody>
@@ -249,7 +226,7 @@ function ManageUsers(){
                                         <tr>
                                             <th>Email</th>
                                             <th>Role</th>
-                                            <th>Actions</th>
+                                            {canManage && <th>Actions</th>}
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -257,24 +234,22 @@ function ManageUsers(){
                                             <tr key={user._id} className="user-row">
                                                 <td>{user.email}</td>
                                                 <td>{formatRole(user.role)}</td>
-                                                <td className="actions-cell">
-                                                    {['president', 'vice president', 'secretary', 'data and research head'].includes(userRole) && (
-                                                        <>
-                                                            <button 
-                                                                className="update-users-button"
-                                                                onClick={() => handleUpdate(user._id)}
-                                                            >
-                                                                Update
-                                                            </button>
-                                                            <button 
-                                                                className="delete-users-button"
-                                                                onClick={() => handleDelete(user._id)}
-                                                            >
-                                                                Delete
-                                                            </button>
-                                                        </>
-                                                    )}
-                                                </td>
+                                                {canManage && (
+                                                    <td className="actions-cell">
+                                                        <button 
+                                                            className="update-users-button"
+                                                            onClick={() => handleUpdate(user._id)}
+                                                        >
+                                                            Update
+                                                        </button>
+                                                        <button 
+                                                            className="delete-users-button"
+                                                            onClick={() => handleDelete(user._id)}
+                                                        >
+                                                            Delete
+                                                        </button>
+                                                    </td>
+                                                )}
                                             </tr>
                                         ))}
                                     </tbody>

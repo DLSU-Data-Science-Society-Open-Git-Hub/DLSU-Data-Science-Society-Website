@@ -3,6 +3,7 @@
 import React, {useState, useEffect} from "react";
 import {useRouter} from "next/navigation";
 import "../../../src/styles/admin-css/manage-events.css";
+import { MANAGE_ROLES } from "@/lib/roles";
 
 function ManageEvents(){
     const router = useRouter();
@@ -12,8 +13,6 @@ function ManageEvents(){
     const [events, setEvents] = useState([]);
     const [error, setError] = useState(null);
 
-    // Move function definitions BEFORE the useEffect that uses them
-    
     const fetchEvents = async () => {
         try {
             setLoading(true);
@@ -37,17 +36,15 @@ function ManageEvents(){
     const checkAuth = async () => {
         try {
             const response = await fetch('/api/auth/me', {
-                credentials: 'include', // Important: This sends cookies
+                credentials: 'include',
             });
 
             if (response.ok) {
                 const data = await response.json();
                 setIsAuthenticated(true);
                 setUserRole(data.user.role);
-                // Only fetch events after authentication is confirmed
                 await fetchEvents();
             } else {
-                // Not authenticated, redirect to home page
                 router.push('/');
             }
         } catch (error) {
@@ -60,7 +57,6 @@ function ManageEvents(){
 
     useEffect(() => {
         checkAuth();
-        // Remove fetchEvents() from here since it's now called inside checkAuth
     }, []);
 
     const handleLogout = async () => {
@@ -92,7 +88,7 @@ function ManageEvents(){
                 }
             } catch (err) {
                 console.error('Error deleting event:', err);
-                alert('Error deleting event');
+                alert('Error deleting event: ' + err.message);
             }
         }
     };
@@ -105,7 +101,6 @@ function ManageEvents(){
         router.push('/admin/manage-events/add-events');
     };
 
-    // Format date for display
     const formatDate = (dateString) => {
         const date = new Date(dateString);
         return date.toLocaleDateString('en-US', {
@@ -114,6 +109,8 @@ function ManageEvents(){
             day: 'numeric'
         });
     };
+
+    const canManage = MANAGE_ROLES.includes(userRole);
 
     if (loading) {
         return (
@@ -129,7 +126,7 @@ function ManageEvents(){
     }
 
     if (!isAuthenticated) {
-        return null; // Router will redirect, but just in case
+        return null;
     }
 
     return (
@@ -140,19 +137,19 @@ function ManageEvents(){
                     <a href="/admin"><button className="back-button">Back</button></a>
                 </div>
                 <div className="body">
-                    <button 
-                        className="add-events-button"
-                        onClick={handleAddEvent}
-                    >
-                        Add Events
-                    </button>
-                    
-                    {loading && <div className="loading">Loading events...</div>}
+                    {canManage && (
+                        <button 
+                            className="add-events-button"
+                            onClick={handleAddEvent}
+                        >
+                            Add Events
+                        </button>
+                    )}
                     
                     {error && <div className="error-message">Error: {error}</div>}
                     
                     <div className="events-table-container">
-                        {!loading && !error && events.length === 0 ? (
+                        {!error && events.length === 0 ? (
                             <div className="no-events">No events found.</div>
                         ) : (
                             <table className="events-table">
@@ -160,7 +157,7 @@ function ManageEvents(){
                                     <tr>
                                         <th>Event Name</th>
                                         <th>Date</th>
-                                        <th>Actions</th>
+                                        {canManage && <th>Actions</th>}
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -168,20 +165,22 @@ function ManageEvents(){
                                         <tr key={event._id} className="event-row">
                                             <td>{event.title}</td>
                                             <td>{formatDate(event.date)}</td>
-                                            <td className="actions-cell">
-                                                <button 
-                                                    className="update-events-button"
-                                                    onClick={() => handleUpdate(event._id)}
-                                                >
-                                                    Update
-                                                </button>
-                                                <button 
-                                                    className="delete-events-button"
-                                                    onClick={() => handleDelete(event._id)}
-                                                >
-                                                    Delete
-                                                </button>
-                                            </td>
+                                            {canManage && (
+                                                <td className="actions-cell">
+                                                    <button 
+                                                        className="update-events-button"
+                                                        onClick={() => handleUpdate(event._id)}
+                                                    >
+                                                        Update
+                                                    </button>
+                                                    <button 
+                                                        className="delete-events-button"
+                                                        onClick={() => handleDelete(event._id)}
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </td>
+                                            )}
                                         </tr>
                                     ))}
                                 </tbody>

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import "../../../../../src/styles/admin-css/update-events.css";
+import { MANAGE_ROLES } from "@/lib/roles";
 
 function UpdateEvents() {
     const router = useRouter();
@@ -154,7 +155,7 @@ function UpdateEvents() {
             const response = await fetch(`/api/events/${id}`, {
                     method: "PUT",
                     body: formDataToSend,
-                    credentials: 'include', // ← ADD THIS LINE
+                    credentials: 'include',
                 }
             );
 
@@ -207,6 +208,22 @@ function UpdateEvents() {
 
     if (!isAuthenticated) {
         return null;
+    }
+
+    if (!MANAGE_ROLES.includes(userRole)) {
+        return (
+            <div className="container-update-events">
+                <div className="header">
+                    <h1 className="update-events-title">ACCESS DENIED</h1>
+                    <a href="/admin/manage-events"><button className="back-button">Back</button></a>
+                </div>
+                <div className="body">
+                    <div className="message error">
+                        You are not allowed to update events. Please contact an Executive Board member or the Data and Research Officer.
+                    </div>
+                </div>
+            </div>
+        );
     }
 
     return (

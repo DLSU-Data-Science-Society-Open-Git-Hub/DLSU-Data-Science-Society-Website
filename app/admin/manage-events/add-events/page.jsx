@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import "../../../../src/styles/admin-css/add-events.css";
+import { MANAGE_ROLES } from "@/lib/roles";
 
 function AddEvents() {
     const router = useRouter();
@@ -33,6 +34,10 @@ function AddEvents() {
                 const data = await response.json();
                 setIsAuthenticated(true);
                 setUserRole(data.user.role);
+
+                if (!MANAGE_ROLES.includes(data.user.role)) {
+                    router.push("/admin/manage-events");
+                }
             } else {
                 router.push("/");
             }
@@ -160,6 +165,22 @@ function AddEvents() {
 
     if (!isAuthenticated) {
         return null;
+    }
+
+    if (!MANAGE_ROLES.includes(userRole)) {
+        return (
+            <div className="container-add-events">
+                <div className="header">
+                    <h1 className="add-events-title">ACCESS DENIED</h1>
+                    <a href="/admin/manage-events"><button className="back-button">Back</button></a>
+                </div>
+                <div className="body">
+                    <div className="message error">
+                        You are not allowed to add events. Please contact an Executive Board member or the Data and Research Officer.
+                    </div>
+                </div>
+            </div>
+        );
     }
 
     return (

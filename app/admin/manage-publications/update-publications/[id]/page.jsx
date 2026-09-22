@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import "../../../../../src/styles/admin-css/update-publications.css";
+import { MANAGE_ROLES } from "@/lib/roles";
 
 function UpdatePubs() {
     const router = useRouter();
@@ -228,6 +229,22 @@ function UpdatePubs() {
 
     if (!isAuthenticated) {
         return null;
+    }
+
+    if (!MANAGE_ROLES.includes(userRole)) {
+        return (
+            <div className="container-update-pubs">
+                <div className="header">
+                    <h1 className="update-pubs-title">ACCESS DENIED</h1>
+                    <a href="/admin/manage-publications"><button className="back-button">Back</button></a>
+                </div>
+                <div className="body">
+                    <div className="message error">
+                        You are not allowed to update publications. Please contact an Executive Board member or the Data and Research Officer.
+                    </div>
+                </div>
+            </div>
+        );
     }
 
     return (
