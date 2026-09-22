@@ -1,4 +1,3 @@
-// app/api/requests/[id]/route.js
 import { NextResponse } from 'next/server';
 import { getRequestById, updateRequest, deleteRequest } from '@/controllers/requestController';
 import { authenticateToken, authorizeRoles } from '@/middleware/authMiddleware';
@@ -11,11 +10,6 @@ export async function GET(request, { params }) {
   const auth = await authenticateToken(request);
   if (auth.error) {
     return NextResponse.json({ message: auth.error }, { status: auth.status });
-  }
-
-  const authz = authorizeRoles(auth.user, ...MANAGE_ROLES);
-  if (authz.error) {
-    return NextResponse.json({ message: authz.error }, { status: authz.status });
   }
 
   const resolvedParams = await params;

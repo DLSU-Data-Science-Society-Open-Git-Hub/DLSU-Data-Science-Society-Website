@@ -17,11 +17,6 @@ export async function GET(request) {
     return NextResponse.json({ message: auth.error }, { status: auth.status });
   }
 
-  const authz = authorizeRoles(auth.user, ...MANAGE_ROLES);
-  if (authz.error) {
-    return NextResponse.json({ message: authz.error }, { status: authz.status });
-  }
-
   request.user = auth.user;
   return getAllMessages(request);
 }
