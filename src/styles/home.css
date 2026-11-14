@@ -3962,3 +3962,12 @@ button:disabled {
 .total-members.animate  { opacity: 1; transform: translateY(0); transition-delay: 0.3s; }
 .active-members.animate { opacity: 1; transform: translateY(0); transition-delay: 0.3s;  }
 .followers.animate      { opacity: 1; transform: translateY(0); transition-delay: 0.3s; }
+
+/* Cube #1 had no position, so it sat at the container's top-left corner
+   and got clipped. Give it a spot inside the container like the others. */
+.cube:nth-child(1) {
+    animation-delay: 0s;
+    left: 40vw;
+    top: 55vh;
+    border-color: #F0BE49;
+}

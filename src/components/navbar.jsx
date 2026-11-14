@@ -19,7 +19,12 @@ function Navbar(){
         redirect_uri: `${process.env.NEXT_PUBLIC_API_URL}/oauth-callback`,
     });
 
-    const isActive = (path) => pathname === path;
+    // Highlights the tab for the exact path AND its sub-pages
+    // (e.g. /publications/123 keeps "Publications" active)
+    const isActive = (path) =>
+        path === "/"
+            ? pathname === "/"
+            : pathname === path || pathname.startsWith(path + "/");
 
     const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
     const closeMobileMenu = () => setIsMobileMenuOpen(false);
@@ -38,18 +43,15 @@ function Navbar(){
 
     const checkAuthStatus = async () => {
         try {
-            console.log("Checking auth status..."); // Debug log
             const response = await fetch('/api/auth/me', {
                 credentials: 'include',
             });
 
             if (response.ok) {
                 const data = await response.json();
-                console.log("User is logged in:", data); // Debug log
                 setIsLoggedIn(true);
                 setUserRole(data.user.role);
             } else {
-                console.log("User is not logged in"); // Debug log
                 setIsLoggedIn(false);
                 setUserRole(null);
             }
@@ -104,8 +106,9 @@ function Navbar(){
                         <a href="/" className={`navbar-link ${isActive("/") ? "active" : ""}`} onClick={closeMobileMenu}><button className="home-button">Home</button></a>
                         <a href="/about" className={`navbar-link ${isActive("/about") ? "active" : ""}`} onClick={closeMobileMenu}><button className="about-button">About</button></a>
                         <a href="/services" className={`navbar-link ${isActive("/services") ? "active" : ""}`} onClick={closeMobileMenu}><button className="services-button">Services</button></a>
-                        <a href="/our-work" className={`navbar-link ${isActive("/our-work") ? "active" : ""}`} onClick={closeMobileMenu}><button className="our-work-button">Our Work</button></a>
-                        <a href="/officers" className={`navbar-link ${isActive("/officers") ? "active" : ""}`} onClick={closeMobileMenu}><button className="offciers-button">Officers</button></a>
+                        <a href="/events" className={`navbar-link ${isActive("/events") ? "active" : ""}`} onClick={closeMobileMenu}><button className="events-button">Events</button></a>
+                        <a href="/publications" className={`navbar-link ${isActive("/publications") ? "active" : ""}`} onClick={closeMobileMenu}><button className="publications-button">Publications</button></a>
+                        <a href="/officers" className={`navbar-link ${isActive("/officers") ? "active" : ""}`} onClick={closeMobileMenu}><button className="officers-button">Officers</button></a>
                         <a href="/contact-us" className={`navbar-link ${isActive("/contact-us") ? "active" : ""}`} onClick={closeMobileMenu}><button className="contact-us-button">Contact Us</button></a>
                     </div>
                     <div className="auth-buttons">

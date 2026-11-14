@@ -101,7 +101,6 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
         ).join(' ');
     };
 
-    // Add this helper function before your carousel functions
     const getCardWidth = () => {
         const vw = window.innerWidth;
         if (vw <= 480) {
@@ -222,7 +221,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                         <p className="introduction-description">
                             The <span>DLSU Data Science Society</span> is the premier data science organization at De La Salle University. It is dedicated to fostering a strong data science community by connecting students, faculty, and industry professionals.
                         </p>
-                        <a href="about" className="home-link">
+                        <a href="/about" className="home-link">
                             <button className="button-aboutus">About Us</button>
                         </a>
                     </div>
@@ -286,7 +285,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                         <p className="services-description" ref={servicesDescRef}>
                             We offer comprehensive data services to help you turn raw information into actionable insights. Our team specializes in data analysis and visualization, transforming complex datasets into clear, meaningful stories. Partner with us to make smarter, data-driven decisions.
                         </p>
-                        <a href="services" className="home-link">
+                        <a href="/services" className="home-link">
                             <button className="button-services" ref={servicesBtnRef}>Learn More</button>
                         </a>
                         <div className="polygon1"></div>
@@ -356,7 +355,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                                 </button>
                             )}
                         </div>
-                        <a href="our-work" className="home-link">
+                        <a href="/events" className="home-link">
                             <button className="button-events" ref={eventsBtnRef}>See More Events</button>
                         </a>
                         <div className="polygon4"></div>
@@ -412,7 +411,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                                                         </p>
                                                     </div>
                                                     <div className="pubs-button-place">
-                                                        <a href={pub.link} target="_blank" rel="noopener noreferrer">
+                                                        <a href={`/publications/${pub._id}`}>
                                                             <button className="pubs-button">Read More</button>
                                                         </a>
                                                     </div>
@@ -443,7 +442,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                                                             </p>
                                                         </div>
                                                         <div className="pubs-button-place">
-                                                            <a href={pub.link} target="_blank" rel="noopener noreferrer">
+                                                            <a href={`/publications/${pub._id}`}>
                                                                 <button className="pubs-button">Read More</button>
                                                             </a>
                                                         </div>
@@ -465,7 +464,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                             </button>
                         )}
                     </div>
-                    <a href="our-work" className="home-link">
+                    <a href="/publications" className="home-link">
                         <button className="button-pubs" ref={pubsBtnRef}>Read More Publications</button>
                     </a>
                 </div>
@@ -532,7 +531,7 @@ function HomeClient({ eventsData = [], publicationsData = [], coreOfficers = [] 
                             </>
                         )}
                     </div>
-                    <a href="officers" className="home-link">
+                    <a href="/officers" className="home-link">
                         <button className="button-officers" ref={officersBtnRef}>See the Rest</button>
                     </a>
                     <div className="polygon6-60"></div>

@@ -16,10 +16,11 @@ export default function Footer() {
                     <div>
                         <a href="/">Home</a>
                         <a href="/about">About</a>
+                        <a href="/services">Services</a>
                     </div>
                     <div>
-                        <a href="/services">Services</a>
-                        <a href="/our-work">Our Work</a>
+                        <a href="/events">Events</a>
+                        <a href="/publications">Publications</a>
                     </div>
                     <div>
                         <a href="/officers">Officers</a>

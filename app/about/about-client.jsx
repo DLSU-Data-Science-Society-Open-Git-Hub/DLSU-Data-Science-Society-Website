@@ -2,6 +2,23 @@
 
 import React, { useRef, useEffect } from "react";
 import "../../src/styles/about.css"
+import "../../src/styles/partners.css"
+
+/* ------------------------------------------------------------------
+   PARTNER ORGANIZATIONS
+   Add one entry per partner once partnerships are finalized.
+   - name: used for alt text / accessibility
+   - logo: Cloudinary (or any https) image URL
+   - url:  optional. If set, the logo links to the partner's website.
+   While this array is empty, the Partners section is hidden.
+------------------------------------------------------------------- */
+const PARTNERS = [
+    // {
+    //     name: "Partner Organization Name",
+    //     logo: "https://res.cloudinary.com/diiodpdtz/image/upload/v0000000000/partner-logo.png",
+    //     url: "https://partner-website.com",
+    // },
+];
 
 function About(){
     const imageRef        = useRef(null);
@@ -10,6 +27,10 @@ function About(){
     const affiliTitleRef  = useRef(null);
     const ccsRef          = useRef(null);
     const altdsiRef       = useRef(null);
+    const partnersEyebrowRef = useRef(null);
+    const partnersTitleRef   = useRef(null);
+    const partnersDividerRef = useRef(null);
+    const partnersGridRef    = useRef(null);
     const devEyebrowRef   = useRef(null);
     const devTitleRef     = useRef(null);
     const devDividerRef   = useRef(null);
@@ -20,6 +41,7 @@ function About(){
         const targets = [
             imageRef, missionRef, visionRef,
             affiliTitleRef, ccsRef, altdsiRef,
+            partnersEyebrowRef, partnersTitleRef, partnersDividerRef, partnersGridRef,
             devEyebrowRef, devTitleRef, devDividerRef,
             devGroup1Ref, devGroup2Ref,
         ];
@@ -149,6 +171,45 @@ function About(){
                         <div className="polygon5"></div>
                     </div>
                 </div>
+
+                {/* PARTNER ORGANIZATIONS — hidden until PARTNERS has entries */}
+                {PARTNERS.length > 0 && (
+                    <div className="partners-section">
+                        <p className="partners-eyebrow" ref={partnersEyebrowRef}>Collaborations</p>
+                        <h2 className="partners-title" ref={partnersTitleRef}>Our Partners</h2>
+                        <div className="partners-divider" ref={partnersDividerRef}></div>
+
+                        <div className="partners-grid" ref={partnersGridRef}>
+                            {PARTNERS.map((partner) => {
+                                const logo = (
+                                    <img
+                                        src={partner.logo}
+                                        alt={`${partner.name} logo`}
+                                        className="partner-logo"
+                                        loading="lazy"
+                                    />
+                                );
+
+                                return partner.url ? (
+                                    <a
+                                        key={partner.name}
+                                        href={partner.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="partner-item"
+                                        title={partner.name}
+                                    >
+                                        {logo}
+                                    </a>
+                                ) : (
+                                    <div key={partner.name} className="partner-item" title={partner.name}>
+                                        {logo}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
 
                 <div className="developed-by-section">
                     <p className="developed-by-eyebrow" ref={devEyebrowRef}>Credits</p>

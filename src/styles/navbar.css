@@ -47,6 +47,7 @@
 .navbar-buttons a:nth-child(4) button { animation: navLinkFadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both; animation-delay: 0.75s; }
 .navbar-buttons a:nth-child(5) button { animation: navLinkFadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both; animation-delay: 0.85s; }
 .navbar-buttons a:nth-child(6) button { animation: navLinkFadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both; animation-delay: 0.95s; }
+.navbar-buttons a:nth-child(7) button { animation: navLinkFadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both; animation-delay: 1.05s; }
 
 @keyframes navLinkFadeUp {
     from { opacity: 0; transform: translateY(10px); }
@@ -125,7 +126,7 @@
 /* ── Auth buttons ── */
 .auth-buttons {
     animation: fadeIn 0.5s ease both;
-    animation-delay: 1.05s;
+    animation-delay: 1.15s;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -408,6 +409,7 @@
     .navbar-menu.open .navbar-buttons a:nth-child(4) { animation: mobileLinkIn 0.3s ease both; animation-delay: 0.20s; }
     .navbar-menu.open .navbar-buttons a:nth-child(5) { animation: mobileLinkIn 0.3s ease both; animation-delay: 0.25s; }
     .navbar-menu.open .navbar-buttons a:nth-child(6) { animation: mobileLinkIn 0.3s ease both; animation-delay: 0.30s; }
+    .navbar-menu.open .navbar-buttons a:nth-child(7) { animation: mobileLinkIn 0.3s ease both; animation-delay: 0.35s; }
 
     @keyframes mobileLinkIn {
         from { opacity: 0; transform: translateX(16px); }
@@ -458,4 +460,9 @@
     .logout-button {
         display: none;
     }
+}
+
+@media (min-width: 1201px) and (max-width: 1400px) {
+    .navbar-buttons { gap: 22px; margin-left: 30px; }
+    .navbar-buttons button { font-size: 16px; }
 }
